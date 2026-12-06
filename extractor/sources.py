@@ -25,8 +25,11 @@ def _key():
 
 
 def _scrub(text):
-    key = os.environ.get("STEAM_API_KEY", "")
-    return text.replace(key, "***") if key else text
+    for name in ("STEAM_API_KEY", "STRATZ_TOKEN"):
+        secret = os.environ.get(name, "")
+        if secret:
+            text = text.replace(secret, "***")
+    return text
 
 
 def get_json(url, retries=5, wait=5.0):
@@ -66,6 +69,54 @@ def matches_from_seq(start_seq, count=100):
     )
     data = get_json(f"{STEAM_BASE}/GetMatchHistoryBySequenceNum/v1/?{query}")
     return data.get("result", {}).get("matches", [])
+
+
+STRATZ_URL = "https://api.stratz.com/graphql"
+STRATZ_QUERY = "query($ids: [Long]!) { matches(ids: $ids) { id players { heroId position } } }"
+STRATZ_POSITIONS = {f"POSITION_{n}": n for n in range(1, 6)}
+
+
+def stratz_positions(match_ids, retries=4, wait=5.0):
+    """{match_id: {hero_id: position 1-5}} for matches STRATZ has processed.
+
+    Matches STRATZ doesn't know yet are simply missing from the result.
+    """
+    token = os.environ.get("STRATZ_TOKEN", "").strip()
+    if not token:
+        raise SystemExit("STRATZ_TOKEN is not set. Add it under repo Settings > Secrets > Actions.")
+    body = json.dumps({"query": STRATZ_QUERY, "variables": {"ids": list(match_ids)}}).encode()
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "User-Agent": "STRATZ_API",  # STRATZ rejects requests without this
+    }
+    last_error = None
+    for attempt in range(1, retries + 1):
+        request = urllib.request.Request(STRATZ_URL, data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            if data.get("errors"):
+                raise RuntimeError(_scrub(f"STRATZ error: {data['errors'][0].get('message')}"))
+            result = {}
+            for match in (data.get("data") or {}).get("matches") or []:
+                if not match or not match.get("id"):
+                    continue
+                result[int(match["id"])] = {
+                    p["heroId"]: STRATZ_POSITIONS.get(p.get("position"), 0)
+                    for p in match.get("players") or []
+                }
+            return result
+        except urllib.error.HTTPError as err:
+            last_error = f"HTTP {err.code}"
+            if err.code not in (429, 500, 502, 503, 504):
+                break
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+            last_error = type(err).__name__
+        sleep_for = wait * (2 ** (attempt - 1))
+        print(f"  STRATZ retry {attempt}/{retries} after {last_error}; sleeping {sleep_for:.0f}s")
+        time.sleep(sleep_for)
+    raise RuntimeError(_scrub(f"STRATZ request failed ({last_error})"))
 
 
 def load_constants():

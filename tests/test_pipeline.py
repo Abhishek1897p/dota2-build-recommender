@@ -36,6 +36,13 @@ RAW_CONSTANTS = {
 NOV_25 = 1764028800 + 365 * 86400  # a start_time inside 7.42 (late Nov 2026)
 
 
+def stratz_pos(match):
+    """What STRATZ would return: radiant heroes 1-5 in slot order, dire too.
+    Deliberately NOT ordered by GPM, to prove GPM is ignored."""
+    order = [3, 1, 2, 5, 4]
+    return {p["hero_id"]: order[i % 5] for i, p in enumerate(match["players"])}
+
+
 def fake_match(seq, radiant_heroes=(1, 2, 3, 4, 5), dire_heroes=(6, 7, 8, 9, 10),
                radiant_win=True, **overrides):
     players = []
@@ -51,7 +58,7 @@ def fake_match(seq, radiant_heroes=(1, 2, 3, 4, 5), dire_heroes=(6, 7, 8, 9, 10)
             "item_3": 0, "item_4": 0, "item_5": 0,
             "ability_upgrades": [{"ability": 5001 if lvl % 2 else 5002, "level": lvl} for lvl in range(1, 11)],
         })
-    match = {"match_seq_num": seq, "lobby_type": 7, "game_mode": 22, "human_players": 10,
+    match = {"match_id": 9000 + seq, "match_seq_num": seq, "lobby_type": 7, "game_mode": 22, "human_players": 10,
              "duration": 2400, "start_time": NOV_25, "radiant_win": radiant_win, "players": players}
     match.update(overrides)
     return match
@@ -80,27 +87,37 @@ class TransformTests(unittest.TestCase):
         self.assertFalse(transform.is_usable(abandoned))
 
     def test_player_rows(self):
-        rows = transform.player_rows(fake_match(1), self.const)
+        rows = transform.player_rows(fake_match(1), self.const, stratz_pos(fake_match(1)))
         self.assertEqual(len(rows), 10)
-        carry = next(r for r in rows if r["hero_id"] == 1)
-        self.assertEqual(carry["pos"], 1)
+        # hero 1 has the highest GPM but STRATZ says position 3: STRATZ wins
+        hero1 = next(r for r in rows if r["hero_id"] == 1)
+        self.assertEqual(hero1["pos"], 3)
+        carry = hero1
         self.assertEqual(carry["win"], 1)
         self.assertEqual(carry["items"], [1, 116])
         self.assertEqual(carry["enemies"], [6, 7, 8, 9, 10])
         self.assertEqual(carry["allies"], [2, 3, 4, 5])
         self.assertTrue(carry["skill_build"].startswith("Strike > Shield"))
         hard_support = next(r for r in rows if r["hero_id"] == 10)
-        self.assertEqual((hard_support["pos"], hard_support["win"]), (5, 0))
+        self.assertEqual((hard_support["pos"], hard_support["win"]), (4, 0))
+
+    def test_valid_positions(self):
+        m = fake_match(1)
+        self.assertTrue(transform.valid_positions(m, stratz_pos(m)))
+        missing = dict(stratz_pos(m)); missing[2] = 0          # STRATZ hasn't processed
+        self.assertFalse(transform.valid_positions(m, missing))
+        clash = dict(stratz_pos(m)); clash[2] = clash[1]       # two position 3s
+        self.assertFalse(transform.valid_positions(m, clash))
 
     def test_counts_and_prune(self):
         counts = transform.new_counts()
-        for r in transform.player_rows(fake_match(1), self.const):
+        for r in transform.player_rows(fake_match(1), self.const, stratz_pos(fake_match(1))):
             transform.add_row(counts, r)
-        self.assertEqual(counts["hero_pos"][("7.42", 1, 1)], [1, 1])
-        self.assertEqual(counts["item_vs_enemy"][("7.42", 1, 1, 116, 6)], [1, 1])
-        counts["hero_pos"][("7.30", 1, 1)] = [5, 2]
+        self.assertEqual(counts["hero_pos"][("7.42", 1, 3)], [1, 1])
+        self.assertEqual(counts["item_vs_enemy"][("7.42", 1, 3, 116, 6)], [1, 1])
+        counts["hero_pos"][("7.30", 1, 3)] = [5, 2]
         transform.prune(counts, {"7.42", "7.41"})
-        self.assertNotIn(("7.30", 1, 1), counts["hero_pos"])
+        self.assertNotIn(("7.30", 1, 3), counts["hero_pos"])
 
 
 class StorageTests(unittest.TestCase):
@@ -108,7 +125,8 @@ class StorageTests(unittest.TestCase):
         const = transform.Constants(RAW_CONSTANTS)
         counts = transform.new_counts()
         for i in range(30):
-            for r in transform.player_rows(fake_match(i, radiant_win=i % 3 != 0), const):
+            m = fake_match(i, radiant_win=i % 3 != 0)
+            for r in transform.player_rows(m, const, stratz_pos(m)):
                 transform.add_row(counts, r)
         with tempfile.TemporaryDirectory() as tmp:
             storage.save_state(counts, tmp)
@@ -127,24 +145,64 @@ class StorageTests(unittest.TestCase):
 
 
 class EndToEndTest(unittest.TestCase):
-    def test_run_with_fake_steam(self):
-        pages = [[fake_match(100 + i) for i in range(5)],
-                 [fake_match(200 + i, radiant_win=False) for i in range(5)]]
-        with tempfile.TemporaryDirectory() as tmp, \
-             mock.patch.dict(os.environ, {"DATA_DIR": tmp, "MAX_CALLS": "2", "CALL_WAIT": "0"}), \
+    """Three fake runs: collect, then resolve positions over two later runs."""
+
+    def run_once(self, tmp, steam_pages, stratz):
+        env = {"DATA_DIR": tmp, "MAX_CALLS": "2", "CALL_WAIT": "0", "STRATZ_WAIT": "0"}
+        with mock.patch.dict(os.environ, env), \
              mock.patch.object(run.sources, "load_constants", return_value=RAW_CONSTANTS), \
              mock.patch.object(run.sources, "latest_match_seq_num", return_value=400), \
-             mock.patch.object(run.sources, "matches_from_seq", side_effect=pages):
+             mock.patch.object(run.sources, "matches_from_seq", side_effect=steam_pages + [[]] * 3), \
+             mock.patch.object(run.sources, "stratz_positions", side_effect=stratz):
             run.main()
-            with open(os.path.join(tmp, "out", "last_run.json"), encoding="utf-8") as f:
-                report = json.load(f)
-            self.assertEqual(report["matches_used"], 10)
-            self.assertEqual(report["total_matches_current_patch"], 10)
-            # second run must add to the saved state, not replace it
-            with mock.patch.object(run.sources, "matches_from_seq", side_effect=[pages[0], []]):
-                run.main()
-            with open(os.path.join(tmp, "out", "last_run.json"), encoding="utf-8") as f:
-                self.assertEqual(json.load(f)["total_matches_current_patch"], 15)
+        with open(os.path.join(tmp, "out", "last_run.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_three_runs(self):
+        first = [fake_match(100 + i) for i in range(5)]
+        second = [fake_match(200 + i, radiant_win=False) for i in range(5)]
+        by_id = {m["match_id"]: m for m in first + second}
+
+        def stratz_knows(ids_known):
+            def answer(ids):
+                return {i: stratz_pos(by_id[i]) for i in ids if i in ids_known}
+            return answer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # Run 1: nothing pending yet; 10 matches collected for later
+            r1 = self.run_once(tmp, [first, second], stratz_knows(set()))
+            self.assertEqual((r1["matches_saved_for_next_run"], r1["matches_counted_this_run"]), (10, 0))
+
+            # Run 2: STRATZ has processed only the first 5
+            r2 = self.run_once(tmp, [], stratz_knows({m["match_id"] for m in first}))
+            self.assertEqual((r2["matches_counted_this_run"], r2["matches_pending"]), (5, 5))
+
+            # Run 3: STRATZ errors out -> run still succeeds, nothing lost
+            def broken(ids):
+                raise RuntimeError("STRATZ error: test")
+            r3 = self.run_once(tmp, [], broken)
+            self.assertEqual((r3["matches_pending"], r3["stratz_error"]), (5, "STRATZ error: test"))
+
+            # Run 4: STRATZ has the rest -> all 10 matches counted in total
+            r4 = self.run_once(tmp, [], stratz_knows(set(by_id)))
+            self.assertEqual((r4["matches_pending"], r4["total_matches_current_patch"]), (0, 10))
+
+    def test_old_gpm_data_is_wiped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = os.path.join(tmp, "state")
+            counts = transform.new_counts()
+            counts["hero_pos"][("7.42", 1, 1)] = [999, 500]
+            storage.save_state(counts, state)
+            with open(os.path.join(state, "version.txt"), "w") as f:
+                f.write("1-gpm-positions")
+            self.assertEqual(len(storage.load_state(state)["hero_pos"]), 0)
+
+    def test_match_dropped_after_max_tries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp, [[fake_match(1)]], lambda ids: {})
+            for _ in range(3):   # asked 3 times (about 6 hours), then dropped
+                report = self.run_once(tmp, [], lambda ids: {})
+            self.assertEqual((report["matches_pending"], report["matches_dropped_no_positions"]), (0, 1))
 
 
 if __name__ == "__main__":

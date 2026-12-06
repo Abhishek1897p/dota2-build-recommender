@@ -6,6 +6,7 @@ out/*.csv       small, named, scored tables that the Google Sheet imports
 
 import csv
 import gzip
+import json
 import os
 
 from transform import TABLE_KEYS, new_counts
@@ -15,8 +16,37 @@ MIN_GAMES = {"hero_pos": 20, "item": 20, "skill": 10, "matchup": 20, "ally": 20,
 INT_FIELDS = {"hero_id", "pos", "item_id", "enemy_hero_id", "ally_hero_id"}
 
 
+STATE_VERSION = "2-stratz-positions"   # change to wipe old counts on next run
+
+
+def state_is_current(state_dir):
+    path = os.path.join(state_dir, "version.txt")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        return f.read().strip() == STATE_VERSION
+
+
+def load_pending(state_dir):
+    """Matches pulled from Valve that are still waiting for STRATZ positions."""
+    path = os.path.join(state_dir, "pending.json.gz")
+    if not state_is_current(state_dir) or not os.path.exists(path):
+        return []
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_pending(pending, state_dir):
+    os.makedirs(state_dir, exist_ok=True)
+    with gzip.open(os.path.join(state_dir, "pending.json.gz"), "wt", encoding="utf-8") as f:
+        json.dump(pending, f, separators=(",", ":"))
+
+
 def load_state(state_dir):
     counts = new_counts()
+    if not state_is_current(state_dir):
+        print(f"  state version is not {STATE_VERSION}: starting counts from zero")
+        return counts
     for table, key_fields in TABLE_KEYS.items():
         path = os.path.join(state_dir, f"{table}.csv.gz")
         if not os.path.exists(path):
@@ -30,6 +60,8 @@ def load_state(state_dir):
 
 def save_state(counts, state_dir):
     os.makedirs(state_dir, exist_ok=True)
+    with open(os.path.join(state_dir, "version.txt"), "w", encoding="utf-8") as f:
+        f.write(STATE_VERSION)
     for table, key_fields in TABLE_KEYS.items():
         path = os.path.join(state_dir, f"{table}.csv.gz")
         with gzip.open(path, "wt", newline="", encoding="utf-8") as f:

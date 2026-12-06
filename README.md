@@ -3,13 +3,17 @@
 A free public dashboard that recommends item and skill builds for a Dota 2 hero,
 based on its position, its teammates and the enemy heroes.
 
-Data powered by Valve's Steam Web API and [OpenDota's dotaconstants](https://github.com/odota/dotaconstants).
+Data from Valve's Steam Web API, positions Powered by [STRATZ](https://stratz.com),
+names from [OpenDota's dotaconstants](https://github.com/odota/dotaconstants).
 Not affiliated with or endorsed by Valve.
 
 ## How it works
 
 1. **Extract** (`extractor/`): every 2 hours a GitHub Action reads about 12,000 recent
-   public matches from Valve, keeps ranked All Pick games, and adds them to running counts.
+   public matches from Valve and saves the ranked All Pick games as *pending*.
+   Valve's data has no position field, so on the next run (once STRATZ has processed
+   them) it asks STRATZ for each player's position (1-5) and adds the match to the counts.
+   A match STRATZ still can't place after 3 runs (about 6 hours) is dropped.
 2. **Publish**: small CSV tables are force-pushed to the `data` branch (one commit, so history never grows).
 3. **Sheet**: a Google Sheet imports the CSVs with `=IMPORTDATA()`.
 4. **Dashboard**: Looker Studio reads the Sheet.
@@ -36,8 +40,8 @@ Raw link pattern:
 
 ## Known v1 limits
 
-- **Positions are estimated by farm** (highest GPM on the team = position 1). Valve's API has
-  no position field. Mids sometimes out-farm carries. STRATZ position data can replace this later.
+- **Positions come from STRATZ**, so a match only counts once STRATZ has processed it
+  (usually within 2 hours).
 - **Final inventory only** (no purchase timings), and the item list excludes consumables.
 - Only the current and previous patch are kept.
 - GitHub pauses scheduled workflows after 60 days with no repository activity. It emails a
@@ -47,8 +51,8 @@ Raw link pattern:
 
 ```bash
 python -m unittest discover -s tests -v          # offline tests, no key needed
-STEAM_API_KEY=your_key MAX_CALLS=5 python extractor/run.py   # small live run
+STEAM_API_KEY=key STRATZ_TOKEN=token MAX_CALLS=5 python extractor/run.py   # small live run
 ```
 
 No packages to install (Python 3.10+ standard library only).
-Secrets live in repo Settings > Secrets > Actions (`STEAM_API_KEY`; `STRATZ_TOKEN` is reserved for v2).
+Secrets live in repo Settings > Secrets > Actions: `STEAM_API_KEY` and `STRATZ_TOKEN`.

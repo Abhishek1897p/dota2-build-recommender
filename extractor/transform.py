@@ -83,24 +83,44 @@ def is_usable(match):
     )
 
 
-def assign_positions(team):
-    """Approximate positions 1-5 by farm: highest GPM = pos 1 ... lowest = pos 5.
+def compact_match(match):
+    """Keep only the fields we use, so matches waiting for STRATZ stay small."""
+    keep = [f"item_{i}" for i in range(6)] + ["player_slot", "hero_id"]
+    return {
+        "match_id": match["match_id"],
+        "start_time": match.get("start_time", 0),
+        "radiant_win": match["radiant_win"],
+        "players": [
+            {**{k: p.get(k, 0) for k in keep},
+             "ability_upgrades": [{"ability": u["ability"], "level": u.get("level", 0)}
+                                  for u in (p.get("ability_upgrades") or [])]}
+            for p in match["players"]
+        ],
+    }
 
-    Valve's API has no position field. This is a known v1 simplification
-    (mids sometimes out-farm carries); STRATZ position data can replace it later.
+
+def valid_positions(match, positions):
+    """True when STRATZ gave every hero a position and each team has 1-5 once.
+
+    Valve's data has no position field, so positions come from STRATZ.
     """
-    ranked = sorted(team, key=lambda p: (p.get("gold_per_min", 0), p.get("net_worth", 0)), reverse=True)
-    return {id(p): pos for pos, p in enumerate(ranked, start=1)}
+    for radiant_side in (True, False):
+        team = [p for p in match["players"] if (p["player_slot"] < 128) == radiant_side]
+        if sorted(positions.get(p["hero_id"], 0) for p in team) != [1, 2, 3, 4, 5]:
+            return False
+    return True
 
 
-def player_rows(match, const):
-    """One row per player: hero, position, result, build, allies and enemies."""
+def player_rows(match, const, positions):
+    """One row per player: hero, position, result, build, allies and enemies.
+
+    positions: {hero_id: 1-5} from STRATZ for this match.
+    """
     patch = const.patch_for(match.get("start_time", 0))
     radiant = [p for p in match["players"] if p["player_slot"] < 128]
     dire = [p for p in match["players"] if p["player_slot"] >= 128]
     rows = []
     for team, enemy_team, is_radiant in ((radiant, dire, True), (dire, radiant, False)):
-        positions = assign_positions(team)
         won = bool(match["radiant_win"]) == is_radiant
         for p in team:
             items = {p.get(f"item_{i}", 0) for i in range(6)} & const.build_item
@@ -109,7 +129,7 @@ def player_rows(match, const):
             rows.append({
                 "patch": patch,
                 "hero_id": p["hero_id"],
-                "pos": positions[id(p)],
+                "pos": positions[p["hero_id"]],
                 "win": int(won),
                 "items": sorted(items),
                 "skill_build": " > ".join(skills) if len(skills) == SKILL_BUILD_LEVELS else None,
