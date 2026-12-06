@@ -1,0 +1,151 @@
+"""Offline tests: fake Valve matches in, checked tables out. No API key needed.
+
+Run from the repo root:  python -m unittest discover -s tests -v
+"""
+
+import csv
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
+
+import run  # noqa: E402
+import storage  # noqa: E402
+import transform  # noqa: E402
+
+RAW_CONSTANTS = {
+    "heroes": {str(i): {"id": i, "localized_name": f"Hero{i}"} for i in range(1, 13)},
+    "item_ids": {"1": "blink", "116": "black_king_bar", "44": "tango", "48": "travel_boots"},
+    "items": {
+        "blink": {"dname": "Blink Dagger", "cost": 2250, "qual": "component", "created": False},
+        "black_king_bar": {"dname": "Black King Bar", "cost": 4050, "qual": "epic", "created": True},
+        "tango": {"dname": "Tango", "cost": 90, "qual": "consumable", "created": False},
+        "travel_boots": {"dname": "Boots of Travel", "cost": 2500, "qual": "common", "created": True},
+    },
+    "ability_ids": {"5001": "hero_q", "5002": "hero_w", "6000": "special_bonus_hp_200"},
+    "abilities": {"hero_q": {"dname": "Strike"}, "hero_w": {"dname": "Shield"}},
+    "patch": [
+        {"name": "7.41", "date": "2026-03-24T00:00:00Z"},
+        {"name": "7.42", "date": "2026-11-18T00:00:00Z"},
+    ],
+}
+NOV_25 = 1764028800 + 365 * 86400  # a start_time inside 7.42 (late Nov 2026)
+
+
+def fake_match(seq, radiant_heroes=(1, 2, 3, 4, 5), dire_heroes=(6, 7, 8, 9, 10),
+               radiant_win=True, **overrides):
+    players = []
+    for slot, hero in enumerate(radiant_heroes + dire_heroes):
+        rank = slot % 5
+        players.append({
+            "player_slot": slot if slot < 5 else 128 + slot - 5,
+            "hero_id": hero,
+            "gold_per_min": 700 - rank * 100,   # slot 0 farms most -> pos 1
+            "net_worth": 20000 - rank * 3000,
+            "leaver_status": 0,
+            "item_0": 116, "item_1": 44, "item_2": 1 if rank == 0 else 0,
+            "item_3": 0, "item_4": 0, "item_5": 0,
+            "ability_upgrades": [{"ability": 5001 if lvl % 2 else 5002, "level": lvl} for lvl in range(1, 11)],
+        })
+    match = {"match_seq_num": seq, "lobby_type": 7, "game_mode": 22, "human_players": 10,
+             "duration": 2400, "start_time": NOV_25, "radiant_win": radiant_win, "players": players}
+    match.update(overrides)
+    return match
+
+
+class TransformTests(unittest.TestCase):
+    def setUp(self):
+        self.const = transform.Constants(RAW_CONSTANTS)
+
+    def test_build_items_exclude_consumables(self):
+        self.assertIn(116, self.const.build_item)        # BKB (assembled)
+        self.assertIn(1, self.const.build_item)          # Blink (expensive)
+        self.assertNotIn(44, self.const.build_item)      # Tango (consumable)
+
+    def test_patch_lookup(self):
+        self.assertEqual(self.const.patch_for(NOV_25), "7.42")
+        self.assertEqual(self.const.current_patch, "7.42")
+        self.assertEqual(self.const.previous_patch, "7.41")
+
+    def test_filters(self):
+        self.assertTrue(transform.is_usable(fake_match(1)))
+        self.assertFalse(transform.is_usable(fake_match(1, lobby_type=0)))       # unranked
+        self.assertFalse(transform.is_usable(fake_match(1, duration=600)))       # too short
+        abandoned = fake_match(1)
+        abandoned["players"][3]["leaver_status"] = 2
+        self.assertFalse(transform.is_usable(abandoned))
+
+    def test_player_rows(self):
+        rows = transform.player_rows(fake_match(1), self.const)
+        self.assertEqual(len(rows), 10)
+        carry = next(r for r in rows if r["hero_id"] == 1)
+        self.assertEqual(carry["pos"], 1)
+        self.assertEqual(carry["win"], 1)
+        self.assertEqual(carry["items"], [1, 116])
+        self.assertEqual(carry["enemies"], [6, 7, 8, 9, 10])
+        self.assertEqual(carry["allies"], [2, 3, 4, 5])
+        self.assertTrue(carry["skill_build"].startswith("Strike > Shield"))
+        hard_support = next(r for r in rows if r["hero_id"] == 10)
+        self.assertEqual((hard_support["pos"], hard_support["win"]), (5, 0))
+
+    def test_counts_and_prune(self):
+        counts = transform.new_counts()
+        for r in transform.player_rows(fake_match(1), self.const):
+            transform.add_row(counts, r)
+        self.assertEqual(counts["hero_pos"][("7.42", 1, 1)], [1, 1])
+        self.assertEqual(counts["item_vs_enemy"][("7.42", 1, 1, 116, 6)], [1, 1])
+        counts["hero_pos"][("7.30", 1, 1)] = [5, 2]
+        transform.prune(counts, {"7.42", "7.41"})
+        self.assertNotIn(("7.30", 1, 1), counts["hero_pos"])
+
+
+class StorageTests(unittest.TestCase):
+    def test_state_round_trip_and_outputs(self):
+        const = transform.Constants(RAW_CONSTANTS)
+        counts = transform.new_counts()
+        for i in range(30):
+            for r in transform.player_rows(fake_match(i, radiant_win=i % 3 != 0), const):
+                transform.add_row(counts, r)
+        with tempfile.TemporaryDirectory() as tmp:
+            storage.save_state(counts, tmp)
+            loaded = storage.load_state(tmp)
+            self.assertEqual(dict(loaded["item"]), dict(counts["item"]))
+
+            sizes = storage.write_outputs(loaded, const, tmp)
+            self.assertGreater(sizes["item"], 0)
+            with open(os.path.join(tmp, "item.csv"), encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            bkb = next(r for r in rows if r["hero"] == "Hero1" and r["item"] == "Black King Bar")
+            self.assertEqual(bkb["games"], "30")
+            self.assertEqual(bkb["win_rate"], "0.6667")
+            # BKB is in every game, so it can't beat the hero's own baseline
+            self.assertEqual(float(bkb["lift"]), 0.0)
+
+
+class EndToEndTest(unittest.TestCase):
+    def test_run_with_fake_steam(self):
+        pages = [[fake_match(100 + i) for i in range(5)],
+                 [fake_match(200 + i, radiant_win=False) for i in range(5)]]
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.dict(os.environ, {"DATA_DIR": tmp, "MAX_CALLS": "2", "CALL_WAIT": "0"}), \
+             mock.patch.object(run.sources, "load_constants", return_value=RAW_CONSTANTS), \
+             mock.patch.object(run.sources, "latest_match_seq_num", return_value=400), \
+             mock.patch.object(run.sources, "matches_from_seq", side_effect=pages):
+            run.main()
+            with open(os.path.join(tmp, "out", "last_run.json"), encoding="utf-8") as f:
+                report = json.load(f)
+            self.assertEqual(report["matches_used"], 10)
+            self.assertEqual(report["total_matches_current_patch"], 10)
+            # second run must add to the saved state, not replace it
+            with mock.patch.object(run.sources, "matches_from_seq", side_effect=[pages[0], []]):
+                run.main()
+            with open(os.path.join(tmp, "out", "last_run.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["total_matches_current_patch"], 15)
+
+
+if __name__ == "__main__":
+    unittest.main()
