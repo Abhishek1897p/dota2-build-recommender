@@ -38,7 +38,7 @@ item can't top the list.
 Raw link pattern:
 `https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/item.csv`
 
-## Known v1 limits
+## Known limits
 
 - **Positions come from STRATZ**, so a match only counts once STRATZ has processed it
   (usually within 2 hours).
@@ -46,8 +46,8 @@ Raw link pattern:
 - Only the current and previous patch are kept.
 - GitHub pauses scheduled workflows after 60 days with no repository activity. It emails a
   warning first; push any commit to `main` to reset the timer.
-
-## Run it yourself
+  
+## For developers: run the pipeline locally
 
 ```bash
 python -m unittest discover -s tests -v          # offline tests, no key needed
