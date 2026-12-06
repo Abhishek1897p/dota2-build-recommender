@@ -37,6 +37,7 @@ jobs:
       - name: Pull matches and update tables
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
           MAX_CALLS: "120"
         run: python extractor/run.py
 
