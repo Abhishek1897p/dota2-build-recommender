@@ -11,16 +11,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
 import sources  # noqa: E402
 
 TYPES = ["HeroGuideType", "HeroGuideListType", "MatchPlayerType", "PlayerAbilityType"]
+GF = ("guides { matchId matchPlayer { abilities { abilityId level isTalent } } match { id startDateTime "
+      "players { heroId position isRadiant isVictory item0Id item1Id item2Id item3Id item4Id item5Id } } }")
 QUERIES = {
-    # guide entry's own fields (maybe the guide player's abilities sit here)
     "introspect": "{ " + " ".join(
         f'{t}: __type(name: "{t}") {{ fields {{ name type {{ name kind ofType {{ name }} }} }} }}' for t in TYPES) + " }",
-    # all 10 players' abilities, 1 match: does complexity allow it?
-    "all_players_take1": "{ heroStats { guide(heroId: 1, positionId: POSITION_1, take: 1) { guides { matchId "
-                         "match { players { heroId abilities { abilityId level time } } } } } } }",
-    # 10 matches, all players' abilities
-    "all_players_take10": "{ heroStats { guide(heroId: 1, positionId: POSITION_1, take: 10) { guides { matchId "
-                          "match { players { heroId abilities { abilityId level } } } } } } }",
+    # the guide player's own skill order, with today's match fields, 1 position
+    "guide_player_1pos": "{ heroStats { g1: guide(heroId: 1, positionId: POSITION_1, take: 10) { " + GF + " } } }",
+    # same, 3 positions in one request (what the collector sends today)
+    "guide_player_3pos": "{ heroStats { " + " ".join(
+        f"g{p}: guide(heroId: 74, positionId: POSITION_{p}, take: 10) {{ {GF} }}" for p in (1, 2, 3)) + " } }",
 }
 
 
