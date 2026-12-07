@@ -55,7 +55,12 @@ td{padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}
 td.num{text-align:right;color:var(--gold2);white-space:nowrap}
 td .why{color:#c3cad2}
 .ic{width:36px;height:26px;border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:8px;background:#222b35}
-.talent{display:flex;gap:10px;padding:4px 0}.talent b{width:28px;color:var(--gold2)}
+.tier{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:6px 0;border-top:1px solid var(--line)}
+.tier>b{color:var(--gold2);align-self:center}
+.topt{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2);font-size:13px}
+.topt.best{border-color:#2f6b57;background:#14231e}
+.topt .s{font-size:12px;color:var(--muted);margin-top:3px}
+.tag{font-size:11px;padding:1px 6px;border-radius:999px;background:#2b3541;color:var(--text);margin-left:4px;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
 .tile{padding:10px 6px;border-radius:8px;text-align:center}
 .tile.foe{background:#2a1717}.tile.ally{background:#14231e}
@@ -235,9 +240,19 @@ function renderAll() {
 
   // Skills and talents
   $('skills').textContent = b ? b.skill_priority.replace(/ > /g, ' › ') : '–';
-  $('talents').innerHTML = b ? b.talents.split(' | ').filter(Boolean).reverse().map((t) => {
-    const [tier, ...rest] = t.split(': '); return `<div class="talent"><b>${esc(tier)}</b><span>${esc(rest.join(': '))}</span></div>`;
-  }).join('') : '–';
+  // Talents: both options per tier; lift = win rate minus the other option's
+  const tal = D.talents.get(`${hero}|${pos}`) || [];
+  const tiers = [...new Set(tal.map((t) => t.tier))].sort((x, y) => y - x);
+  $('talents').innerHTML = tiers.length ? tiers.map((tier) => {
+    const opts = tal.filter((t) => t.tier === tier).sort((x, y) => y.pick_rate_in_tier - x.pick_rate_in_tier);
+    const bestWr = Math.max(...opts.map((o) => +o.win_rate));
+    return `<div class="tier"><b>${tier}</b>${opts.map((o) => {
+      const others = opts.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;
+      const best = opts.length > 1 && +o.win_rate === bestWr;
+      return `<div class="topt${best ? ' best' : ''}"><div>${esc(o.talent)}${o === opts[0] ? '<span class="tag">Most picked</span>' : ''}</div>
+        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · <span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span> · ${esc(o.confidence)}</div></div>`;
+    }).join('')}</div>`;
+  }).join('') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Lift = this talent\u2019s win rate minus the other choice in the same tier. Talents are often picked because the game is already going well or badly, so treat lift as a hint, not proof.</p>' : '–';
 
   // Matchups + draft win chance (log-odds: base + every pairing's change)
   const lookup = (table, s) => table.get(`${hero}|${pick(s)}`) || table.get(`${hero}|${s.hero}`);
@@ -277,12 +292,13 @@ function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { con
 
 async function load() {
   readHash();
-  const [build, heroPos, rules, vsE, withA, run, heroes, items, ...parts] = await Promise.all([
-    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'),
+  const [build, heroPos, rules, vsE, withA, talents, run, heroes, items, ...parts] = await Promise.all([
+    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'), csv('talent'),
     json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json'),
     ...[1, 2, 3, 4].flatMap((n) => [csv('matchup_' + n), csv('ally_' + n)])
   ]);
   D.build = build;
+  D.talents = index(talents, (r) => `${r.hero}|${r.pos}`);
   D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
   D.rules = index(rules, (r) => r.enemy_pick);
