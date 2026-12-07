@@ -26,9 +26,14 @@ Delete the `item_vs_enemy` tab (that table no longer exists).
 3. In each source, check that `games`, `win_rate`, `lift`, `pick_rate`, `avg_minute`,
    `pos` are **Number**, and set `win_rate`, `lift`, `pick_rate` to **Percent**.
 
-Controls filter every chart whose data source has a field with the same name, so the
-shared names below are deliberate: `hero` and `pos` link the build tables;
-`enemy_hero` only exists in `matchup`; `ally_hero` only exists in `ally`.
+4. **Make the shared fields filter together.** A control filters other data sources
+   only when the field has the same internal *field ID*, not just the same name.
+   Go to **Resource → Manage field names and IDs**, and for every data source set:
+   - `hero` → New ID `hero`
+   - `pos` → New ID `pos` (skip `matchup` and `ally`, which have no `pos`)
+
+   `enemy_hero` only exists in `matchup` and `ally_hero` only in `ally`, so those
+   dropdowns can't filter the wrong table.
 
 ## 3. Controls (top of the page, 10 min)
 
@@ -71,3 +76,8 @@ and teammate positions don't change the numbers; the hero picks do.
 - `lift` = smoothed win rate minus the hero's average. +0.02 means 2 points better.
 - Items bought late (30+ min) show inflated win rates: long games that reach those
   items are often already won. Use `pick_rate` and `avg_minute` for the build order.
+
+## If a chart ignores a control
+
+The field IDs don't match. Repeat step 2.4 for that chart's data source
+(Google's guide: "Use controls across data sources" in the Looker Studio help).
