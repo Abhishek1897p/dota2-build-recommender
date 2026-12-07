@@ -63,23 +63,13 @@ def raw(query):
 
 
 def main():
-    with gzip.open("data/state/pending.json.gz", "rt", encoding="utf-8") as f:
-        pending = json.load(f)
-    oldest = [m["match_id"] for m in pending[:5]]
-    newest = [m["match_id"] for m in pending[-5:]]
     report = {
-        "pending_total": len(pending),
-        "oldest_5": summarize(oldest),
-        "newest_5": summarize(newest),
-        # a pro match that certainly exists (EPL Masters, 2 Nov 2026)
-        "control_pro_match": summarize([9073699287]),
-        "control_pro_match_minimal": raw("{ match(id: 9073699287) { id didRadiantWin startDateTime } }"),
-        # no match involved: proves the token and endpoint work at all
-        "control_constants": raw("{ constants { hero(id: 1) { displayName } } }"),
-        "introspection": {t: raw("{ __type(name: \"%s\") { fields { name args { name type { name kind ofType { name kind ofType { name } } } } type { name kind ofType { name kind ofType { name } } } } } }" % t)
-                          for t in ["HeroStatsQuery", "HeroItemPurchaseType", "HeroItemPurchaseEventType", "HeroDryadType", "HeroStatsHeroDryadType",
-                                    "HeroMatchupType", "HeroAbilityMinType", "HeroAbilityMaxType", "HeroPositionTimeDetailType", "HeroGuideListType", "HeroGuideType"]},
-        "control_hero_stats": raw("{ heroStats { stats(heroIds: [1], positionIds: [POSITION_1]) { heroId matchCount winCount } } }"),
+        "items_am_pos1": raw("{ heroStats { itemFullPurchase(heroId: 1, positionIds: [POSITION_1]) { itemId instance time matchCount winCount week } } }"),
+        "skill_max_am_pos1": raw("{ heroStats { abilityMaxLevel(heroId: 1, positionIds: [POSITION_1]) { abilityId level matchCount winCount position } } }"),
+        "skill_min_am_pos1": raw("{ heroStats { abilityMinLevel(heroId: 1, positionIds: [POSITION_1]) { abilityId level matchCount winCount position } } }"),
+        "matchup_am": raw("{ heroStats { matchUp(heroId: 1, take: 200) { heroId matchCountVs matchCountWith vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } } } }"),
+        "stats_all_by_pos": raw("{ heroStats { stats(groupByPosition: true) { heroId position matchCount winCount week } } }"),
+        "alias_batch_test": raw("{ heroStats { p1: itemFullPurchase(heroId: 2, positionIds: [POSITION_3]) { itemId matchCount } p2: abilityMaxLevel(heroId: 2, positionIds: [POSITION_3]) { abilityId level matchCount } } }"),
     }
     os.makedirs("probe", exist_ok=True)
     with open("probe/result.json", "w", encoding="utf-8") as f:
