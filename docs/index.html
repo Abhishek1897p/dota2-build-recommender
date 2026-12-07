@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota 2 Build Recommender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1217;--panel:#161d25;--line:#232c36;--line2:#2b3541;--text:#e6e8eb;--muted:#a3adb8;--dim:#8a95a1;--gold:#f2a541;--gold2:#ffd08a;--ally:#6fd3a8;--foe:#f08b7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Inter,system-ui,sans-serif}
+a{color:var(--gold)}a:hover{color:#ffc46b}
+h1,h2{margin:0}
+h1{font:700 22px 'Space Grotesk',sans-serif}
+h2{font-size:16px;margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.pill{padding:6px 12px;border-radius:999px;background:#1a222b;border:1px solid var(--line2)}
+.conf-High{background:#16302a;border-color:#2f6b57;color:#7fe0b8}
+.conf-Medium{background:#2d2614;border-color:#6b5a2f;color:#f2d38a}
+.conf-Low,.conf-No{background:#2e1b1b;border-color:#6b2f2f;color:#f3a99c}
+main{max-width:1440px;margin:0 auto;padding:20px 28px 28px;display:flex;flex-direction:column;gap:20px}
+.draft{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.team{flex:1 1 520px;padding:14px;border-radius:12px}
+.team.ours{background:#13211c;border:1px solid #24443a}
+.team.theirs{background:#241616;border:1px solid #4a2626}
+.vs{display:flex;align-items:center;font:700 16px 'Space Grotesk',sans-serif;color:#6b7785}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.ours .label{color:var(--ally)}.theirs .label{color:var(--foe)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ours .slot{background:#182a24;border:1px solid #24443a}
+.ours .slot.you{border:2px solid var(--gold)}
+.theirs .slot{background:#2e1b1b;border:1px solid #4a2626}
+.slot img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0b0f13}
+.slot input,.slot select{width:100%;height:36px;border-radius:6px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;font-size:13px;padding:0 8px}
+.slot .you-tag{font-size:11px;color:var(--gold2);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font:700 28px 'Space Grotesk',sans-serif;margin-top:4px}
+.kpi .n{font-size:12px;color:var(--muted);margin-top:2px}
+.items{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.item{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.item img,.item .ph{width:100%;aspect-ratio:88/64;border-radius:8px;background:#222b35;object-fit:cover}
+.item .nm{font-size:12px;font-weight:600;line-height:1.2}
+.item .mn{font-size:11px;color:var(--muted)}
+.row2{display:flex;flex-wrap:wrap;gap:20px}
+.row2>.card{flex:1 1 360px;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--muted);font-weight:500;text-align:left;padding:6px 0}
+td{padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;color:var(--gold2);white-space:nowrap}
+td .why{color:#c3cad2}
+.ic{width:36px;height:26px;border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:8px;background:#222b35}
+.talent{display:flex;gap:10px;padding:4px 0}.talent b{width:28px;color:var(--gold2)}
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.tile{padding:10px 6px;border-radius:8px;text-align:center}
+.tile.foe{background:#2a1717}.tile.ally{background:#14231e}
+.tile .t{font-size:12px;line-height:1.2}
+.tile .l{font-weight:700;margin-top:4px}
+.up{color:#7fe0b8}.down{color:#f3a99c}
+.muted{color:var(--muted)}
+footer{font-size:12px;color:var(--dim)}
+#status{font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .items{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vs{width:100%;justify-content:center}
+}
+@media (max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2a541" stroke-width="2" aria-hidden="true"><path d="M4 20 20 4M14 4h6v6M4 14v6h6"/></svg>
+    <h1>Dota 2 Build Recommender</h1>
+  </div>
+  <div class="pills">
+    <span class="pill">Patch <b id="patch">…</b></span>
+    <span class="pill" id="updated">Loading data…</span>
+    <span class="pill" id="buildConf">Build confidence: …</span>
+  </div>
+</header>
+
+<main>
+  <section class="draft" aria-label="Draft">
+    <div class="team ours"><div class="label">Your team</div><div class="slots" id="ours"></div></div>
+    <div class="vs">VS</div>
+    <div class="team theirs"><div class="label">Enemies</div><div class="slots" id="theirs"></div></div>
+  </section>
+  <div id="status" role="status"></div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="k" id="kWrLabel">Win rate</div><div class="v" id="kWr">–</div><div class="n" id="kWrN"></div></div>
+    <div class="card kpi"><div class="k">Draft win chance</div><div class="v" id="kDraft">–</div><div class="n" id="kDraftN"></div></div>
+    <div class="card kpi"><div class="k">Plays this position</div><div class="v" id="kPos">–</div><div class="n" id="kPosN"></div></div>
+    <div class="card kpi"><div class="k">Best early item</div><div class="v" id="kEarly" style="font-size:22px">–</div><div class="n">highest win-rate lift by 25 min</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Recommended build · in buy order</h2>
+    <div class="items" id="items"></div>
+    <p class="muted" id="situational" style="margin:12px 0 0;font-size:13px"></p>
+  </section>
+
+  <div class="row2">
+    <section class="card">
+      <h2>Counters for this draft</h2>
+      <table><thead><tr><th>Item</th><th>Why</th><th style="text-align:right">Score</th></tr></thead><tbody id="counters"></tbody></table>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Score = enemy role rules + extra win rate seen with this item against these picks.</p>
+    </section>
+    <section class="card">
+      <h2>Skills and talents</h2>
+      <div class="muted" style="font-size:12px">Skill priority</div>
+      <div id="skills" style="margin:4px 0 14px;line-height:1.5"></div>
+      <div class="muted" style="font-size:12px">Talents</div>
+      <div id="talents"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Matchups in this draft · win rate change</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <footer>Stats powered by STRATZ · Not affiliated with Valve · Data from public matches of the last week, refreshed every 6 hours. <a href="https://github.com/Abhishek1897p/dota2-build-recommender">Source</a></footer>
+</main>
+
+<datalist id="heroList"></datalist>
+
+<script>
+const DATA = 'https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/';
+const CONST = 'https://raw.githubusercontent.com/odota/dotaconstants/master/build/';
+const CDN = 'https://cdn.cloudflare.steamstatic.com';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const signed = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
+
+// Small CSV parser that handles quoted fields.
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.filter((r) => r.length === head.length).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+const csv = (name) => fetch(DATA + name + '.csv').then((r) => r.ok ? r.text() : '').then(parseCSV);
+const json = (url) => fetch(url).then((r) => r.ok ? r.json() : null).catch(() => null);
+
+const D = {}; // loaded tables
+const state = { you: { hero: 'Anti-Mage', pos: '1' }, allies: Array.from({ length: 4 }, () => ({ hero: '', pos: '' })), enemies: Array.from({ length: 5 }, () => ({ hero: '', pos: '' })) };
+
+function readHash() {
+  // #h=Anti-Mage:1&a=Mars:3,...&e=Lion:4,...
+  const p = new URLSearchParams(location.hash.slice(1));
+  const split = (s) => (s || '').split(',').map((x) => { const [hero, pos] = x.split(':'); return { hero: hero || '', pos: pos || '' }; });
+  if (p.get('h')) state.you = split(p.get('h'))[0];
+  split(p.get('a')).slice(0, 4).forEach((v, i) => state.allies[i] = v);
+  split(p.get('e')).slice(0, 5).forEach((v, i) => state.enemies[i] = v);
+}
+function writeHash() {
+  const j = (list) => list.map((s) => s.hero ? `${s.hero}:${s.pos}` : '').join(',');
+  history.replaceState(null, '', `#h=${encodeURIComponent(state.you.hero)}:${state.you.pos}&a=${encodeURIComponent(j(state.allies))}&e=${encodeURIComponent(j(state.enemies))}`);
+}
+
+function heroImg(name) { const h = D.heroImg[name]; return h ? CDN + h : ''; }
+function itemImg(name) { const h = D.itemImg[name]; return h ? CDN + h : ''; }
+
+function slotHTML(side, i, s, you) {
+  const img = heroImg(s.hero);
+  const pos = ['', '1', '2', '3', '4', '5'].map((p) => `<option value="${p}"${p === s.pos ? ' selected' : ''}>${p ? 'pos ' + p : 'pos ?'}</option>`).join('');
+  return `<div class="slot${you ? ' you' : ''}">
+    ${img ? `<img src="${img}" alt="">` : '<img alt="">'}
+    <input list="heroList" aria-label="${side} hero ${i + 1}" placeholder="Hero…" value="${esc(s.hero)}" data-side="${side}" data-i="${i}" data-f="hero">
+    <select aria-label="${side} position ${i + 1}" data-side="${side}" data-i="${i}" data-f="pos">${pos}</select>
+    ${you ? '<span class="you-tag">You</span>' : ''}
+  </div>`;
+}
+function renderSlots() {
+  $('ours').innerHTML = slotHTML('you', 0, state.you, true) + state.allies.map((s, i) => slotHTML('ally', i, s)).join('');
+  $('theirs').innerHTML = state.enemies.map((s, i) => slotHTML('enemy', i, s)).join('');
+}
+document.addEventListener('change', (ev) => {
+  const t = ev.target; if (!t.dataset.side) return;
+  const slot = t.dataset.side === 'you' ? state.you : (t.dataset.side === 'ally' ? state.allies : state.enemies)[+t.dataset.i];
+  let v = t.value;
+  if (t.dataset.f === 'hero') {
+    v = D.heroNames.find((n) => n.toLowerCase() === v.trim().toLowerCase()) || '';
+    if (v && !slot.pos) slot.pos = D.mainPos[v] || '';
+  }
+  slot[t.dataset.f] = v;
+  writeHash(); renderSlots(); renderAll();
+});
+
+const pick = (s) => `${s.hero} (${s.pos})`;
+const logistic = (x) => 1 / (1 + Math.exp(-x));
+const conf = (c) => c || 'No data';
+
+function renderAll() {
+  const { hero, pos } = state.you;
+  const b = D.build.find((r) => r.hero === hero && r.pos === pos);
+  const allies = state.allies.filter((s) => s.hero), enemies = state.enemies.filter((s) => s.hero);
+  $('status').textContent = b ? '' : (hero ? `No build data for ${hero} at pos ${pos || '?'} this week. Try another position.` : 'Pick your hero to start.');
+
+  $('buildConf').className = 'pill conf-' + (b ? b.build_confidence.split(' ')[0] : 'No');
+  $('buildConf').textContent = 'Build confidence: ' + (b ? b.build_confidence : '–');
+  $('kWrLabel').textContent = b ? `Win rate (pos ${pos})` : 'Win rate';
+  $('kWr').textContent = b ? pct(+b.win_rate) : '–';
+  $('kWrN').textContent = b ? `${(+b.games).toLocaleString()} games this week` : '';
+  $('kPos').textContent = b ? pct(+b.position_share, 0) : '–';
+  $('kPosN').textContent = b ? `of ${hero} games` : '';
+  $('kEarly').textContent = b ? (b.best_early_item || '–') : '–';
+
+  // Items 1..10
+  $('items').innerHTML = b ? Array.from({ length: 10 }, (_, n) => {
+    const raw = b['item_' + (n + 1)]; if (!raw) return '<div class="item"><div class="ph"></div><div class="mn">–</div></div>';
+    const m = raw.match(/^(.*) \((\d+)m\)$/); const name = m ? m[1] : raw, min = m ? m[2] + ' min' : '';
+    const img = itemImg(name);
+    return `<div class="item">${img ? `<img src="${img}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(name)}</div><div class="mn">${min}</div></div>`;
+  }).join('') : '';
+  $('situational').textContent = b && b.situational_items ? 'Situational: ' + b.situational_items : '';
+
+  // Skills and talents
+  $('skills').textContent = b ? b.skill_priority.replace(/ > /g, ' › ') : '–';
+  $('talents').innerHTML = b ? b.talents.split(' | ').filter(Boolean).reverse().map((t) => {
+    const [tier, ...rest] = t.split(': '); return `<div class="talent"><b>${esc(tier)}</b><span>${esc(rest.join(': '))}</span></div>`;
+  }).join('') : '–';
+
+  // Matchups + draft win chance (log-odds: base + every pairing's change)
+  const lookup = (table, s) => table.get(`${hero}|${pick(s)}`) || table.get(`${hero}|${s.hero}`);
+  let logit = b ? +b.base_log_odds : null, known = 0;
+  const tiles = [];
+  for (const [list, table, cls, word] of [[enemies, D.matchup, 'foe', 'vs'], [allies, D.ally, 'ally', 'with']]) {
+    for (const s of list) {
+      const r = lookup(table, s);
+      if (r && logit !== null) { logit += +r.log_odds_delta; known++; }
+      tiles.push(`<div class="tile ${cls}"><div class="t">${word} ${esc(s.hero)}</div><div class="l ${r ? (+r.lift >= 0 ? 'up' : 'down') : 'muted'}">${r ? signed(+r.lift) : 'no data'}</div><div class="t muted" style="font-size:11px">${r ? r.confidence : ''}</div></div>`);
+    }
+  }
+  $('tiles').innerHTML = tiles.join('') || '<span class="muted">Add allies and enemies above.</span>';
+  $('kDraft').textContent = logit === null ? '–' : pct(logistic(logit));
+  $('kDraftN').textContent = logit === null ? '' : `${known} of ${allies.length + enemies.length} pairings have data`;
+
+  // Counters: role rules for each enemy + data from matches with these picks
+  const score = new Map();
+  const add = (item, pts, why) => { const s = score.get(item) || { pts: 0, why: new Map(), data: 0 }; s.pts += pts; if (why) { const [r, who] = why; (s.why.get(r) || s.why.set(r, new Set()).get(r)).add(who); } score.set(item, s); return s; };
+  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) add(r.item, +r.rule_weight, [r.reason, e.hero]);
+  if (b) for (const [list, table] of [[enemies, D.vsEnemy], [allies, D.withAlly]]) for (const s of list) {
+    for (const r of table.get(`${hero}|${pos}|${pick(s)}`) || table.get(`${hero}|${pos}|${s.hero} (any)`) || []) {
+      const v = +r.counter_score; if (v > 0) add(r.item, v * 20, null).data += v;
+    }
+  }
+  const top = [...score.entries()].sort((a, b) => b[1].pts - a[1].pts).slice(0, 8);
+  $('counters').innerHTML = top.length ? top.map(([item, s]) => {
+    const why = [...s.why].map(([r, who]) => `${r} (${[...who].join(', ')})`);
+    if (s.data > 0) why.push(`wins ${pct(s.data)} more often in these matchups`);
+    const img = itemImg(item);
+    return `<tr><td>${img ? `<img class="ic" src="${img}" alt="">` : ''}<b>${esc(item)}</b></td><td class="why">${esc(why.join('; '))}</td><td class="num">${s.pts.toFixed(1)}</td></tr>`;
+  }).join('') : '<tr><td colspan="3" class="muted">Add enemies above to see counter items.</td></tr>';
+}
+
+function index(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }
+function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); if (!m.has(k)) m.set(k, r); } return m; }
+
+async function load() {
+  readHash();
+  const [build, heroPos, rules, vsE, withA, run, heroes, items, ...parts] = await Promise.all([
+    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'),
+    json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json'),
+    ...[1, 2, 3, 4].flatMap((n) => [csv('matchup_' + n), csv('ally_' + n)])
+  ]);
+  D.build = build;
+  D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
+  D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
+  D.rules = index(rules, (r) => r.enemy_pick);
+  D.vsEnemy = index(vsE, (r) => `${r.hero}|${r.pos}|${r.enemy_pick}`);
+  D.withAlly = index(withA, (r) => `${r.hero}|${r.pos}|${r.ally_pick}`);
+  const mu = parts.filter((_, i) => i % 2 === 0).flat(), al = parts.filter((_, i) => i % 2 === 1).flat();
+  const both = (rows, key) => { const m = firstBy(rows, (r) => `${r.hero}|${r[key]}`); for (const r of rows) { const k = `${r.hero}|${r[key].replace(/ \(\d\)$/, '')}`; if (!m.has(k)) m.set(k, r); } return m; };
+  D.matchup = both(mu, 'enemy_pick'); D.ally = both(al, 'ally_pick');
+  D.heroImg = {}; for (const h of Object.values(heroes || {})) D.heroImg[h.localized_name] = h.img;
+  D.itemImg = {}; for (const it of Object.values(items || {})) if (it.dname && it.img) D.itemImg[it.dname] = it.img;
+  $('heroList').innerHTML = D.heroNames.map((n) => `<option value="${esc(n)}">`).join('');
+  $('patch').textContent = run?.patch || build[0]?.patch || '?';
+  $('updated').textContent = run ? 'Updated ' + new Date(run.run_utc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Update time unknown';
+  renderSlots(); renderAll();
+}
+load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
+</script>
+</body>
+</html>
