@@ -82,6 +82,13 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Battle Fury", row["core_items"])
         self.assertTrue(row["skill_priority"].startswith("Blink"))
         self.assertNotEqual(row["best_early_item"], "Aghanim's Blessing")  # late item bias filtered
+        self.assertTrue(row["has_item_data"])
+
+    def test_summary_row_without_items_says_so(self):
+        am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
+        row = build.build_summary_row(am1, [], [], [])
+        self.assertEqual(row["core_items"], "Not enough item data for this position")
+        self.assertFalse(row["has_item_data"])
 
 
 class RunTests(unittest.TestCase):

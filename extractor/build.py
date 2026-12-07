@@ -211,7 +211,10 @@ def build_summary_row(base, items, skills, talents):
     return {
         "hero_id": base["hero_id"], "hero": base["hero"], "pos": base["pos"],
         "games": base["games"], "win_rate": base["win_rate"], "position_share": base["position_share"],
-        "core_items": " > ".join(f"{r['item']} ({r['avg_minute']:.0f}m)" for r in core),
+        # STRATZ publishes no item stats for rare hero/position pairs
+        "core_items": " > ".join(f"{r['item']} ({r['avg_minute']:.0f}m)" for r in core)
+                      or "Not enough item data for this position",
+        "has_item_data": bool(items),
         # Late items look better than they are (games that last long enough
         # to buy them are often already won), so only items bought by ~25 min.
         "best_early_item": max((r for r in items if r["avg_minute"] <= 25), key=lambda r: r["lift"],
