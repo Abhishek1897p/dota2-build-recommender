@@ -77,7 +77,9 @@ class Constants:
         """Talent names from STRATZ for ids dotaconstants names differently."""
         for ab in abilities or []:
             name = (ab.get("language") or {}).get("displayName")
-            if ab.get("id") in self.talent_tier and name:
+            # Only fill gaps: STRATZ names can hold templates like "{s:bonus}".
+            if ab.get("id") in self.talent_tier and name and "{" not in name \
+                    and str(self.ability_name.get(ab["id"], ab["id"])) == str(ab["id"]):
                 self.ability_name[ab["id"]] = name
 
 

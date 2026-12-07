@@ -104,8 +104,11 @@ class StratzTalentTests(unittest.TestCase):
         const = build.Constants(CONST_RAW)
         added = const.add_stratz_talents([{"id": 1, "talents": [{"abilityId": 5024, "slot": 0}, {"abilityId": 5059, "slot": 1}]}])
         self.assertEqual((added, const.talent_tier[5024], const.talent_tier[5059]), (2, 10, 10))
-        const.add_stratz_ability_names([{"id": 5024, "language": {"displayName": "+20 Mana Break Damage"}}])
+        const.ability_name.pop(5024, None)
+        const.add_stratz_ability_names([{"id": 5024, "language": {"displayName": "+20 Mana Break Damage"}},
+                                        {"id": 6607, "language": {"displayName": "+{s:x}% Magic Resistance"}}])
         self.assertEqual(const.ability_name[5024], "+20 Mana Break Damage")
+        self.assertNotIn("{", str(const.ability_name.get(6607, "")))
 
 
 class PickLabelTests(unittest.TestCase):
