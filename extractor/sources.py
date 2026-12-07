@@ -77,8 +77,19 @@ def matches_from_seq(start_seq, count=100):
 
 
 STRATZ_URL = "https://api.stratz.com/graphql"
-STRATZ_QUERY = "query($ids: [Long]!) { matches(ids: $ids) { id players { heroId position } } }"
+STRATZ_MATCH_FIELDS = "id players { heroId position }"
 STRATZ_POSITIONS = {f"POSITION_{n}": n for n in range(1, 6)}
+
+
+def stratz_query(match_ids):
+    """One GraphQL request for several matches, one alias per match.
+
+    STRATZ's matches(ids: ...) is admin-only, so each match is asked for with
+    match(id: ...) under its own alias: { m0: match(id: 111) { ... } m1: ... }
+    """
+    parts = [f"m{i}: match(id: {int(match_id)}) {{ {STRATZ_MATCH_FIELDS} }}"
+             for i, match_id in enumerate(match_ids)]
+    return "{ " + " ".join(parts) + " }"
 
 
 def stratz_positions(match_ids, retries=4, wait=5.0):
@@ -89,7 +100,7 @@ def stratz_positions(match_ids, retries=4, wait=5.0):
     token = os.environ.get("STRATZ_TOKEN", "").strip()
     if not token:
         raise SystemExit("STRATZ_TOKEN is not set. Add it under repo Settings > Secrets > Actions.")
-    body = json.dumps({"query": STRATZ_QUERY, "variables": {"ids": list(match_ids)}}).encode()
+    body = json.dumps({"query": stratz_query(match_ids)}).encode()
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -101,16 +112,16 @@ def stratz_positions(match_ids, retries=4, wait=5.0):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 data = json.loads(response.read().decode("utf-8"))
-            matches = (data.get("data") or {}).get("matches")
+            aliases = data.get("data")
             if data.get("errors"):
                 message = _scrub(f"STRATZ error: {data['errors'][0].get('message')}")
-                if matches is None:
+                if aliases is None:
                     raise RuntimeError(message)
-                # GraphQL partial result: keep the matches STRATZ did return,
-                # so one bad ID can't block the whole batch every run.
+                # GraphQL partial result: an alias that errored is null and is
+                # skipped, so one bad ID can't block the whole batch every run.
                 print(f"  {message} (partial result kept)")
             result = {}
-            for match in matches or []:
+            for match in (aliases or {}).values():
                 if not match or not match.get("id"):
                     continue
                 result[int(match["id"])] = {

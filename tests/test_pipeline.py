@@ -239,18 +239,35 @@ class StratzParsingTests(unittest.TestCase):
         response.__enter__.return_value.read.return_value = json.dumps(payload).encode()
         return response
 
-    def call(self, payload):
-        with mock.patch.dict(os.environ, {"STRATZ_TOKEN": "t"}),              mock.patch.object(run.sources.urllib.request, "urlopen", return_value=self.fake_response(payload)):
-            return run.sources.stratz_positions([1, 2])
+    def call(self, payload, ids=(1, 2)):
+        with mock.patch.dict(os.environ, {"STRATZ_TOKEN": "t"}),              mock.patch.object(run.sources.urllib.request, "urlopen",
+                               return_value=self.fake_response(payload)) as urlopen:
+            result = run.sources.stratz_positions(list(ids))
+        sent = json.loads(urlopen.call_args.args[0].data)
+        return result, sent
+
+    def test_query_uses_one_alias_per_match(self):
+        _, sent = self.call({"data": {"m0": None, "m1": None}}, ids=(111, "222"))
+        self.assertEqual(sent, {"query": "{ m0: match(id: 111) { id players { heroId position } } "
+                                         "m1: match(id: 222) { id players { heroId position } } }"})
+        self.assertNotIn("matches(", sent["query"])
+
+    def test_reads_every_alias(self):
+        payload = {"data": {
+            "m0": {"id": 1, "players": [{"heroId": 5, "position": "POSITION_2"}]},
+            "m1": {"id": 2, "players": [{"heroId": 7, "position": "POSITION_4"},
+                                        {"heroId": 8, "position": None}]}}}
+        self.assertEqual(self.call(payload)[0], {1: {5: 2}, 2: {7: 4, 8: 0}})
 
     def test_partial_result_is_kept(self):
-        payload = {"errors": [{"message": "match 2 not found"}],
-                   "data": {"matches": [{"id": 1, "players": [{"heroId": 5, "position": "POSITION_2"}]}, None]}}
-        self.assertEqual(self.call(payload), {1: {5: 2}})
+        payload = {"errors": [{"message": "match 2 not found", "path": ["m1"]}],
+                   "data": {"m0": {"id": 1, "players": [{"heroId": 5, "position": "POSITION_2"}]},
+                            "m1": None}}
+        self.assertEqual(self.call(payload)[0], {1: {5: 2}})
 
     def test_error_without_data_raises(self):
         with self.assertRaises(RuntimeError):
-            self.call({"errors": [{"message": "rate limited"}], "data": None})
+            self.call({"errors": [{"message": "User is not an admin."}], "data": None})
 
 
 if __name__ == "__main__":
