@@ -186,8 +186,10 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
     doesn't offer that). lift = win rate in this pairing minus the hero's
     overall win rate; positive is good for the hero."""
     out = {"vs": [], "with": []}
-    for side, key in (("vs", "vs"), ("with", "with")):
-        for r in matchup.get(key) or []:
+    # Distinct column names (enemy_hero / ally_hero) so a Looker Studio
+    # dropdown on one doesn't also filter the other table.
+    for side, key in (("vs", "enemy"), ("with", "ally")):
+        for r in matchup.get(side) or []:
             g, w, other = r.get("matchCount") or 0, r.get("winCount") or 0, r.get("heroId2")
             if g < MIN_MATCHUP_GAMES or other is None:
                 continue
@@ -195,7 +197,7 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
             # Kept lean: these two tables are the biggest, and Google Sheets'
             # IMPORTDATA refuses files that are too large.
             out[side].append({"hero_id": hero, "hero": const.hero_name.get(hero, hero),
-                              "other_hero_id": other, "other_hero": const.hero_name.get(other, other),
+                              f"{key}_hero_id": other, f"{key}_hero": const.hero_name.get(other, other),
                               "games": g, "win_rate": round(w / g, 4),
                               "lift": round(s - hero_win_rate, 4)})
     return out["vs"], out["with"]

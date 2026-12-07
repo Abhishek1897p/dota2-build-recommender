@@ -17,7 +17,7 @@ Not affiliated with or endorsed by Valve.
 2. **Publish**: the tables are rebuilt from scratch each run and force-pushed to the
    `data` branch (one commit, so history never grows and there is no stored state to lose).
 3. **Sheet**: a Google Sheet imports the CSVs with `=IMPORTDATA()`.
-4. **Dashboard**: Looker Studio reads the Sheet.
+4. **Dashboard**: Looker Studio reads the Sheet. Setup steps: [docs/looker-studio-setup.md](docs/looker-studio-setup.md).
 
 ## Published tables (`data` branch, `out/` folder)
 
@@ -28,8 +28,8 @@ Not affiliated with or endorsed by Valve.
 | `item.csv` | hero + position + item | pick rate, average purchase minute, win rate, lift |
 | `skill.csv` | hero + position + skill | first-taken level, usual max level, priority (1 = max first) |
 | `talent.csv` | hero + position + talent | pick rate within its tier (10/15/20/25), win rate |
-| `matchup.csv` | hero + enemy hero | how the hero does against that enemy (all positions combined) |
-| `ally.csv` | hero + teammate hero | how the hero does with that teammate (all positions combined) |
+| `matchup.csv` | hero + `enemy_hero` | how the hero does against that enemy (all positions combined) |
+| `ally.csv` | hero + `ally_hero` | how the hero does with that teammate (all positions combined) |
 | `last_run.json` | each run | data-quality check |
 
 `lift` = smoothed win rate minus the baseline. Positive means the choice beats the
