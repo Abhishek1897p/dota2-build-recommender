@@ -48,24 +48,29 @@ def stats_query(bracket=None):
 def hero_query(hero, positions, bracket=None):
     """One request per hero: items and skills for each position it is played in,
     plus matchups. Each field gets an alias (i1, x1, n1, ... mu).
-    With a rank bracket only items (i) and skill base (n) are asked for."""
+    With a rank bracket every field is limited to that rank group."""
+    b = f", bracketBasicIds: [{bracket}]" if bracket else ""
     parts = []
     for pos in positions:
-        p = f"positionIds: [POSITION_{pos}]" + (f", bracketBasicIds: [{bracket}]" if bracket else "")
-        parts.append(f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}")
-        if not bracket:
-            parts.append(f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}")
-        parts.append(f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}")
-    if not bracket:
-        parts.append(f"mu: matchUp(heroId: {hero}, take: 200) {{ "
-                     "vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } }")
+        p = f"positionIds: [POSITION_{pos}]{b}"
+        parts += [
+            f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}",
+            f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}",
+            f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}",
+        ]
+    parts.append(f"mu: matchUp(heroId: {hero}, take: 200{b}) {{ "
+                 "vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } }")
     return "{ heroStats { " + " ".join(parts) + " } }"
 
 
-def bracket_builds(bracket, heroes, const, wait):
-    """build.csv rows for one rank group (items, win rate, confidence)."""
+def bracket_tables(bracket, heroes, const, wait):
+    """build, skill, talent, matchup and ally rows for one rank group."""
     hero_pos = build.hero_pos_rows(sources.stratz(stats_query(bracket))["heroStats"]["stats"], const)
-    rows = []
+    t = {name: [] for name in ("build", "skill", "talent", "matchup", "ally")}
+    totals = {}
+    for r in hero_pos:
+        g, w = totals.get(r["hero_id"], (0, 0))
+        totals[r["hero_id"]] = (g + r["games"], w + r["wins"])
     for hero in heroes:
         mine = [r for r in hero_pos if r["hero_id"] == hero and r["games"] >= 100
                 and r["position_share"] >= MIN_POSITION_SHARE]
@@ -78,10 +83,23 @@ def bracket_builds(bracket, heroes, const, wait):
             print(f"  {bracket} hero {hero} failed: {str(err)[:120]}")
             continue
         for b in mine:
-            sb = build.skill_base(hero, data.get(f"n{b['pos']}") or [], const)
-            items = build.item_rows(hero, b["pos"], data.get(f"i{b['pos']}") or [], *sb, const) if sb else []
-            rows.append(build.build_summary_row(b, items, [], [], const.current_patch))
-    return rows
+            pos = b["pos"]
+            sb = build.skill_base(hero, data.get(f"n{pos}") or [], const)
+            items = build.item_rows(hero, pos, data.get(f"i{pos}") or [], *sb, const) if sb else []
+            skills = build.skill_rows(hero, pos, data.get(f"x{pos}") or [], data.get(f"n{pos}") or [], const)
+            talents = build.talent_rows(hero, pos, data.get(f"n{pos}") or [], const)
+            t["skill"] += skills
+            t["talent"] += talents
+            t["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
+        g, w = totals[hero]
+        for mu in data.get("mu") or []:
+            vs, with_ = build.matchup_rows(hero, mu, w / g, const)
+            t["matchup"] += vs
+            t["ally"] += with_
+    by_hero = build.positions_by_hero(hero_pos)
+    t["matchup"] = build.with_pick_labels(t["matchup"], "enemy", by_hero)
+    t["ally"] = build.with_pick_labels(t["ally"], "ally", by_hero)
+    return t
 
 
 # matchup/ally are published as matchup_1..4.csv: one file is too big for
@@ -199,17 +217,18 @@ def main():
         bracket = env("BRACKET", "") or BRACKETS[(datetime.now(timezone.utc).hour // 6) % len(BRACKETS)]
         os.makedirs(state_dir, exist_ok=True)
         try:
-            rows = bracket_builds(bracket, heroes, const, wait)
-            if rows:
-                write_csv(os.path.join(state_dir, f"build_{bracket.lower()}.csv"), rows)
-            bracket_info = {"bracket_refreshed": bracket, "bracket_rows": len(rows)}
+            rank = bracket_tables(bracket, heroes, const, wait)
+            for name, rows in rank.items():
+                if rows:
+                    write_csv(os.path.join(state_dir, f"{name}_{bracket.lower()}.csv"), rows)
+            bracket_info = {"bracket_refreshed": bracket, "bracket_rows": {k: len(v) for k, v in rank.items()}}
         except RuntimeError as err:
             bracket_info = {"bracket_refreshed": None, "bracket_error": str(err)[:200]}
-            print(f"  rank builds for {bracket} failed: {bracket_info['bracket_error']}")
+            print(f"  rank tables for {bracket} failed: {bracket_info['bracket_error']}")
 
     os.makedirs(out_dir, exist_ok=True)
     for name in sorted(os.listdir(state_dir)) if os.path.isdir(state_dir) else []:
-        if name.startswith("build_") and name.endswith(".csv"):
+        if name.endswith(".csv") and any(name.endswith(f"_{b.lower()}.csv") for b in BRACKETS):
             shutil.copy(os.path.join(state_dir, name), os.path.join(out_dir, name))
     write_csv(os.path.join(out_dir, "hero_pos.csv"), hero_pos)
     for name, rows in tables.items():

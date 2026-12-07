@@ -273,10 +273,14 @@ document.addEventListener('keydown', (ev) => {
 });
 
 // Rank: per-rank builds load on demand; fall back to all ranks when missing.
-D.rankBuild = {};
+D.rankBuild = {}; D.rank = {};
 async function setRank(r) {
   state.rank = r; $('rank').value = r;
-  if (r && !D.rankBuild[r]) D.rankBuild[r] = await csv('build_' + r).catch(() => []);
+  if (r && !D.rankBuild[r]) {
+    const [bd, tl, mu, al] = await Promise.all(['build_', 'talent_', 'matchup_', 'ally_'].map((f) => csv(f + r).catch(() => [])));
+    D.rankBuild[r] = bd;
+    D.rank[r] = { talents: index(tl, (x) => `${x.hero}|${x.pos}`), matchup: bothKeys(mu, 'enemy_pick'), ally: bothKeys(al, 'ally_pick') };
+  }
   writeHash(); renderAll();
 }
 document.addEventListener('change', (ev) => { if (ev.target.id === 'rank') setRank(ev.target.value); });
@@ -289,7 +293,8 @@ function renderAll() {
   const { hero, pos } = state.you;
   const all = D.build.find((r) => r.hero === hero && r.pos === pos);
   const rb = state.rank ? (D.rankBuild[state.rank] || []).find((r) => r.hero === hero && r.pos === pos && r.item_1) : null;
-  const b = all && rb ? { ...all, ...rb, skill_priority: all.skill_priority, talents: all.talents, base_log_odds: all.base_log_odds } : all;
+  const b = all && rb ? { ...all, ...rb, skill_priority: rb.skill_priority || all.skill_priority, talents: rb.talents || all.talents, base_log_odds: rb.base_log_odds || all.base_log_odds } : all;
+  const R = state.rank && D.rank[state.rank];
   const rankName = $('rank').selectedOptions[0]?.text || '';
   const allies = state.allies.filter((s) => s.hero), enemies = state.enemies.filter((s) => s.hero);
   $('status').textContent = state.rank && all && !rb ? `No ${rankName} data for ${hero} pos ${pos} yet. Showing all ranks.` : b ? '' : (hero ? `No build data for ${hero} at pos ${pos || '?'} this week. Try another position.` : 'Pick your hero to start.');
@@ -308,7 +313,7 @@ function renderAll() {
   // Skills and talents
   $('skills').textContent = b ? b.skill_priority.replace(/ > /g, ' › ') : '–';
   // Talents: both options per tier; lift = win rate minus the other option's
-  const tal = D.talents.get(`${hero}|${pos}`) || [];
+  const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
   const tiers = [...new Set(tal.map((t) => t.tier))].sort((x, y) => y - x);
   $('talents').innerHTML = tiers.length ? tiers.map((tier) => {
     const opts = tal.filter((t) => t.tier === tier).sort((x, y) => y.pick_rate_in_tier - x.pick_rate_in_tier);
@@ -322,7 +327,8 @@ function renderAll() {
   }).join('') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Lift = this talent\u2019s win rate minus the other choice in the same tier. Talents are often picked because the game is already going well or badly, so treat lift as a hint, not proof.</p>' : '–';
 
   // Matchups + draft win chance (log-odds: base + every pairing's change)
-  const lookup = (table, s) => table.get(`${hero}|${pick(s)}`) || table.get(`${hero}|${s.hero}`);
+  const lookup1 = (table, s) => table.get(`${hero}|${pick(s)}`) || table.get(`${hero}|${s.hero}`);
+  const lookup = (table, s) => (R && lookup1(table === D.matchup ? R.matchup : R.ally, s)) || lookup1(table, s);
   let logit = b ? +b.base_log_odds : null, known = 0;
   const tiles = [];
   for (const [list, table, cls, word] of [[enemies, D.matchup, 'foe', 'vs'], [allies, D.ally, 'ally', 'with']]) {
@@ -382,6 +388,7 @@ function renderAll() {
 }
 
 function index(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }
+function bothKeys(rows, key) { const m = firstBy(rows, (r) => `${r.hero}|${r[key]}`); for (const r of rows) { const k = `${r.hero}|${r[key].replace(/ \(\d\)$/, '')}`; if (!m.has(k)) m.set(k, r); } return m; }
 function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); if (!m.has(k)) m.set(k, r); } return m; }
 
 async function load() {
@@ -400,8 +407,7 @@ async function load() {
   D.vsEnemy = index(vsE, (r) => `${r.hero}|${r.pos}|${r.enemy_pick}`);
   D.withAlly = index(withA, (r) => `${r.hero}|${r.pos}|${r.ally_pick}`);
   const mu = parts.filter((_, i) => i % 2 === 0).flat(), al = parts.filter((_, i) => i % 2 === 1).flat();
-  const both = (rows, key) => { const m = firstBy(rows, (r) => `${r.hero}|${r[key]}`); for (const r of rows) { const k = `${r.hero}|${r[key].replace(/ \(\d\)$/, '')}`; if (!m.has(k)) m.set(k, r); } return m; };
-  D.matchup = both(mu, 'enemy_pick'); D.ally = both(al, 'ally_pick');
+  D.matchup = bothKeys(mu, 'enemy_pick'); D.ally = bothKeys(al, 'ally_pick');
   D.heroImg = {}; D.heroAttr = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; }
   D.itemImg = {}; D.itemCost = {}; for (const it of Object.values(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; }
   $('patch').textContent = run?.patch || build[0]?.patch || '?';
