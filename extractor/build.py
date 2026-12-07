@@ -192,11 +192,12 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
             if g < MIN_MATCHUP_GAMES or other is None:
                 continue
             s = smoothed(w, g, hero_win_rate)
+            # Kept lean: these two tables are the biggest, and Google Sheets'
+            # IMPORTDATA refuses files that are too large.
             out[side].append({"hero_id": hero, "hero": const.hero_name.get(hero, hero),
                               "other_hero_id": other, "other_hero": const.hero_name.get(other, other),
-                              "games": g, "wins": w, "win_rate": round(w / g, 4),
-                              "smoothed_win_rate": round(s, 4), "lift": round(s - hero_win_rate, 4),
-                              "stratz_synergy": r.get("synergy")})
+                              "games": g, "win_rate": round(w / g, 4),
+                              "lift": round(s - hero_win_rate, 4)})
     return out["vs"], out["with"]
 
 
