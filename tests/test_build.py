@@ -79,7 +79,13 @@ class BuildTests(unittest.TestCase):
         skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)
         talents = build.talent_rows(1, 1, STRATZ["min_1_1"], self.const)
         am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
-        row = build.build_summary_row(am1, items, skills, talents)
+        row = build.build_summary_row(am1, items, skills, talents, "7.42")
+        self.assertEqual(row["patch"], "7.42")
+        # item_1..item_10 in buy order: minutes never go down
+        minutes = [float(row[f"item_{n}"].rsplit("(", 1)[1].rstrip("m)")) for n in range(1, 11) if row[f"item_{n}"]]
+        self.assertEqual(len(minutes), 10)
+        self.assertEqual(minutes, sorted(minutes))
+        self.assertIn(row["build_confidence"], {"High", "Medium", "Low"})
         self.assertIn("Battle Fury", row["core_items"])
         self.assertTrue(row["skill_priority"].startswith("Blink"))
         self.assertNotEqual(row["best_early_item"], "Aghanim's Blessing")  # late item bias filtered
@@ -89,6 +95,7 @@ class BuildTests(unittest.TestCase):
         am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
         row = build.build_summary_row(am1, [], [], [])
         self.assertEqual(row["core_items"], "Not enough item data for this position")
+        self.assertEqual((row["item_1"], row["build_confidence"]), ("", "No data"))
         self.assertFalse(row["has_item_data"])
 
 

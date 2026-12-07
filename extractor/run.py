@@ -106,7 +106,7 @@ def main():
             tables["item"] += items
             tables["skill"] += skills
             tables["talent"] += talents
-            tables["build"].append(build.build_summary_row(b, items, skills, talents))
+            tables["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
         if collect_guides:
             # Recent matches with all 10 players' positions and items (max 10 per position)
             for query in draft.guide_queries(hero, positions):
@@ -147,6 +147,7 @@ def main():
     report = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "STRATZ heroStats (latest week), positions from STRATZ",
+        "patch": const.current_patch,
         "heroes": len(heroes),
         "heroes_failed": failed,
         "stratz_error": next(iter(failed.values())) if failed else None,

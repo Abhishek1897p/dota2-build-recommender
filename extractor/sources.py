@@ -90,5 +90,5 @@ def stratz(query, retries=4, wait=10.0):
 
 def load_constants():
     """Hero, item and ability names (no API quota used)."""
-    names = ["heroes", "items", "item_ids", "ability_ids", "abilities", "hero_abilities"]
+    names = ["heroes", "items", "item_ids", "ability_ids", "abilities", "hero_abilities", "patch"]
     return {name: get_json(f"{CONSTANTS_BASE}/{name}.json") for name in names}

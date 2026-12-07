@@ -27,7 +27,7 @@ Not affiliated with or endorsed by Valve.
 
 | File | One row per | Use |
 |---|---|---|
-| `build.csv` | hero + position | the recommended build in one row: core items in buy order, skill priority, talents |
+| `build.csv` | hero + position | the recommended build in one row: `patch`, `item_1`..`item_10` (most-bought items in buy order, with minute), skill priority, talents, `build_confidence` (weakest confidence among those items) |
 | `hero_pos.csv` | hero + position | games, win rate, and how often the hero plays that position |
 | `item.csv` | hero + position + item | pick rate, average purchase minute, win rate, lift |
 | `skill.csv` | hero + position + skill | first-taken level, usual max level, priority (1 = max first) |

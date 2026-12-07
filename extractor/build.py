@@ -13,6 +13,8 @@ MIN_ITEM_GAMES = 30
 MIN_ITEM_PICK_RATE = 0.02  # item bought in at least 2% of the hero's games at that position
 MIN_MATCHUP_GAMES = 50
 CORE_ITEMS = 6
+BUILD_ITEM_COLUMNS = 10   # item_1 .. item_10 in build.csv, in buy order
+CONFIDENCE_RANK = {"Low": 0, "Medium": 1, "High": 2}
 
 
 class Constants:
@@ -41,6 +43,9 @@ class Constants:
                 if ability_id.strip().isdigit():
                     self.ability_name[int(ability_id)] = label
                     ids_for_key[key].append(int(ability_id))
+
+        patches = sorted(raw.get("patch") or [], key=lambda p: p["date"])
+        self.current_patch = patches[-1]["name"] if patches else ""
 
         # Each hero's own skills, and its talents with their tier (10/15/20/25)
         self.hero_skills, self.talent_tier = {}, {}
@@ -249,10 +254,21 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
     return out["vs"], out["with"]
 
 
-def build_summary_row(base, items, skills, talents):
-    """One readable row per hero and position: the recommended build."""
+def build_summary_row(base, items, skills, talents, patch=""):
+    """One readable row per hero and position: the recommended build.
+
+    item_1 .. item_10: the 10 most-bought items, in the order they are
+    usually bought (average purchase minute).
+    build_confidence: the weakest confidence among those items.
+    """
+    top = sorted(items, key=lambda r: -r["pick_rate"])[:BUILD_ITEM_COLUMNS]
+    top.sort(key=lambda r: r["avg_minute"])
     core = sorted(items, key=lambda r: -r["pick_rate"])[:CORE_ITEMS]
     core.sort(key=lambda r: r["avg_minute"])
+    item_columns = {f"item_{n}": (f"{r['item']} ({r['avg_minute']:.0f}m)" if r else "")
+                    for n, r in enumerate(top + [None] * (BUILD_ITEM_COLUMNS - len(top)), start=1)}
+    build_confidence = (min((r["confidence"] for r in top), key=CONFIDENCE_RANK.get)
+                        if top else "No data")
     situational = sorted((r for r in items if r["category"] == "Situational" and r["lift"] > 0),
                          key=lambda r: -r["lift"])[:3]
     best_talent = {}
@@ -260,6 +276,7 @@ def build_summary_row(base, items, skills, talents):
         if t["tier"] not in best_talent or t["pick_rate_in_tier"] > best_talent[t["tier"]]["pick_rate_in_tier"]:
             best_talent[t["tier"]] = t
     return {
+        "patch": patch,
         "hero_id": base["hero_id"], "hero": base["hero"], "pos": base["pos"],
         "games": base["games"], "win_rate": base["win_rate"], "position_share": base["position_share"],
         # STRATZ publishes no item stats for rare hero/position pairs
@@ -267,8 +284,10 @@ def build_summary_row(base, items, skills, talents):
                       or "Not enough item data for this position",
         "has_item_data": bool(items),
         "situational_items": ", ".join(r["item"] for r in situational),
+        **item_columns,
         "base_log_odds": base["base_log_odds"],
         "confidence": base["confidence"],
+        "build_confidence": build_confidence,
         # Late items look better than they are (games that last long enough
         # to buy them are often already won), so only items bought by ~25 min.
         "best_early_item": max((r for r in items if r["avg_minute"] <= 25), key=lambda r: r["lift"],
