@@ -26,15 +26,27 @@ def scrub(text):
     return text.replace(secret, "***") if secret else text
 
 
+IP_LIMIT_WAITS = 16   # STRATZ: max 2 IPs per 15 min; wait up to ~16 min for a slot
+
+
 def _request_json(request, retries, wait):
-    last_error = None
-    for attempt in range(1, retries + 1):
+    last_error, ip_waits, attempt = None, 0, 0
+    while attempt < retries:
+        attempt += 1
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
             body = err.read().decode("utf-8", "replace")[:300]
             last_error = f"HTTP {err.code}: {body}"
+            if err.code == 403 and "IP Address" in body and ip_waits < IP_LIMIT_WAITS:
+                # Another runner used the token recently. Wait for the slot to
+                # free up; these waits don't count as retries.
+                ip_waits += 1
+                attempt -= 1
+                print(f"  STRATZ IP limit, waiting 60s ({ip_waits}/{IP_LIMIT_WAITS})")
+                time.sleep(60)
+                continue
             if err.code not in (429, 500, 502, 503, 504):
                 break
         except TRANSIENT_ERRORS as err:

@@ -137,5 +137,22 @@ class RunTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(tmp, "last_run.json")))
 
 
+class SourcesTests(unittest.TestCase):
+    def test_ip_limit_waits_then_succeeds(self):
+        import io
+        import urllib.error
+        import sources
+        ip_error = urllib.error.HTTPError(
+            "u", 403, "Forbidden", {},
+            io.BytesIO(b"You cannot use more than 2 IP Addresses every 15 minutes"))
+        ok = mock.MagicMock()
+        ok.__enter__.return_value.read.return_value = b'{"data": {"x": 1}}'
+        with mock.patch.dict(os.environ, {"STRATZ_TOKEN": "t"}), \
+             mock.patch.object(sources.urllib.request, "urlopen", side_effect=[ip_error, ip_error, ok]), \
+             mock.patch.object(sources.time, "sleep") as sleep:
+            self.assertEqual(sources.stratz("{ x }", retries=1), {"x": 1})
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [60, 60])
+
+
 if __name__ == "__main__":
     unittest.main()
