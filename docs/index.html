@@ -257,15 +257,15 @@ function renderAll() {
   // Counters: role rules for each enemy + data from matches with these picks
   const score = new Map();
   const add = (item, pts, why) => { const s = score.get(item) || { pts: 0, why: new Map(), data: 0 }; s.pts += pts; if (why) { const [r, who] = why; (s.why.get(r) || s.why.set(r, new Set()).get(r)).add(who); } score.set(item, s); return s; };
-  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) add(r.item, +r.rule_weight, [r.reason, e.hero]);
+  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) { const s = add(r.item, +r.rule_weight, null); for (const why of r.reason.split(', ')) (s.why.get(why) || s.why.set(why, new Set()).get(why)).add(e.hero); }
   if (b) for (const [list, table] of [[enemies, D.vsEnemy], [allies, D.withAlly]]) for (const s of list) {
     for (const r of table.get(`${hero}|${pos}|${pick(s)}`) || table.get(`${hero}|${pos}|${s.hero} (any)`) || []) {
       const v = +r.counter_score; if (v > 0) add(r.item, v * 20, null).data += v;
     }
   }
-  const top = [...score.entries()].sort((a, b) => b[1].pts - a[1].pts).slice(0, 8);
+  const top = [...score.entries()].sort((a, b) => b[1].pts - a[1].pts || b[1].data - a[1].data).slice(0, 8);
   $('counters').innerHTML = top.length ? top.map(([item, s]) => {
-    const why = [...s.why].map(([r, who]) => `${r} (${[...who].join(', ')})`);
+    const why = [...s.why].sort((a, b) => b[1].size - a[1].size).map(([r, who]) => `${r}: ${[...who].join(', ')}`);
     if (s.data > 0) why.push(`wins ${pct(s.data)} more often in these matchups`);
     const img = itemImg(item);
     return `<tr><td>${img ? `<img class="ic" src="${img}" alt="">` : ''}<b>${esc(item)}</b></td><td class="why">${esc(why.join('; '))}</td><td class="num">${s.pts.toFixed(1)}</td></tr>`;
