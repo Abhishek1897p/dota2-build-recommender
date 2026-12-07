@@ -3,25 +3,32 @@
 A free public dashboard that recommends item and skill builds for a Dota 2 hero,
 based on its position, its teammates and the enemy heroes.
 
+**Open it:** https://abhishek1897p.github.io/dota2-build-recommender/
+
 Stats and positions Powered by [STRATZ](https://stratz.com),
 names from [OpenDota's dotaconstants](https://github.com/odota/dotaconstants).
 Not affiliated with or endorsed by Valve.
 
 ## How it works
 
-1. **Extract** (`extractor/`): every 6 hours a GitHub Action asks STRATZ for its
+1. **Extract** (`extractor/run.py`): every 6 hours a GitHub Action asks STRATZ for its
    latest weekly hero stats, split by position (1-5): win rates, first-purchase items
    with purchase minute, the level each skill is first taken and maxed, talent picks,
    and how each hero does against and with every other hero.
    Valve's own match data has no position field, which is why the stats come from STRATZ.
-   Each run also collects STRATZ "guide" matches (recent matches with all 10 players'
-   hero, position, result and items; at most 10 per hero and position per run) and keeps
-   45 days of them in `data/state/`, to learn which items do better against or with
-   specific heroes at specific positions.
-2. **Publish**: the tables are rebuilt from scratch each run and force-pushed to the
-   `data` branch (one commit, so history never grows and there is no stored state to lose).
-3. **Sheet**: a Google Sheet imports the CSVs with `=IMPORTDATA()`.
-4. **Dashboard**: Looker Studio reads the Sheet. Setup steps: [docs/looker-studio-setup.md](docs/looker-studio-setup.md).
+   Each run also refreshes one rank group (Herald-Guardian, Crusader-Archon,
+   Legend-Ancient, Divine-Immortal; rotating, so each is at most a day old).
+2. **Collect matches** (`extractor/collect_matches.py`): every 2 hours, and in every main
+   run, STRATZ "guide" matches are added: all 10 players' hero, position, result and items,
+   plus the collected player's skill and talent order (at most 10 per hero and position per
+   request). 45 days are kept in `data/state/` to learn which items, talents and skills do
+   better against or with specific heroes at specific positions.
+3. **Publish**: tables go to the `data` branch as one force-pushed commit, so history never
+   grows. `out/` holds the published files, `state/` what is kept between runs
+   (stored matches, rank-group tables).
+4. **Dashboard** (`docs/index.html`, GitHub Pages): one static page that reads the CSVs
+   straight from the `data` branch and works out the draft win chance, counters and
+   "OR" item swaps in the browser. No server, no database.
 
 ## Published tables (`data` branch, `out/` folder)
 
@@ -32,12 +39,16 @@ Not affiliated with or endorsed by Valve.
 | `item.csv` | hero + position + item | pick rate, average purchase minute, win rate, lift |
 | `skill.csv` | hero + position + skill | first-taken level, usual max level, priority (1 = max first) |
 | `talent.csv` | hero + position + talent | pick rate within its tier (10/15/20/25), win rate |
-| `matchup_1..4.csv` | hero + `enemy_pick` ("Hero (pos)") | how the hero does against that enemy (numbers are all positions combined, repeated per position the enemy plays). Split in 4 files so Google Sheets' IMPORTDATA accepts them |
+| `matchup_1..4.csv` | hero + `enemy_pick` ("Hero (pos)") | how the hero does against that enemy (numbers are all positions combined, repeated per position the enemy plays). Split in 4 files to keep each small |
 | `ally_1..4.csv` | hero + `ally_pick` | same, with that teammate |
 | `item_vs_enemy.csv` | hero + position + item + `enemy_pick` | `counter_score`: does this item do better than usual against that enemy? |
 | `item_with_ally.csv` | hero + position + item + `ally_pick` | same, with that teammate |
-| `picks.csv` | "Hero (pos)" label | the values for the dashboard's pick dropdowns |
-| `rule_counters.csv` | `enemy_pick` + counter item | fallback: well-known counters from the enemy's roles (Nuker, Escape...), with the reason |
+| `picks.csv` | "Hero (pos)" label | every pick label seen in collected matches |
+| `talent_vs_draft.csv` | hero + position + talent + pick | talent's win rate vs the other talent of its tier, in matches with that enemy/ally |
+| `skill_vs_draft.csv` | hero + position + max-first skill + pick | same, for which skill was maxed first |
+| `skill_order.csv` | hero + position | most common order of the first 10 levels |
+| `<table>_<rank>.csv` | as above | `build`, `skill`, `talent`, `matchup`, `ally` for one rank group |
+| `rule_counters.csv` | `enemy_pick` + counter item | well-known counters from the enemy's roles (Nuker, Escape...), with the reason. Wrong roles are corrected in `extractor/role_overrides.json` |
 | `last_run.json` | each run | data-quality check |
 
 `lift` = smoothed win rate minus the baseline. Positive means the choice beats the
@@ -67,7 +78,7 @@ Raw link pattern:
   `counter_score` is shrunk toward 0 when there are few games. Until then,
   `rule_counters.csv` gives expert-rule counters (not learned from data) based on the
   enemy's roles in dotaconstants; non-spell roles count half for supports (pos 4-5).
-- **Some talents may be missing** when STRATZ and dotaconstants use different talent IDs.
+- **Some level-10 talents are missing** (e.g. Anti-Mage, Weaver, Legion Commander): STRATZ has no data for them. The page says so.
 - **Weekly window.** STRATZ stats cover its latest week of ranked matches, so a new patch
   takes a few days to show fully.
 - STRATZ allows one token on at most 2 IP addresses per 15 minutes; the workflow never
@@ -77,7 +88,7 @@ Raw link pattern:
 
 ## For developers: run the pipeline locally
 
-Players don't need this. Use the dashboard link (coming in Phase 5).
+Players don't need this. Use the dashboard link above.
 
 ```bash
 python -m unittest discover -s tests -v                    # offline tests, no token needed
