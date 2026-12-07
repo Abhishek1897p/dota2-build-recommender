@@ -1,0 +1,141 @@
+"""Offline tests on a real STRATZ sample (Anti-Mage, Dec 2026). No token needed.
+
+Run from the repo root:  python -m unittest discover -s tests -v
+"""
+
+import csv
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(__file__)
+sys.path.insert(0, os.path.join(HERE, "..", "extractor"))
+
+import build  # noqa: E402
+import run  # noqa: E402
+
+
+def fixture(name):
+    with open(os.path.join(HERE, "fixtures", name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+CONST_RAW = fixture("constants_sample.json")
+STRATZ = fixture("stratz_sample.json")
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        self.const = build.Constants(CONST_RAW)
+        self.hero_pos = build.hero_pos_rows(STRATZ["stats"], self.const)
+        self.base = build.skill_base(1, STRATZ["min_1_1"], self.const)
+
+    def test_hero_pos(self):
+        am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
+        self.assertEqual((am1["hero"], am1["games"]), ("Anti-Mage", 58841))
+        shares = sum(r["position_share"] for r in self.hero_pos if r["hero_id"] == 1)
+        self.assertAlmostEqual(shares, 1.0, places=2)
+
+    def test_skill_base_counts_games_not_skill_points(self):
+        # 77,363 games: every game skills Blink and Mana Break once
+        self.assertEqual(self.base, (77363, 36540))
+
+    def test_items(self):
+        items = {r["item"]: r for r in build.item_rows(1, 1, STRATZ["items_1_1"], *self.base, self.const)}
+        bf = items["Battle Fury"]
+        self.assertEqual(bf["games"], 75510)               # summed over purchase minutes
+        self.assertLessEqual(max(r["pick_rate"] for r in items.values()), 1.0)
+        self.assertTrue(14 <= bf["avg_minute"] <= 16)
+        self.assertNotIn("Tango", items)                    # consumables excluded
+
+    def test_skills_use_only_the_heros_own_abilities(self):
+        skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)
+        names = [r["ability"] for r in skills]
+        self.assertEqual(names[:3], ["Blink", "Mana Break", "Counterspell"])
+        self.assertEqual(skills[-1]["ability"], "Mana Void")   # no max data -> last
+        self.assertIsNone(skills[-1]["max_level"])
+        self.assertEqual([r["priority"] for r in skills], [1, 2, 3, 4])
+
+    def test_talents_split_by_tier(self):
+        talents = build.talent_rows(1, 1, STRATZ["min_1_1"], self.const)
+        for tier in {t["tier"] for t in talents}:
+            total = sum(t["pick_rate_in_tier"] for t in talents if t["tier"] == tier)
+            self.assertAlmostEqual(total, 1.0, places=3)
+
+    def test_matchups(self):
+        vs, with_ = build.matchup_rows(1, STRATZ["matchup_1"], 0.48, self.const)
+        self.assertGreater(len(vs), 100)
+        self.assertGreater(len(with_), 100)
+        worst = min(vs, key=lambda r: r["lift"])
+        self.assertLess(worst["lift"], 0)
+        self.assertTrue(all(r["games"] >= build.MIN_MATCHUP_GAMES for r in vs))
+
+    def test_summary_row(self):
+        items = build.item_rows(1, 1, STRATZ["items_1_1"], *self.base, self.const)
+        skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)
+        talents = build.talent_rows(1, 1, STRATZ["min_1_1"], self.const)
+        am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
+        row = build.build_summary_row(am1, items, skills, talents)
+        self.assertIn("Battle Fury", row["core_items"])
+        self.assertTrue(row["skill_priority"].startswith("Blink"))
+        self.assertNotEqual(row["best_early_item"], "Aghanim's Blessing")  # late item bias filtered
+
+
+class RunTests(unittest.TestCase):
+    """Whole run with STRATZ faked: tables written, failures handled."""
+
+    def fake_stratz(self, fail_heroes=()):
+        def answer(query):
+            if "groupByPosition" in query:
+                return {"heroStats": {"stats": STRATZ["stats"]}}
+            hero = int(query.split("heroId: ")[1].split(",")[0].split(")")[0])
+            if hero in fail_heroes:
+                raise RuntimeError("STRATZ error: test failure")
+            # same Anti-Mage sample for every position asked
+            data = {"mu": [STRATZ["matchup_1"]]}
+            for pos in range(1, 6):
+                data[f"i{pos}"] = STRATZ["items_1_1"]
+                data[f"x{pos}"] = STRATZ["max_1_1"]
+                data[f"n{pos}"] = STRATZ["min_1_1"]
+            return {"heroStats": data}
+        return answer
+
+    def run_main(self, tmp, **kw):
+        env = {"OUT_DIR": tmp, "STRATZ_WAIT": "0", "ONLY_HEROES": "1"}
+        env.update(kw.pop("env", {}))
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(run.sources, "load_constants", return_value=CONST_RAW), \
+             mock.patch.object(run.sources, "stratz", side_effect=self.fake_stratz(**kw)):
+            run.main()
+        with open(os.path.join(tmp, "last_run.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_tables_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = self.run_main(tmp)
+            self.assertEqual(report["heroes_failed"], {})
+            for name in ("hero_pos", "item", "skill", "talent", "matchup", "ally", "build"):
+                self.assertGreater(report["rows_published"][name], 0, name)
+            with open(os.path.join(tmp, "build.csv"), encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            # pos 1 (91% of games) and pos 2 (5%) pass the 3% cut; pos 3-5 do not
+            self.assertEqual({r["pos"] for r in rows}, {"1", "2"})
+
+    def test_a_few_failures_still_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = self.run_main(tmp, fail_heroes={1})
+            self.assertIn("1", {str(k) for k in report["heroes_failed"]})
+            self.assertEqual(report["stratz_error"], "STRATZ error: test failure")
+
+    def test_too_many_failures_publish_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, fail_heroes={1}, env={"MAX_FAILED": "0"})
+            self.assertFalse(os.path.exists(os.path.join(tmp, "last_run.json")))
+
+
+if __name__ == "__main__":
+    unittest.main()

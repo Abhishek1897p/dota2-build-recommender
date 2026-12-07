@@ -1,0 +1,221 @@
+"""Turn STRATZ hero stats into the dashboard tables.
+
+No network access here, so everything in this file is unit-tested offline.
+Positions come from STRATZ (Valve's data has no position field).
+"""
+
+from collections import defaultdict
+
+POSITIONS = {f"POSITION_{n}": n for n in range(1, 6)}
+SMOOTHING_GAMES = 50      # pulls small samples toward the baseline win rate
+MIN_ITEM_GAMES = 30
+MIN_ITEM_PICK_RATE = 0.02  # item bought in at least 2% of the hero's games at that position
+MIN_MATCHUP_GAMES = 50
+CORE_ITEMS = 6
+
+
+class Constants:
+    """Name lookups built from the dotaconstants files."""
+
+    def __init__(self, raw):
+        self.hero_name = {int(h["id"]): h["localized_name"] for h in raw["heroes"].values()}
+
+        self.item_name, self.build_item = {}, set()
+        for item_id, key in raw["item_ids"].items():
+            info = raw["items"].get(key)
+            if not str(item_id).isdigit() or not info:
+                continue
+            item_id = int(item_id)
+            self.item_name[item_id] = info.get("dname") or key
+            # Build items: assembled items plus expensive standalone ones
+            # (Blink Dagger etc). Excludes consumables and cheap components.
+            cost = info.get("cost") or 0
+            if info.get("qual") != "consumable" and (info.get("created") or cost >= 2000):
+                self.build_item.add(item_id)
+
+        self.ability_name, ids_for_key = {}, defaultdict(list)
+        for ability_ids, key in raw["ability_ids"].items():
+            label = raw["abilities"].get(key, {}).get("dname") or key
+            for ability_id in str(ability_ids).split(","):  # some keys hold "3060,1617"
+                if ability_id.strip().isdigit():
+                    self.ability_name[int(ability_id)] = label
+                    ids_for_key[key].append(int(ability_id))
+
+        # Each hero's own skills, and its talents with their tier (10/15/20/25)
+        self.hero_skills, self.talent_tier = {}, {}
+        for h in raw["heroes"].values():
+            info = raw["hero_abilities"].get(h.get("name"), {})
+            self.hero_skills[int(h["id"])] = {
+                a for key in info.get("abilities", []) if key != "generic_hidden" for a in ids_for_key[key]}
+            for t in info.get("talents", []):
+                for a in ids_for_key[t["name"]]:
+                    self.talent_tier[a] = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
+
+
+def smoothed(wins, games, prior):
+    return (wins + SMOOTHING_GAMES * prior) / (games + SMOOTHING_GAMES)
+
+
+def _mode(level_counts):
+    """Most common level, and its share of all games, from {level: games}."""
+    total = sum(level_counts.values())
+    level, games = max(level_counts.items(), key=lambda kv: (kv[1], -kv[0]))
+    return level, games / total if total else 0.0
+
+
+# ---------- per-table builders ----------
+
+def hero_pos_rows(stats, const):
+    """stats: rows of heroStats.stats(groupByPosition: true)."""
+    per_hero = defaultdict(int)
+    for r in stats:
+        if r.get("position") in POSITIONS:
+            per_hero[r["heroId"]] += r["matchCount"] or 0
+    rows = []
+    for r in stats:
+        pos, games = POSITIONS.get(r.get("position")), r.get("matchCount") or 0
+        if not pos or not games:
+            continue
+        hero = r["heroId"]
+        rows.append({"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos,
+                     "games": games, "wins": r["winCount"], "win_rate": round(r["winCount"] / games, 4),
+                     "position_share": round(games / per_hero[hero], 4)})
+    return rows
+
+
+def item_rows(hero, pos, purchases, base_games, base_wins, const):
+    """purchases: rows of heroStats.itemFullPurchase for one hero and position.
+
+    Only the first purchase of an item counts (instance 0). STRATZ splits each
+    item by purchase minute, so games are summed and the minute is averaged.
+    """
+    games, wins, minute_sum = defaultdict(int), defaultdict(int), defaultdict(float)
+    for r in purchases:
+        item = r["itemId"]
+        if r.get("instance", 0) != 0 or item not in const.build_item:
+            continue
+        g = r.get("matchCount") or 0
+        games[item] += g
+        wins[item] += r.get("winCount") or 0
+        minute_sum[item] += g * (r.get("time") or 0)
+    base_wr = base_wins / base_games
+    rows = []
+    for item, g in games.items():
+        pick_rate = g / base_games
+        if g < MIN_ITEM_GAMES or pick_rate < MIN_ITEM_PICK_RATE:
+            continue
+        s = smoothed(wins[item], g, base_wr)
+        rows.append({"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos,
+                     "item_id": item, "item": const.item_name.get(item, item),
+                     "games": g, "wins": wins[item], "pick_rate": round(pick_rate, 4),
+                     "avg_minute": round(minute_sum[item] / g, 1),
+                     "win_rate": round(wins[item] / g, 4), "smoothed_win_rate": round(s, 4),
+                     "lift": round(s - base_wr, 4)})
+    return rows
+
+
+def skill_base(hero, min_levels, const):
+    """(games, wins) behind STRATZ's item and skill stats for one hero/position.
+
+    Every game skills each basic ability, so the ability with the most
+    first-skill records gives the game count. This is the right denominator
+    for items too: STRATZ's item and skill stats cover more games than its
+    win-rate table (about 1.3x in testing).
+    """
+    games, wins = defaultdict(int), defaultdict(int)
+    for r in min_levels:
+        a = r.get("abilityId")
+        if a in const.hero_skills.get(hero, ()):
+            games[a] += r.get("matchCount") or 0
+            wins[a] += r.get("winCount") or 0
+    if not games:
+        return None
+    best = max(games, key=games.get)
+    return games[best], wins[best]
+
+
+def skill_rows(hero, pos, max_levels, min_levels, const):
+    """When each of the hero's skills is first taken and when it is maxed.
+
+    priority 1 = maxed first; skills STRATZ has no max data for (often the
+    ultimate) come last with an empty max_level. Talents are separate.
+    """
+    own = const.hero_skills.get(hero, set())
+    maxed, first = defaultdict(dict), defaultdict(dict)
+    for source, target in ((max_levels, maxed), (min_levels, first)):
+        for r in source:
+            a = r.get("abilityId")
+            if a in own:
+                target[a][r["level"]] = target[a].get(r["level"], 0) + (r.get("matchCount") or 0)
+    rows = []
+    for a in set(maxed) | set(first):
+        max_level, share = _mode(maxed[a]) if maxed.get(a) else (None, None)
+        rows.append({"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos,
+                     "ability_id": a, "ability": const.ability_name.get(a, a),
+                     "first_level": _mode(first[a])[0] if first.get(a) else None,
+                     "max_level": max_level,
+                     "max_level_share": round(share, 4) if share is not None else None,
+                     "games_maxed": sum(maxed[a].values()) if maxed.get(a) else 0})
+    rows.sort(key=lambda r: (r["max_level"] is None, r["max_level"] or 0, r["first_level"] or 99))
+    for rank, row in enumerate(rows, start=1):
+        row["priority"] = rank
+    return rows
+
+
+def talent_rows(hero, pos, min_levels, const):
+    """Talent picks per tier (10/15/20/25, tiers from dotaconstants)."""
+    picks = defaultdict(lambda: [0, 0])
+    for r in min_levels:
+        a = r.get("abilityId")
+        if const.talent_tier.get(a):
+            picks[a][0] += r.get("matchCount") or 0
+            picks[a][1] += r.get("winCount") or 0
+    tiered = [(const.talent_tier[a], a, g, w) for a, (g, w) in picks.items()]
+    tier_games = defaultdict(int)
+    for tier, _, g, _ in tiered:
+        tier_games[tier] += g
+    return [{"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos, "tier": tier,
+             "talent_id": a, "talent": const.ability_name.get(a, a), "games": g,
+             "pick_rate_in_tier": round(g / tier_games[tier], 4) if tier_games[tier] else 0,
+             "win_rate": round(w / g, 4) if g else 0}
+            for tier, a, g, w in sorted(tiered) if g]
+
+
+def matchup_rows(hero, matchup, hero_win_rate, const):
+    """vs/with rows from heroStats.matchUp. Not split by position (STRATZ
+    doesn't offer that). lift = win rate in this pairing minus the hero's
+    overall win rate; positive is good for the hero."""
+    out = {"vs": [], "with": []}
+    for side, key in (("vs", "vs"), ("with", "with")):
+        for r in matchup.get(key) or []:
+            g, w, other = r.get("matchCount") or 0, r.get("winCount") or 0, r.get("heroId2")
+            if g < MIN_MATCHUP_GAMES or other is None:
+                continue
+            s = smoothed(w, g, hero_win_rate)
+            out[side].append({"hero_id": hero, "hero": const.hero_name.get(hero, hero),
+                              "other_hero_id": other, "other_hero": const.hero_name.get(other, other),
+                              "games": g, "wins": w, "win_rate": round(w / g, 4),
+                              "smoothed_win_rate": round(s, 4), "lift": round(s - hero_win_rate, 4),
+                              "stratz_synergy": r.get("synergy")})
+    return out["vs"], out["with"]
+
+
+def build_summary_row(base, items, skills, talents):
+    """One readable row per hero and position: the recommended build."""
+    core = sorted(items, key=lambda r: -r["pick_rate"])[:CORE_ITEMS]
+    core.sort(key=lambda r: r["avg_minute"])
+    best_talent = {}
+    for t in talents:
+        if t["tier"] not in best_talent or t["pick_rate_in_tier"] > best_talent[t["tier"]]["pick_rate_in_tier"]:
+            best_talent[t["tier"]] = t
+    return {
+        "hero_id": base["hero_id"], "hero": base["hero"], "pos": base["pos"],
+        "games": base["games"], "win_rate": base["win_rate"], "position_share": base["position_share"],
+        "core_items": " > ".join(f"{r['item']} ({r['avg_minute']:.0f}m)" for r in core),
+        # Late items look better than they are (games that last long enough
+        # to buy them are often already won), so only items bought by ~25 min.
+        "best_early_item": max((r for r in items if r["avg_minute"] <= 25), key=lambda r: r["lift"],
+                               default={"item": ""})["item"],
+        "skill_priority": " > ".join(f"{r['ability']} (max {r['max_level']})" for r in skills if r["max_level"]),
+        "talents": " | ".join(f"{tier}: {best_talent[tier]['talent']}" for tier in sorted(best_talent)),
+    }

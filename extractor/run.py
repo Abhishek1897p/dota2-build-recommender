@@ -1,24 +1,16 @@
-"""Entry point: pull ranked matches from Valve, add STRATZ positions, publish tables.
-
-Each run does two things:
-  1. Resolve: ask STRATZ for the positions of matches saved by earlier runs
-     (STRATZ needs time to process a finished match), then count them.
-  2. Collect: read a fresh window of matches from Valve and save the usable
-     ones as "pending" for the next run.
+"""Entry point: pull STRATZ hero stats by position and publish the dashboard tables.
 
 Usage (from the repo root):
-    STEAM_API_KEY=... STRATZ_TOKEN=... python extractor/run.py
+    STRATZ_TOKEN=... python extractor/run.py
 
 Settings (environment variables, all optional):
-    MAX_CALLS         Steam calls per run, 100 matches each (default 120, ~12 minutes)
-    CALL_WAIT         seconds between Steam calls (default 5; Valve throttles faster callers)
-    MAX_STRATZ_CALLS  STRATZ calls per run, 10 matches each (default 250)
-    STRATZ_WAIT       seconds between STRATZ calls (default 1)
-    MAX_TRIES         runs a match may wait for STRATZ before it is dropped (default 3)
-    MAX_PENDING_HOURS hours a match may wait in the queue at all, asked or not (default 12)
-    DATA_DIR          where state/ and out/ live (default ./data)
+    STRATZ_WAIT   seconds between STRATZ requests (default 1.5)
+    MAX_FAILED    heroes allowed to fail before the run publishes nothing (default 5)
+    ONLY_HEROES   comma-separated hero ids, for a quick test run
+    OUT_DIR       where the CSV tables go (default ./data/out)
 """
 
+import csv
 import json
 import os
 import sys
@@ -27,152 +19,109 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import build  # noqa: E402
 import sources  # noqa: E402
-import storage  # noqa: E402
-import transform  # noqa: E402
 
-STRATZ_BATCH = 10
+MIN_POSITION_GAMES = 300      # skip positions a hero is almost never played in
+MIN_POSITION_SHARE = 0.03
 
-
-def resolve_pending(pending, const, keep, counts, max_calls, wait, max_tries):
-    """Count pending matches that now have STRATZ positions. Returns what's left."""
-    still_waiting, resolved, dropped, calls, error = [], 0, 0, 0, None
-    for start in range(0, len(pending), STRATZ_BATCH):
-        batch = pending[start:start + STRATZ_BATCH]
-        if calls >= max_calls or error:
-            still_waiting.extend(batch)   # not asked this run: no try used up
-            continue
-        try:
-            positions = sources.stratz_positions([m["match_id"] for m in batch])
-        except RuntimeError as err:
-            error = str(err)
-            print(f"  STRATZ stopped for this run: {error}")
-            still_waiting.extend(batch)
-            continue
-        calls += 1
-        time.sleep(wait)
-        for match in batch:
-            pos = positions.get(match["match_id"], {})
-            if transform.valid_positions(match, pos):
-                for row in transform.player_rows(match, const, pos):
-                    if row["patch"] in keep:
-                        transform.add_row(counts, row)
-                resolved += 1
-            elif match.get("tries", 0) + 1 >= max_tries:
-                dropped += 1
-            else:
-                match["tries"] = match.get("tries", 0) + 1
-                still_waiting.append(match)
-    print(f"  STRATZ: {calls} calls, {resolved} matches counted, "
-          f"{len(still_waiting)} still waiting, {dropped} dropped")
-    return still_waiting, resolved, dropped, error
+STATS_QUERY = "{ heroStats { stats(groupByPosition: true) { heroId position matchCount winCount } } }"
 
 
-def drop_stale(pending, now, max_age_hours):
-    """Drop matches queued too long ago. Returns (kept, number dropped).
+def hero_query(hero, positions):
+    """One request per hero: items and skills for each position it is played in,
+    plus matchups. Each field gets an alias (i1, x1, n1, ... mu)."""
+    parts = []
+    for pos in positions:
+        p = f"positionIds: [POSITION_{pos}]"
+        parts += [
+            f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}",
+            f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}",
+            f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}",
+        ]
+    parts.append(f"mu: matchUp(heroId: {hero}, take: 200) {{ "
+                 "vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } }")
+    return "{ heroStats { " + " ".join(parts) + " } }"
 
-    Matches skipped because of MAX_STRATZ_CALLS use up no try, so without
-    this a queue that grows faster than STRATZ is asked would never shrink.
-    """
-    cutoff = now - max_age_hours * 3600
-    kept = [m for m in pending if m.setdefault("collected_at", now) >= cutoff]
-    return kept, len(pending) - len(kept)
 
-
-def collect_new(max_calls, wait, last_seq=0):
-    """Usable ranked All Pick matches from the newest window of Valve's feed.
-
-    Starts after last_seq (where the previous run stopped) when that is inside
-    the window, so a run soon after another never reads a match twice.
-    Returns (matches, matches read, next seq to read, error or None). A Steam
-    failure part-way keeps everything read before it.
-    """
-    new, seen, error = [], 0, None
-    try:
-        latest = sources.latest_match_seq_num()
-    except RuntimeError as err:
-        print(f"  Valve stopped for this run: {err}")
-        return new, seen, last_seq, str(err)
-    seq = max(latest - max_calls * 100, last_seq)
-    print(f"  Valve: reading matches from seq {seq} to about {latest}")
-    collected_at = int(time.time())
-    for call in range(1, max_calls + 1):
-        if seq > latest:
-            break
-        try:
-            matches = sources.matches_from_seq(seq)
-        except RuntimeError as err:
-            error = str(err)
-            print(f"  Valve stopped for this run: {error}")
-            break
-        if not matches:
-            break
-        for match in matches:
-            seen += 1
-            if transform.is_usable(match):
-                new.append({**transform.compact_match(match), "collected_at": collected_at})
-        seq = matches[-1]["match_seq_num"] + 1
-        if call % 10 == 0:
-            print(f"  call {call}/{max_calls}: {seen} read, {len(new)} usable")
-        time.sleep(wait)
-    return new, seen, seq, error
+def write_csv(path, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        if not rows:
+            f.write("")
+            return
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
     env = os.environ.get
-    data_dir = env("DATA_DIR", "data")
-    state_dir = os.path.join(data_dir, "state")
-    out_dir = os.path.join(data_dir, "out")
+    out_dir = env("OUT_DIR", os.path.join("data", "out"))
+    wait = float(env("STRATZ_WAIT", 1.5))
+    max_failed = int(env("MAX_FAILED", 5))
+    only = {int(h) for h in env("ONLY_HEROES", "").split(",") if h.strip()}
 
-    print("Loading reference data (dotaconstants)...")
-    const = transform.Constants(sources.load_constants())
-    keep = {const.current_patch, const.previous_patch}
-    print(f"  current patch {const.current_patch}, keeping {sorted(keep)}")
+    print("Loading names (dotaconstants)...")
+    const = build.Constants(sources.load_constants())
 
-    counts = storage.load_state(state_dir)
-    pending = storage.load_pending(state_dir)
-    last_seq = storage.load_last_seq(state_dir)
-    pending, too_old = drop_stale(pending, int(time.time()), float(env("MAX_PENDING_HOURS", 12)))
-    if too_old:
-        print(f"  dropped {too_old} matches queued longer than the age limit")
+    print("Hero win rates by position (STRATZ)...")
+    hero_pos = build.hero_pos_rows(sources.stratz(STATS_QUERY)["heroStats"]["stats"], const)
+    base = {(r["hero_id"], r["pos"]): r for r in hero_pos}
+    totals = {}
+    for r in hero_pos:
+        g, w = totals.get(r["hero_id"], (0, 0))
+        totals[r["hero_id"]] = (g + r["games"], w + r["wins"])
 
-    print(f"Step 1: resolving {len(pending)} pending matches with STRATZ...")
-    pending, resolved, dropped, stratz_error = resolve_pending(
-        pending, const, keep, counts,
-        max_calls=int(env("MAX_STRATZ_CALLS", 250)),
-        wait=float(env("STRATZ_WAIT", 1)),
-        max_tries=int(env("MAX_TRIES", 3)),
-    )
+    heroes = sorted(h for h in totals if not only or h in only)
+    tables = {name: [] for name in ("item", "skill", "talent", "matchup", "ally", "build")}
+    failed = {}
+    for n, hero in enumerate(heroes, start=1):
+        positions = [r["pos"] for r in hero_pos if r["hero_id"] == hero
+                     and r["games"] >= MIN_POSITION_GAMES and r["position_share"] >= MIN_POSITION_SHARE]
+        if not positions:
+            continue
+        try:
+            data = sources.stratz(hero_query(hero, positions))["heroStats"]
+        except RuntimeError as err:
+            failed[hero] = str(err)[:200]
+            print(f"  hero {hero} failed: {failed[hero]}")
+            time.sleep(wait)
+            continue
+        for pos in positions:
+            b = base[(hero, pos)]
+            sb = build.skill_base(hero, data.get(f"n{pos}") or [], const)
+            items = build.item_rows(hero, pos, data.get(f"i{pos}") or [], *sb, const) if sb else []
+            skills = build.skill_rows(hero, pos, data.get(f"x{pos}") or [], data.get(f"n{pos}") or [], const)
+            talents = build.talent_rows(hero, pos, data.get(f"n{pos}") or [], const)
+            tables["item"] += items
+            tables["skill"] += skills
+            tables["talent"] += talents
+            tables["build"].append(build.build_summary_row(b, items, skills, talents))
+        g, w = totals[hero]
+        for mu in data.get("mu") or []:
+            vs, with_ = build.matchup_rows(hero, mu, w / g, const)
+            tables["matchup"] += vs
+            tables["ally"] += with_
+        if n % 20 == 0:
+            print(f"  {n}/{len(heroes)} heroes done")
+        time.sleep(wait)
 
-    print("Step 2: collecting new matches from Valve...")
-    new, seen, next_seq, steam_error = collect_new(
-        int(env("MAX_CALLS", 120)), float(env("CALL_WAIT", 5)), last_seq)
-    print(f"  {seen} matches read, {len(new)} ranked All Pick saved for next run")
-    known = {m["match_id"] for m in pending}
-    pending += [m for m in new if m["match_id"] not in known]
+    if len(failed) > max_failed:
+        raise SystemExit(f"{len(failed)} heroes failed (limit {max_failed}); publishing nothing. "
+                         f"First error: {next(iter(failed.values()))}")
 
-    transform.prune(counts, keep)
-    storage.save_state(counts, state_dir)
-    storage.save_pending(pending, state_dir)
-    storage.save_last_seq(next_seq, state_dir)
-    sizes = storage.write_outputs(counts, const, out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    write_csv(os.path.join(out_dir, "hero_pos.csv"), hero_pos)
+    for name, rows in tables.items():
+        write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
 
     report = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "matches_read": seen,
-        "matches_saved_for_next_run": len(new),
-        "matches_counted_this_run": resolved,
-        "matches_dropped_no_positions": dropped,
-        "matches_dropped_too_old": too_old,
-        "matches_pending": len(pending),
-        "stratz_error": stratz_error,
-        "steam_error": steam_error,
-        "current_patch": const.current_patch,
-        # each match adds one hero_pos count per player, so divide by 10
-        "total_matches_current_patch": sum(
-            g for key, (g, _) in counts["hero_pos"].items() if key[0] == const.current_patch
-        ) // 10,
-        "rows_published": sizes,
+        "source": "STRATZ heroStats (latest week), positions from STRATZ",
+        "heroes": len(heroes),
+        "heroes_failed": failed,
+        "stratz_error": next(iter(failed.values())) if failed else None,
+        "rows_published": {"hero_pos": len(hero_pos), **{k: len(v) for k, v in tables.items()}},
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

@@ -1,58 +1,45 @@
-name: Extract Dota 2 match data
+name: Update Dota 2 build data
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # every 2 hours at :17 (UTC)
+    - cron: "17 */6 * * *"   # every 6 hours at :17 UTC (STRATZ updates its stats daily)
   workflow_dispatch:          # "Run workflow" button for manual runs
+  push:                       # also refresh right after the extractor changes
+    branches: [main]
+    paths:
+      - "extractor/**"
+      - ".github/workflows/extract.yml"
 
 permissions:
   contents: write             # needed to push the data branch
 
 concurrency:
   group: extract
-  cancel-in-progress: false   # never run two extractions at once
+  cancel-in-progress: false   # never run two at once (STRATZ allows 2 IPs per 15 min)
 
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      - name: Restore previous data (data branch)
-        run: |
-          repo="https://github.com/${{ github.repository }}.git"
-          # Start empty ONLY when the data branch does not exist (exit code 2).
-          # Any other failure stops the job, so a network blip can never
-          # force-push empty counts over the stored data.
-          rc=0
-          git ls-remote --exit-code --heads "$repo" data > /dev/null || rc=$?
-          if [ "$rc" -eq 0 ]; then
-            git clone --depth 1 --branch data "$repo" data
-            rm -rf data/.git
-          elif [ "$rc" -eq 2 ]; then
-            echo "No data branch yet: starting from empty state"
-            mkdir -p data
-          else
-            echo "Could not reach the repository (git exit $rc); stopping"
-            exit 1
-          fi
 
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Pull matches and update tables
+      - name: Pull STRATZ hero stats and build tables
         env:
-          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
           STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
-          MAX_CALLS: "120"
         run: python extractor/run.py
 
+      # Each run rebuilds every table from scratch, so there is no stored
+      # history to lose. If the step above fails, this step is skipped and the
+      # previous tables stay online.
       - name: Publish data branch (single commit, no history growth)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,18 +52,15 @@ jobs:
           git commit -q -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
 
-      - name: Fail if an API broke (data is already saved)
-        # The extractor keeps going when Steam or STRATZ fails, so the run's
-        # data is still published above. This step then turns the run red,
-        # so GitHub emails you instead of showing a green check.
+      - name: Fail if some heroes failed (data is already published)
+        # Up to MAX_FAILED heroes may fail and the rest is still published.
+        # This step then turns the run red, so GitHub emails you.
         run: |
           python - <<'EOF'
           import json, sys
           report = json.load(open("data/out/last_run.json", encoding="utf-8"))
-          broken = {k: report[k] for k in ("steam_error", "stratz_error") if report.get(k)}
-          if broken:
-              for name, message in broken.items():
-                  print(f"::error title={name}::{message}")
+          if report.get("heroes_failed"):
+              print(f"::error title=STRATZ::{len(report['heroes_failed'])} heroes failed: {report['stratz_error']}")
               sys.exit(1)
-          print("Steam and STRATZ both answered normally")
+          print("All heroes updated")
           EOF
