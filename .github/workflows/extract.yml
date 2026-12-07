@@ -64,3 +64,19 @@ jobs:
           git add .
           git commit -q -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+
+      - name: Fail if an API broke (data is already saved)
+        # The extractor keeps going when Steam or STRATZ fails, so the run's
+        # data is still published above. This step then turns the run red,
+        # so GitHub emails you instead of showing a green check.
+        run: |
+          python - <<'EOF'
+          import json, sys
+          report = json.load(open("data/out/last_run.json", encoding="utf-8"))
+          broken = {k: report[k] for k in ("steam_error", "stratz_error") if report.get(k)}
+          if broken:
+              for name, message in broken.items():
+                  print(f"::error title={name}::{message}")
+              sys.exit(1)
+          print("Steam and STRATZ both answered normally")
+          EOF
