@@ -48,12 +48,18 @@ def hero_query(hero, positions):
     return "{ heroStats { " + " ".join(parts) + " } }"
 
 
-def write_csv(path, rows):
+# matchup/ally are published as matchup_1..4.csv: one file is too big for
+# Google Sheets' IMPORTDATA (about 1 MB works, 4 MB fails). The Sheet stacks them.
+SPLIT_TABLES = {"matchup": 4, "ally": 4}
+
+
+def write_csv(path, rows, fieldnames=None):
     with open(path, "w", newline="", encoding="utf-8") as f:
-        if not rows:
+        fieldnames = fieldnames or (list(rows[0].keys()) if rows else None)
+        if not fieldnames:
             f.write("")
             return
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
@@ -146,7 +152,12 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     write_csv(os.path.join(out_dir, "hero_pos.csv"), hero_pos)
     for name, rows in tables.items():
-        write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
+        if name in SPLIT_TABLES:
+            fields = list(rows[0].keys()) if rows else None
+            for n, part in enumerate(build.split_rows(rows, SPLIT_TABLES[name]), start=1):
+                write_csv(os.path.join(out_dir, f"{name}_{n}.csv"), part, fields)
+        else:
+            write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
 
     report = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),

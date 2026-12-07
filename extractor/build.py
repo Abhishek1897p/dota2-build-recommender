@@ -267,17 +267,27 @@ def positions_by_hero(hero_pos):
 
 
 def with_pick_labels(rows, key, positions):
-    """Copy each matchup/ally row once per position the other hero plays, plus
-    once for "any", adding a "{key}_pick" column like "Storm Spirit (2)".
+    """Lean copy of each matchup/ally row once per position the other hero
+    plays, labelled "{key}_pick" like "Storm Spirit (2)".
 
     STRATZ matchups aren't split by position, so the numbers repeat; the label
     lets one "Hero (pos)" dropdown filter these tables and the draft tables.
+    Only the columns the dashboard uses are kept: Google Sheets' IMPORTDATA
+    refuses big files, and these are the biggest tables.
     """
     out = []
     for r in rows:
-        for pos in positions.get(r[f"{key}_hero_id"], []) + ["any"]:
-            out.append({**r, f"{key}_pick": f"{r[f'{key}_hero']} ({pos})"})
+        for pos in positions.get(r[f"{key}_hero_id"], []):
+            out.append({"hero": r["hero"], f"{key}_pick": f"{r[f'{key}_hero']} ({pos})",
+                        "games": r["games"], "lift": r["lift"],
+                        "log_odds_delta": r["log_odds_delta"], "confidence": r["confidence"]})
     return out
+
+
+def split_rows(rows, parts):
+    """Split rows into `parts` nearly equal chunks (kept in order)."""
+    size = -(-len(rows) // parts) if rows else 0
+    return [rows[i * size:(i + 1) * size] for i in range(parts)]
 
 
 def build_summary_row(base, items, skills, talents, patch=""):

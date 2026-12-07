@@ -13,8 +13,8 @@ The tables changed when the pipeline moved to STRATZ hero stats. Make the tabs m
 | `item` | `item.csv` |
 | `skill` | `skill.csv` |
 | `talent` | `talent.csv` |
-| `matchup` | `matchup.csv` |
-| `ally` | `ally.csv` |
+| `matchup` | `matchup_1..4.csv`, stacked: `=QUERY({IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/matchup_1.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/matchup_2.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/matchup_3.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/matchup_4.csv")},"select * where Col1 <> 'hero'",1)` |
+| `ally` | `ally_1..4.csv`, stacked: `=QUERY({IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/ally_1.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/ally_2.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/ally_3.csv");IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/ally_4.csv")},"select * where Col1 <> 'hero'",1)` |
 
 Delete the `item_vs_enemy` tab (that table no longer exists).
 

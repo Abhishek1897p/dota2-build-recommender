@@ -100,11 +100,19 @@ class BuildTests(unittest.TestCase):
 
 
 class PickLabelTests(unittest.TestCase):
-    def test_rows_repeat_per_position_played_plus_any(self):
-        rows = [{"enemy_hero_id": 17, "enemy_hero": "Storm Spirit", "lift": 0.01}]
-        out = build.with_pick_labels(rows, "enemy", {17: [2]})
-        self.assertEqual([r["enemy_pick"] for r in out], ["Storm Spirit (2)", "Storm Spirit (any)"])
-        self.assertTrue(all(r["lift"] == 0.01 for r in out))
+    def test_rows_repeat_per_position_played(self):
+        rows = [{"hero": "Anti-Mage", "enemy_hero_id": 17, "enemy_hero": "Storm Spirit", "games": 90,
+                 "win_rate": 0.5, "lift": 0.01, "log_odds_delta": 0.04, "confidence": "Low"}]
+        out = build.with_pick_labels(rows, "enemy", {17: [2, 4]})
+        self.assertEqual([r["enemy_pick"] for r in out], ["Storm Spirit (2)", "Storm Spirit (4)"])
+        self.assertEqual(set(out[0]), {"hero", "enemy_pick", "games", "lift", "log_odds_delta", "confidence"})
+
+    def test_split_rows_keeps_every_row_in_order(self):
+        rows = list(range(10))
+        parts = build.split_rows(rows, 4)
+        self.assertEqual(len(parts), 4)
+        self.assertEqual(sum(parts, []), rows)
+        self.assertEqual(build.split_rows([], 4), [[], [], [], []])
 
     def test_positions_need_five_percent(self):
         hero_pos = [{"hero_id": 1, "pos": 1, "position_share": 0.91},

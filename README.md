@@ -32,8 +32,8 @@ Not affiliated with or endorsed by Valve.
 | `item.csv` | hero + position + item | pick rate, average purchase minute, win rate, lift |
 | `skill.csv` | hero + position + skill | first-taken level, usual max level, priority (1 = max first) |
 | `talent.csv` | hero + position + talent | pick rate within its tier (10/15/20/25), win rate |
-| `matchup.csv` | hero + `enemy_hero` | how the hero does against that enemy (all positions combined) |
-| `ally.csv` | hero + `ally_hero` | how the hero does with that teammate (all positions combined) |
+| `matchup_1..4.csv` | hero + `enemy_pick` ("Hero (pos)") | how the hero does against that enemy (numbers are all positions combined, repeated per position the enemy plays). Split in 4 files so Google Sheets' IMPORTDATA accepts them |
+| `ally_1..4.csv` | hero + `ally_pick` | same, with that teammate |
 | `item_vs_enemy.csv` | hero + position + item + `enemy_pick` | `counter_score`: does this item do better than usual against that enemy? |
 | `item_with_ally.csv` | hero + position + item + `ally_pick` | same, with that teammate |
 | `picks.csv` | "Hero (pos)" label | the values for the dashboard's pick dropdowns |
@@ -59,7 +59,7 @@ Raw link pattern:
   item are often already being won, so their win rates run high. `build.csv` picks core
   items by how often they are bought, not by win rate, and `best_early_item` only
   considers items bought by about minute 25.
-- **Matchups are not split by position** in `matchup.csv`/`ally.csv` (STRATZ only offers
+- **Matchups are not split by position** in `matchup_*.csv`/`ally_*.csv` (STRATZ only offers
   hero-vs-hero overall). The draft tables are split by position, using `enemy_pick` /
   `ally_pick` labels like "Storm Spirit (2)", plus "Storm Spirit (any)" for all positions.
 - **Draft tables start thin.** Guide matches build up at a few thousand a day, so
