@@ -76,6 +76,9 @@ def main():
         "control_pro_match_minimal": raw("{ match(id: 9073699287) { id didRadiantWin startDateTime } }"),
         # no match involved: proves the token and endpoint work at all
         "control_constants": raw("{ constants { hero(id: 1) { displayName } } }"),
+        "introspection": {t: raw("{ __type(name: \"%s\") { fields { name args { name type { name kind ofType { name kind ofType { name } } } } type { name kind ofType { name kind ofType { name } } } } } }" % t)
+                          for t in ["HeroStatsQuery", "HeroItemPurchaseType", "HeroItemPurchaseEventType", "HeroDryadType", "HeroStatsHeroDryadType",
+                                    "HeroMatchupType", "HeroAbilityMinType", "HeroAbilityMaxType", "HeroPositionTimeDetailType", "HeroGuideListType", "HeroGuideType"]},
         "control_hero_stats": raw("{ heroStats { stats(heroIds: [1], positionIds: [POSITION_1]) { heroId matchCount winCount } } }"),
     }
     os.makedirs("probe", exist_ok=True)
