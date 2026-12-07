@@ -254,6 +254,32 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
     return out["vs"], out["with"]
 
 
+PICK_POSITION_SHARE = 0.05   # label a matchup row "Hero (pos)" only for positions the hero really plays
+
+
+def positions_by_hero(hero_pos):
+    """{hero_id: [positions played in at least 5% of its games]} from hero_pos rows."""
+    out = {}
+    for r in hero_pos:
+        if r["position_share"] >= PICK_POSITION_SHARE:
+            out.setdefault(r["hero_id"], []).append(r["pos"])
+    return out
+
+
+def with_pick_labels(rows, key, positions):
+    """Copy each matchup/ally row once per position the other hero plays, plus
+    once for "any", adding a "{key}_pick" column like "Storm Spirit (2)".
+
+    STRATZ matchups aren't split by position, so the numbers repeat; the label
+    lets one "Hero (pos)" dropdown filter these tables and the draft tables.
+    """
+    out = []
+    for r in rows:
+        for pos in positions.get(r[f"{key}_hero_id"], []) + ["any"]:
+            out.append({**r, f"{key}_pick": f"{r[f'{key}_hero']} ({pos})"})
+    return out
+
+
 def build_summary_row(base, items, skills, talents, patch=""):
     """One readable row per hero and position: the recommended build.
 

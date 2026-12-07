@@ -125,6 +125,10 @@ def main():
             print(f"  {n}/{len(heroes)} heroes done")
         time.sleep(wait)
 
+    by_hero = build.positions_by_hero(hero_pos)
+    tables["matchup"] = build.with_pick_labels(tables["matchup"], "enemy", by_hero)
+    tables["ally"] = build.with_pick_labels(tables["ally"], "ally", by_hero)
+
     if len(failed) > max_failed:
         raise SystemExit(f"{len(failed)} heroes failed (limit {max_failed}); publishing nothing. "
                          f"First error: {next(iter(failed.values()))}")

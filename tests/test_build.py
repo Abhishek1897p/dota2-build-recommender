@@ -99,6 +99,20 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(row["has_item_data"])
 
 
+class PickLabelTests(unittest.TestCase):
+    def test_rows_repeat_per_position_played_plus_any(self):
+        rows = [{"enemy_hero_id": 17, "enemy_hero": "Storm Spirit", "lift": 0.01}]
+        out = build.with_pick_labels(rows, "enemy", {17: [2]})
+        self.assertEqual([r["enemy_pick"] for r in out], ["Storm Spirit (2)", "Storm Spirit (any)"])
+        self.assertTrue(all(r["lift"] == 0.01 for r in out))
+
+    def test_positions_need_five_percent(self):
+        hero_pos = [{"hero_id": 1, "pos": 1, "position_share": 0.91},
+                    {"hero_id": 1, "pos": 2, "position_share": 0.05},
+                    {"hero_id": 1, "pos": 3, "position_share": 0.02}]
+        self.assertEqual(build.positions_by_hero(hero_pos), {1: [1, 2]})
+
+
 class AnalyticsTests(unittest.TestCase):
     def setUp(self):
         self.const = build.Constants(CONST_RAW)
