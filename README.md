@@ -14,6 +14,10 @@ Not affiliated with or endorsed by Valve.
    with purchase minute, the level each skill is first taken and maxed, talent picks,
    and how each hero does against and with every other hero.
    Valve's own match data has no position field, which is why the stats come from STRATZ.
+   Each run also collects STRATZ "guide" matches (recent matches with all 10 players'
+   hero, position, result and items; at most 10 per hero and position per run) and keeps
+   45 days of them in `data/state/`, to learn which items do better against or with
+   specific heroes at specific positions.
 2. **Publish**: the tables are rebuilt from scratch each run and force-pushed to the
    `data` branch (one commit, so history never grows and there is no stored state to lose).
 3. **Sheet**: a Google Sheet imports the CSVs with `=IMPORTDATA()`.
@@ -30,6 +34,9 @@ Not affiliated with or endorsed by Valve.
 | `talent.csv` | hero + position + talent | pick rate within its tier (10/15/20/25), win rate |
 | `matchup.csv` | hero + `enemy_hero` | how the hero does against that enemy (all positions combined) |
 | `ally.csv` | hero + `ally_hero` | how the hero does with that teammate (all positions combined) |
+| `item_vs_enemy.csv` | hero + position + item + `enemy_pick` | `counter_score`: does this item do better than usual against that enemy? |
+| `item_with_ally.csv` | hero + position + item + `ally_pick` | same, with that teammate |
+| `picks.csv` | "Hero (pos)" label | the values for the dashboard's pick dropdowns |
 | `last_run.json` | each run | data-quality check |
 
 `lift` = smoothed win rate minus the baseline. Positive means the choice beats the
@@ -51,7 +58,12 @@ Raw link pattern:
   item are often already being won, so their win rates run high. `build.csv` picks core
   items by how often they are bought, not by win rate, and `best_early_item` only
   considers items bought by about minute 25.
-- **Matchups are not split by position.** STRATZ only offers hero-vs-hero overall.
+- **Matchups are not split by position** in `matchup.csv`/`ally.csv` (STRATZ only offers
+  hero-vs-hero overall). The draft tables are split by position, using `enemy_pick` /
+  `ally_pick` labels like "Storm Spirit (2)", plus "Storm Spirit (any)" for all positions.
+- **Draft tables start thin.** Guide matches build up at a few thousand a day, so
+  position-specific rows appear over the first weeks; "(any)" rows fill in first.
+  `counter_score` is shrunk toward 0 when there are few games.
 - **Some talents may be missing** when STRATZ and dotaconstants use different talent IDs.
 - **Weekly window.** STRATZ stats cover its latest week of ranked matches, so a new patch
   takes a few days to show fully.

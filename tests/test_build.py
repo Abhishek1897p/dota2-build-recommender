@@ -152,7 +152,7 @@ class RunTests(unittest.TestCase):
         return answer
 
     def run_main(self, tmp, **kw):
-        env = {"OUT_DIR": tmp, "STRATZ_WAIT": "0", "ONLY_HEROES": "1"}
+        env = {"OUT_DIR": tmp, "STATE_DIR": os.path.join(tmp, "state"), "STRATZ_WAIT": "0", "ONLY_HEROES": "1"}
         env.update(kw.pop("env", {}))
         with mock.patch.dict(os.environ, env), \
              mock.patch.object(run.sources, "load_constants", return_value=CONST_RAW), \

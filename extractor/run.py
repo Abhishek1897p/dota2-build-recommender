@@ -8,6 +8,8 @@ Settings (environment variables, all optional):
     MAX_FAILED    heroes allowed to fail before the run publishes nothing (default 5)
     ONLY_HEROES   comma-separated hero ids, for a quick test run
     OUT_DIR       where the CSV tables go (default ./data/out)
+    STATE_DIR     where collected guide matches are kept (default ./data/state)
+    GUIDES        set to 0 to skip collecting guide matches
 """
 
 import csv
@@ -20,6 +22,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
+import draft  # noqa: E402
 import sources  # noqa: E402
 
 MIN_POSITION_GAMES = 300      # skip positions a hero is almost never played in
@@ -60,6 +63,10 @@ def main():
     wait = float(env("STRATZ_WAIT", 1.5))
     max_failed = int(env("MAX_FAILED", 5))
     only = {int(h) for h in env("ONLY_HEROES", "").split(",") if h.strip()}
+    state_dir = env("STATE_DIR", os.path.join("data", "state"))
+    collect_guides = env("GUIDES", "1") != "0"
+    matches = draft.load_matches(state_dir) if collect_guides else {}
+    stored_before, guide_failed = len(matches), 0
 
     print("Loading names (dotaconstants)...")
     const = build.Constants(sources.load_constants())
@@ -97,6 +104,14 @@ def main():
             tables["skill"] += skills
             tables["talent"] += talents
             tables["build"].append(build.build_summary_row(b, items, skills, talents))
+        if collect_guides:
+            # Recent matches with all 10 players' positions and items (max 10 per position)
+            time.sleep(wait)
+            try:
+                matches.update(draft.parse_guides(sources.stratz(draft.guide_query(hero, positions))["heroStats"]))
+            except RuntimeError as err:
+                guide_failed += 1
+                print(f"  guides for hero {hero} failed: {str(err)[:120]}")
         g, w = totals[hero]
         for mu in data.get("mu") or []:
             vs, with_ = build.matchup_rows(hero, mu, w / g, const)
@@ -110,6 +125,16 @@ def main():
         raise SystemExit(f"{len(failed)} heroes failed (limit {max_failed}); publishing nothing. "
                          f"First error: {next(iter(failed.values()))}")
 
+    draft_info = {}
+    if collect_guides:
+        matches = draft.prune(matches, int(time.time()))
+        draft.save_matches(matches, state_dir)
+        tables["item_vs_enemy"], tables["item_with_ally"] = draft.draft_rows(matches, const)
+        tables["picks"] = draft.pick_list(matches, const)
+        draft_info = {"guide_matches_stored": len(matches),
+                      "guide_matches_new": max(len(matches) - stored_before, 0),
+                      "guide_heroes_failed": guide_failed}
+
     os.makedirs(out_dir, exist_ok=True)
     write_csv(os.path.join(out_dir, "hero_pos.csv"), hero_pos)
     for name, rows in tables.items():
@@ -122,6 +147,7 @@ def main():
         "heroes_failed": failed,
         "stratz_error": next(iter(failed.values())) if failed else None,
         "rows_published": {"hero_pos": len(hero_pos), **{k: len(v) for k, v in tables.items()}},
+        **draft_info,
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

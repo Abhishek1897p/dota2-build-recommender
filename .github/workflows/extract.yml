@@ -20,7 +20,7 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out code
         uses: actions/checkout@v5
@@ -32,14 +32,26 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
+      # Guide matches are collected over time, so keep the stored ones.
+      # If the data branch exists but can't be downloaded, stop here rather
+      # than start from empty and overwrite the history.
+      - name: Restore collected matches (data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin data > /dev/null; then
+            git clone --depth 1 --branch data "https://github.com/${{ github.repository }}.git" data
+            rm -rf data/.git data/out
+          else
+            mkdir -p data
+          fi
+
       - name: Pull STRATZ hero stats and build tables
         env:
           STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
         run: python extractor/run.py
 
-      # Each run rebuilds every table from scratch, so there is no stored
-      # history to lose. If the step above fails, this step is skipped and the
-      # previous tables stay online.
+      # Tables are rebuilt each run; data/state keeps the collected guide
+      # matches. If the step above fails, this step is skipped and the
+      # previous data stays online.
       - name: Publish data branch (single commit, no history growth)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
