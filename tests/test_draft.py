@@ -100,10 +100,12 @@ class DraftTests(unittest.TestCase):
         self.assertIn(f"{CONST.hero_name[AM]} (1)", picks)
         self.assertIn(f"{CONST.hero_name[AM]} (any)", picks)
 
-    def test_query_has_one_alias_per_position(self):
-        q = draft.guide_query(1, [1, 2])
-        self.assertIn("g1: guide(heroId: 1, positionId: POSITION_1, take: 10)", q)
-        self.assertIn("g2: guide(heroId: 1, positionId: POSITION_2, take: 10)", q)
+    def test_queries_have_one_alias_per_position_and_max_three(self):
+        qs = draft.guide_queries(1, [1, 2, 3, 4, 5])
+        self.assertEqual(len(qs), 2)                    # 3 + 2 positions
+        self.assertIn("g1: guide(heroId: 1, positionId: POSITION_1, take: 10)", qs[0])
+        self.assertIn("g5: guide(heroId: 1, positionId: POSITION_5, take: 10)", qs[1])
+        self.assertEqual(sum(q.count("guide(") for q in qs), 5)
 
 
 if __name__ == "__main__":

@@ -106,12 +106,13 @@ def main():
             tables["build"].append(build.build_summary_row(b, items, skills, talents))
         if collect_guides:
             # Recent matches with all 10 players' positions and items (max 10 per position)
-            time.sleep(wait)
-            try:
-                matches.update(draft.parse_guides(sources.stratz(draft.guide_query(hero, positions))["heroStats"]))
-            except RuntimeError as err:
-                guide_failed += 1
-                print(f"  guides for hero {hero} failed: {str(err)[:120]}")
+            for query in draft.guide_queries(hero, positions):
+                time.sleep(wait)
+                try:
+                    matches.update(draft.parse_guides(sources.stratz(query)["heroStats"]))
+                except RuntimeError as err:
+                    guide_failed += 1
+                    print(f"  guides for hero {hero} failed: {str(err)[:120]}")
         g, w = totals[hero]
         for mu in data.get("mu") or []:
             vs, with_ = build.matchup_rows(hero, mu, w / g, const)

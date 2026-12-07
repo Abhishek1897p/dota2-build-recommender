@@ -28,13 +28,18 @@ GUIDE_FIELDS = ("guides { matchId match { id startDateTime players { heroId posi
 MIN_GAMES = 30            # games with the item in that pairing before a row is shown
 SHRINK_GAMES = 50         # counter_score is multiplied by games / (games + 50)
 KEEP_DAYS = 45            # matches older than this are dropped from the store
+POSITIONS_PER_QUERY = 3   # STRATZ caps query complexity; 4+ positions in one query is refused
 
 
-def guide_query(hero, positions):
-    """One request per hero: 10 recent guide matches for each position (aliases g1..g5)."""
-    parts = [f"g{p}: guide(heroId: {hero}, positionId: POSITION_{p}, take: 10) {{ {GUIDE_FIELDS} }}"
-             for p in positions]
-    return "{ heroStats { " + " ".join(parts) + " } }"
+def guide_queries(hero, positions):
+    """Requests for 10 recent guide matches per position (aliases g1..g5),
+    at most POSITIONS_PER_QUERY positions per request."""
+    queries = []
+    for start in range(0, len(positions), POSITIONS_PER_QUERY):
+        parts = [f"g{p}: guide(heroId: {hero}, positionId: POSITION_{p}, take: 10) {{ {GUIDE_FIELDS} }}"
+                 for p in positions[start:start + POSITIONS_PER_QUERY]]
+        queries.append("{ heroStats { " + " ".join(parts) + " } }")
+    return queries
 
 
 def parse_guides(hero_stats):
