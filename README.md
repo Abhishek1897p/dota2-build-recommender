@@ -44,9 +44,9 @@ Not affiliated with or endorsed by Valve.
 | `item_vs_enemy.csv` | hero + position + item + `enemy_pick` | `counter_score`: does this item do better than usual against that enemy? |
 | `item_with_ally.csv` | hero + position + item + `ally_pick` | same, with that teammate |
 | `picks.csv` | "Hero (pos)" label | every pick label seen in collected matches |
-| `talent_vs_draft.csv` | hero + position + talent + pick | talent's win rate vs the other talent of its tier, in matches with that enemy/ally |
-| `skill_vs_draft.csv` | hero + position + max-first skill + pick | same, for which skill was maxed first |
-| `skill_order.csv` | hero + position | most common order of the first 10 levels |
+| `talent_vs_draft.csv` | hero + position + talent + pick | how much more often winners pick this talent when that enemy/ally is in the game (`lift_vs_usual`) |
+| `skill_vs_draft.csv` | hero + position + max-first skill + pick | same, for which skill winners max first |
+| `skill_order.csv` | hero + position | most common order of the first 10 levels in won games |
 | `<table>_<rank>.csv` | as above | `build`, `skill`, `talent`, `matchup`, `ally` for one rank group |
 | `rule_counters.csv` | `enemy_pick` + counter item | well-known counters from the enemy's roles (Nuker, Escape...), with the reason. Wrong roles are corrected in `extractor/role_overrides.json` |
 | `last_run.json` | each run | data-quality check |
@@ -73,6 +73,11 @@ Raw link pattern:
 - **Matchups are not split by position** in `matchup_*.csv`/`ally_*.csv` (STRATZ only offers
   hero-vs-hero overall). The draft tables are split by position, using `enemy_pick` /
   `ally_pick` labels like "Storm Spirit (2)", plus "Storm Spirit (any)" for all positions.
+- **Collected matches are won games.** STRATZ guides only include games the guide player
+  won, so that player's own result is skipped in every win-rate table, and matches stored
+  before this was known (without the guide hero) are skipped. Skill and talent orders exist
+  only for that player, so `talent_vs_draft` / `skill_vs_draft` show how much more often
+  winners pick a choice against a hero (`lift_vs_usual`), not win rates.
 - **Draft tables start thin.** Guide matches build up at a few thousand a day, so
   position-specific rows appear over the first weeks; "(any)" rows fill in first.
   `counter_score` is shrunk toward 0 when there are few games. Until then,

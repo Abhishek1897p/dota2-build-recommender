@@ -32,7 +32,8 @@ def guide_answer(match_id, am_items, enemy_hero, am_wins, t=1_800_000_000):
             for i, item in enumerate(items):
                 p[f"item{i}Id"] = item
             players.append(p)
-    return {"g1": [{"guides": [{"matchId": match_id, "match": {"id": match_id, "startDateTime": t,
+    guide = 10 if am_wins else 20          # guides are won games: the guide hero is on the winning side
+    return {"g1": [{"guides": [{"heroId": guide, "matchId": match_id, "match": {"id": match_id, "startDateTime": t,
                                                                 "players": players}}]}]}
 
 
@@ -126,22 +127,29 @@ class ChoiceTests(unittest.TestCase):
         draft.merge(stored, draft.parse_guides(answer))
         self.assertEqual(stored[7]["a"], {str(AXE): [1, 2], str(AM): [5003, 5004]})
 
-    def test_talent_that_wins_vs_axe_gets_positive_lift(self):
+    def test_talent_winners_pick_more_vs_axe_gets_positive_lift(self):
         good, bad = self.talents()
         rng = random.Random(3)
         matches = {}
         for k in range(600):
-            talent = good if k % 2 else bad
-            win = rng.random() < (0.7 if talent == good else 0.4)
-            answer = guide_answer(k + 1, [BKB], AXE, win)
+            enemy = AXE if k % 2 else 30
+            talent = good if rng.random() < (0.8 if enemy == AXE else 0.3) else bad
+            answer = guide_answer(k + 1, [BKB], enemy, True)
             answer["g1"][0]["guides"][0]["heroId"] = AM
             answer["g1"][0]["guides"][0]["matchPlayer"] = {"abilities": [{"abilityId": talent}]}
             draft.merge(matches, draft.parse_guides(answer))
         talent_rows, _, _ = draft.choice_rows(matches, CONST)
         row = next(r for r in talent_rows if r["pick"] == f"{CONST.hero_name[AXE]} (any)"
                    and r["choice"] == CONST.ability_name.get(good, good) and r["rel"] == "enemy")
-        self.assertGreater(row["lift_vs_other"], 0.1)
+        self.assertGreater(row["lift_vs_usual"], 0.15)
         self.assertEqual(row["kind"], "talent 10")
+
+    def test_guide_hero_results_are_not_counted(self):
+        m = draft.parse_guides(guide_answer(1, [BKB], AXE, True))
+        base, *_ = draft.count(m, CONST)
+        self.assertNotIn((10, 2), base)          # the guide hero (always wins) is skipped
+        self.assertIn((AM, 1), base)
+        self.assertEqual(draft.count({1: {"t": 0, "p": m[1]["p"]}}, CONST)[0], {})   # unknown guide: skipped
 
     def test_max_first(self):
         self.assertEqual(draft.max_first([1, 2, 1, 2, 1, 2, 1, 2], {1, 2}), 1)

@@ -323,14 +323,14 @@ function renderAll() {
   const draftLift = new Map(); let draftGames = 0;
   for (const [list, rel] of [[enemies, 'enemy'], [allies, 'ally']]) for (const x of list) {
     const rows = D.choiceDraft.get(`${hero}|${pos}|${rel}|${pick(x)}`) || D.choiceDraft.get(`${hero}|${pos}|${rel}|${x.hero} (any)`) || [];
-    for (const r of rows) { const k = `${r.kind}|${r.choice}`; draftLift.set(k, (draftLift.get(k) || 0) + +r.lift_vs_other); draftGames++; }
+    for (const r of rows) { const k = `${r.kind}|${r.choice}`; draftLift.set(k, (draftLift.get(k) || 0) + +r.lift_vs_usual); draftGames++; }
   }
   const dl = (kind, choice) => draftLift.has(`${kind}|${choice}`) ? draftLift.get(`${kind}|${choice}`) : null;
   const so = D.skillOrder.get(`${hero}|${pos}`);
   const maxFirst = [...draftLift].filter(([k]) => k.startsWith('max first|')).sort((x, y) => y[1] - x[1])[0];
   $('skills').innerHTML = (b ? esc(b.skill_priority.replace(/ > /g, ' › ')) : '–')
-    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels (${(+so.games).toLocaleString()} games, wins ${pct(+so.win_rate)})</div><div>${esc(so.order.replace(/ > /g, ' › '))}</div>` : '')
-    + (enemies.length + allies.length ? `<div class="muted" style="font-size:12px;margin-top:8px">This draft</div><div>${maxFirst ? `Max <b>${esc(maxFirst[0].split('|')[1])}</b> first <span class="${maxFirst[1] >= 0 ? 'up' : 'down'}">${signed(maxFirst[1])}</span>` : 'Not enough games with these heroes yet.'}</div>` : '');
+    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels in won games (${(+so.games).toLocaleString()} games)</div><div>${esc(so.order.replace(/ > /g, ' › '))}</div>` : '')
+    + (enemies.length + allies.length ? `<div class="muted" style="font-size:12px;margin-top:8px">This draft</div><div>${maxFirst && maxFirst[1] > 0 ? `Winners max <b>${esc(maxFirst[0].split('|')[1])}</b> first ${signed(maxFirst[1]).replace('+', '')} more often than usual against these heroes` : maxFirst ? 'Winners max skills in the usual order against these heroes.' : 'Not enough games with these heroes yet.'}</div>` : '');
 
   // Talents: both options per tier; lift = win rate minus the other option's
   const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
@@ -342,7 +342,7 @@ function renderAll() {
       const others = opts.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;
       const best = opts.length > 1 && +o.win_rate === bestWr;
       return `<div class="topt${best ? ' best' : ''}"><div>${esc(o.talent)}${o === opts[0] ? '<span class="tag">Most picked</span>' : ''}</div>
-        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · <span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span> · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `<span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span>`}</div>` : ''}</div>`;
+        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · <span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span> · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `winners pick it <span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span> vs usual`}</div>` : ''}</div>`;
     }).join('')}</div>`;
   }).join('') + (tiers.includes('10') ? '' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Level 10: STRATZ has no level-10 talent data for this hero right now.</p>') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Lift = this talent\u2019s win rate minus the other choice in the same tier. Talents are often picked because the game is already going well or badly, so treat lift as a hint, not proof.</p>' : '–';
 

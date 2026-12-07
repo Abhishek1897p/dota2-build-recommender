@@ -65,8 +65,10 @@ def parse_guides(hero_stats):
                 abilities = dict(prev.get("a") or {})
                 if order and g.get("heroId"):
                     abilities[str(g["heroId"])] = order
+                guides = sorted(set(prev.get("g") or []) | ({g["heroId"]} if g.get("heroId") else set()))
                 matches[int(m["id"])] = {
                     "t": m.get("startDateTime") or 0,
+                    "g": guides,
                     **({"a": abilities} if abilities else {}),
                     "p": [[p["heroId"], build.POSITIONS[p["position"]], int(bool(p.get("isRadiant"))),
                            int(bool(p.get("isVictory"))),
@@ -82,6 +84,8 @@ def merge(stored, new):
         old = stored.get(mid)
         if old and old.get("a"):
             m = {**m, "a": {**old["a"], **(m.get("a") or {})}}
+        if old and old.get("g"):
+            m = {**m, "g": sorted(set(old["g"]) | set(m.get("g") or []))}
         stored[mid] = m
     return stored
 
@@ -109,6 +113,13 @@ def prune(matches, now, keep_days=KEEP_DAYS):
 
 # ---------- counting ----------
 
+def guide_heroes(m):
+    """Heroes this match was collected for. STRATZ guides are WON games, so
+    these players always win: their own results say nothing and are skipped.
+    Matches stored before we kept this are skipped too (None)."""
+    g = set(m.get("g") or []) | {int(h) for h in (m.get("a") or {})}
+    return g or None
+
 def pick_label(hero_name, pos):
     """'Storm Spirit (2)' for a position, 'Storm Spirit (any)' for all positions.
     The dashboard dropdowns use these labels, so each pick carries its position."""
@@ -131,8 +142,12 @@ def count(matches, const):
         cell[1] += win
 
     for m in matches.values():
-        players = m["p"]
+        players, guides = m["p"], guide_heroes(m)
+        if guides is None:
+            continue
         for h, p, side, win, items in players:
+            if h in guides:
+                continue
             build_items = {i for i in items if i in const.build_item}
             bump(base, (h, p), win)
             for i in build_items:
@@ -201,62 +216,61 @@ def max_first(order, skills):
 def choice_rows(matches, const):
     """Rows for talent_vs_draft.csv, skill_vs_draft.csv and skill_order.csv.
 
-    For each hero@pos and each enemy/ally pick: win rate with this choice
-    minus win rate with the other choices of the same kind, in matches with
-    that pick, shrunk by games / (games + SHRINK_GAMES).
-    kind is "talent 10".."talent 25" for talents and "max first" for skills.
+    Skill and talent orders exist only for the collected (guide) player, and
+    STRATZ guides are won games. So these rows cannot hold win rates. They
+    say how much MORE OFTEN winners pick a choice when a given enemy/ally is in
+    the game than winners of that hero and position do in general:
+    lift_vs_usual = share with that pick - usual share, shrunk by
+    games / (games + SHRINK_GAMES). kind is "talent 10".."talent 25" or "max first".
     """
-    counts = defaultdict(lambda: [0, 0])      # (h, p, kind, choice, rel, e, q) -> games, wins
-    orders = defaultdict(lambda: [0, 0])      # (h, p, first-10 order) -> games, wins
+    pair = defaultdict(int)       # (h, p, kind, choice, rel, e, q) -> times picked
+    pair_n = defaultdict(int)     # (h, p, kind, rel, e, q) -> games with a choice of that kind
+    usual = defaultdict(int)      # (h, p, kind, choice)
+    usual_n = defaultdict(int)    # (h, p, kind)
+    orders = defaultdict(int)     # (h, p, first-10 order) -> games
     for m in matches.values():
         for hero_id, order in (m.get("a") or {}).items():
             h = int(hero_id)
             me = next((x for x in m["p"] if x[0] == h), None)
             if not me:
                 continue
-            _, p, side, win, _ = me
+            _, p, side, _, _ = me
             skills = const.hero_skills.get(h, set())
-            choices = [(f"talent {const.talent_tier[a]}", a) for a in order if a in const.talent_tier]
+            choices = {(f"talent {const.talent_tier[a]}", a) for a in order if a in const.talent_tier}
             mf = max_first(order, skills)
             if mf:
-                choices.append(("max first", mf))
+                choices.add(("max first", mf))
             first10 = [a for a in order if a in skills or a in const.talent_tier][:10]
             if len(first10) == 10:
-                cell = orders[(h, p, tuple(first10))]
-                cell[0] += 1
-                cell[1] += win
+                orders[(h, p, tuple(first10))] += 1
+            for kind, c in choices:
+                usual[(h, p, kind, c)] += 1
+                usual_n[(h, p, kind)] += 1
             for e, q, other_side, _, _ in m["p"]:
                 if e == h:
                     continue
                 rel = "ally" if other_side == side else "enemy"
                 for qq in (q, "any"):
-                    for kind, choice in choices:
-                        cell = counts[(h, p, kind, choice, rel, e, qq)]
-                        cell[0] += 1
-                        cell[1] += win
-    totals = defaultdict(lambda: [0, 0])      # same key without the choice
-    for (h, p, kind, c, rel, e, q), (g, w) in counts.items():
-        t = totals[(h, p, kind, rel, e, q)]
-        t[0] += g
-        t[1] += w
+                    for kind, c in choices:
+                        pair[(h, p, kind, c, rel, e, qq)] += 1
+                        pair_n[(h, p, kind, rel, e, qq)] += 1
     talent, skill = [], []
-    for (h, p, kind, c, rel, e, q), (g, w) in counts.items():
-        tg, tw = totals[(h, p, kind, rel, e, q)]
-        og, ow = tg - g, tw - w
-        if g < MIN_TALENT_GAMES or og < MIN_TALENT_GAMES:
+    for (h, p, kind, c, rel, e, q), k in pair.items():
+        n = pair_n[(h, p, kind, rel, e, q)]
+        if n < MIN_TALENT_GAMES:
             continue
-        lift = (w / g - ow / og) * min(g, og) / (min(g, og) + SHRINK_GAMES)
+        share, base = k / n, usual[(h, p, kind, c)] / usual_n[(h, p, kind)]
         other = const.hero_name.get(e, e)
         row = {"hero": const.hero_name.get(h, h), "pos": p, "kind": kind,
-               "choice": const.ability_name.get(c, c), "rel": rel,
-               "pick": pick_label(other, q), "games": g, "win_rate": round(w / g, 4),
-               "lift_vs_other": round(lift, 4), "confidence": build.confidence(w, g)}
+               "choice": const.ability_name.get(c, c), "rel": rel, "pick": pick_label(other, q),
+               "games": n, "picked": k, "share": round(share, 4), "usual_share": round(base, 4),
+               "lift_vs_usual": round((share - base) * n / (n + SHRINK_GAMES), 4)}
         (skill if kind == "max first" else talent).append(row)
     best = {}
-    for (h, p, order), (g, w) in orders.items():
+    for (h, p, order), g in orders.items():
         if g >= 5 and g > best.get((h, p), (0,))[0]:
-            best[(h, p)] = (g, w, order)
-    order_rows = [{"hero": const.hero_name.get(h, h), "pos": p, "games": g, "win_rate": round(w / g, 4),
+            best[(h, p)] = (g, order)
+    order_rows = [{"hero": const.hero_name.get(h, h), "pos": p, "games": g,
                    "order": " > ".join(str(const.ability_name.get(a, a)) for a in order)}
-                  for (h, p), (g, w, order) in sorted(best.items())]
+                  for (h, p), (g, order) in sorted(best.items())]
     return talent, skill, order_rows
