@@ -135,7 +135,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
   <section class="card">
     <h2>Recommended build · in buy order</h2>
-    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot. Hover for why.</p>
+    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot without a lower win rate. Hover for why.</p>
     <div class="items" id="items"></div>
     <p class="muted" id="situational" style="margin:12px 0 0;font-size:13px"></p>
   </section>
@@ -379,7 +379,8 @@ function renderAll() {
     if (best) {
       const l = (name) => D.itemLift.get(`${hero}|${pos}|${name}`);
       const a = l(item), r = l(build[best.i].name);
-      swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', '), adv: a !== undefined && r !== undefined ? a - r : null });
+      const adv = a !== undefined && r !== undefined ? a - r : null;
+      if (adv === null || adv >= 0) swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', '), adv });
     }
   }
   $('items').innerHTML = b ? build.map((x, i) => {
