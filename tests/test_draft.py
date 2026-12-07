@@ -100,13 +100,49 @@ class DraftTests(unittest.TestCase):
         self.assertIn(f"{CONST.hero_name[AM]} (1)", picks)
         self.assertIn(f"{CONST.hero_name[AM]} (any)", picks)
 
-    def test_queries_have_one_alias_per_position_and_max_three(self):
+    def test_queries_have_one_alias_per_position_and_max_two(self):
         qs = draft.guide_queries(1, [1, 2, 3, 4, 5])
-        self.assertEqual(len(qs), 2)                    # 3 + 2 positions
+        self.assertEqual(len(qs), 3)                    # 2 + 2 + 1 positions
         self.assertIn("g1: guide(heroId: 1, positionId: POSITION_1, take: 10)", qs[0])
-        self.assertIn("g5: guide(heroId: 1, positionId: POSITION_5, take: 10)", qs[1])
+        self.assertIn("g5: guide(heroId: 1, positionId: POSITION_5, take: 10)", qs[2])
+        self.assertIn("matchPlayer { abilities { abilityId } }", qs[0])
         self.assertEqual(sum(q.count("guide(") for q in qs), 5)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChoiceTests(unittest.TestCase):
+    def talents(self):
+        t10 = sorted(a for a, tier in CONST.talent_tier.items() if tier == 10)
+        return t10[0], t10[1]
+
+    def test_parse_and_merge_keep_skill_orders(self):
+        answer = guide_answer(7, [BKB], AXE, True)
+        answer["g1"][0]["guides"][0]["heroId"] = AM
+        answer["g1"][0]["guides"][0]["matchPlayer"] = {"abilities": [{"abilityId": 5003}, {"abilityId": 5004}]}
+        stored = {7: {"t": 1, "p": [], "a": {str(AXE): [1, 2]}}}
+        draft.merge(stored, draft.parse_guides(answer))
+        self.assertEqual(stored[7]["a"], {str(AXE): [1, 2], str(AM): [5003, 5004]})
+
+    def test_talent_that_wins_vs_axe_gets_positive_lift(self):
+        good, bad = self.talents()
+        rng = random.Random(3)
+        matches = {}
+        for k in range(600):
+            talent = good if k % 2 else bad
+            win = rng.random() < (0.7 if talent == good else 0.4)
+            answer = guide_answer(k + 1, [BKB], AXE, win)
+            answer["g1"][0]["guides"][0]["heroId"] = AM
+            answer["g1"][0]["guides"][0]["matchPlayer"] = {"abilities": [{"abilityId": talent}]}
+            draft.merge(matches, draft.parse_guides(answer))
+        talent_rows, _, _ = draft.choice_rows(matches, CONST)
+        row = next(r for r in talent_rows if r["pick"] == f"{CONST.hero_name[AXE]} (any)"
+                   and r["choice"] == CONST.ability_name.get(good, good) and r["rel"] == "enemy")
+        self.assertGreater(row["lift_vs_other"], 0.1)
+        self.assertEqual(row["kind"], "talent 10")
+
+    def test_max_first(self):
+        self.assertEqual(draft.max_first([1, 2, 1, 2, 1, 2, 1, 2], {1, 2}), 1)
+        self.assertIsNone(draft.max_first([1, 2, 3], {1, 2, 3}))

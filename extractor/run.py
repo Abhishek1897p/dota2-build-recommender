@@ -184,7 +184,7 @@ def main():
             for query in draft.guide_queries(hero, positions):
                 time.sleep(wait)
                 try:
-                    matches.update(draft.parse_guides(sources.stratz(query)["heroStats"]))
+                    draft.merge(matches, draft.parse_guides(sources.stratz(query)["heroStats"]))
                 except RuntimeError as err:
                     guide_failed += 1
                     print(f"  guides for hero {hero} failed: {str(err)[:120]}")
@@ -210,6 +210,7 @@ def main():
         matches = draft.prune(matches, int(time.time()))
         draft.save_matches(matches, state_dir)
         tables["item_vs_enemy"], tables["item_with_ally"] = draft.draft_rows(matches, const)
+        tables["talent_vs_draft"], tables["skill_vs_draft"], tables["skill_order"] = draft.choice_rows(matches, const)
         tables["picks"] = draft.pick_list(matches, const)
         draft_info = {"guide_matches_stored": len(matches),
                       "guide_matches_new": max(len(matches) - stored_before, 0),

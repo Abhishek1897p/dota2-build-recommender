@@ -35,7 +35,7 @@ def main():
         for query in draft.guide_queries(hero, positions) if positions else []:
             time.sleep(wait)
             try:
-                matches.update(draft.parse_guides(sources.stratz(query)["heroStats"]))
+                draft.merge(matches, draft.parse_guides(sources.stratz(query)["heroStats"]))
             except RuntimeError as err:
                 failed += 1
                 print(f"  guides for hero {hero} failed: {str(err)[:120]}")
@@ -47,6 +47,8 @@ def main():
     run.write_csv(os.path.join(out_dir, "item_vs_enemy.csv"), vs_enemy)
     run.write_csv(os.path.join(out_dir, "item_with_ally.csv"), with_ally)
     run.write_csv(os.path.join(out_dir, "picks.csv"), draft.pick_list(matches, const))
+    for name, rows in zip(("talent_vs_draft", "skill_vs_draft", "skill_order"), draft.choice_rows(matches, const)):
+        run.write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
 
     report_path = os.path.join(out_dir, "last_run.json")
     report = json.load(open(report_path, encoding="utf-8")) if os.path.exists(report_path) else {}
