@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+def p = { String key -> project.rootProject.property(key) as String }
+
+android {
+    namespace "io.github.abhishek1897p.dotabuilds"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId p("APP_ID")
+        minSdk 21
+        targetSdk 35
+        versionCode p("APP_VERSION_CODE").toInteger()
+        versionName p("APP_VERSION_NAME")
+
+        // Everything the shell needs comes from gradle.properties.
+        manifestPlaceholders = [
+            appName        : p("APP_NAME"),
+            hostName       : p("APP_HOST"),
+            launchUrl      : "https://" + p("APP_HOST") + p("APP_START_PATH"),
+            themeColor     : p("APP_THEME_COLOR"),
+            backgroundColor: p("APP_BACKGROUND_COLOR"),
+        ]
+        resValue "string", "app_name", p("APP_NAME")
+        resValue "color", "theme_color", p("APP_THEME_COLOR")
+        resValue "color", "background_color", p("APP_BACKGROUND_COLOR")
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Google's helper that opens the website full screen in Chrome (TWA).
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

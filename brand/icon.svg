@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Source for every app icon (web + Android). Keep the artwork inside the
+       middle 60% so Android's circle/squircle masks never cut it.
+       After editing: python tools/make_icons.py -->
+  <rect width="512" height="512" fill="#0e1217"/>
+  <g fill="none" stroke="#f2a541" stroke-width="34" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M170 342 L342 170"/>
+    <path d="M276 170 H342 V236"/>
+    <path d="M170 276 V342 H236"/>
+  </g>
+</svg>
