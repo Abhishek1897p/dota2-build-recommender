@@ -48,3 +48,9 @@ class RulesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_intelligence_carry_gets_no_physical_counters(self):
+        heroes = {"17": {"localized_name": "Storm Spirit", "primary_attr": "int", "roles": ["Carry", "Nuker"]}}
+        items = {"ghost": {"dname": "Ghost Scepter"}, "pipe": {"dname": "Pipe of Insight"}}
+        got = {r["item"] for r in rules.rule_rows(heroes, items)}
+        self.assertNotIn("Ghost Scepter", got)

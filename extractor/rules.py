@@ -30,6 +30,12 @@ def role_weight(role, pos):
     return 1.0
 
 
+def skip_role(hero, role):
+    """Intelligence carries (Storm Spirit, Zeus mid...) deal magic damage, so
+    the Carry role must not suggest physical-damage counters for them."""
+    return role == "Carry" and hero.get("primary_attr") == "int"
+
+
 def rule_rows(raw_heroes, raw_items):
     """One row per (enemy pick, counter item): weight and the reasons behind it.
 
@@ -41,7 +47,7 @@ def rule_rows(raw_heroes, raw_items):
         for pos in (1, 2, 3, 4, 5, "any"):
             weights, reasons = defaultdict(float), defaultdict(list)
             for role in roles:
-                if role not in ROLE_COUNTERS:
+                if role not in ROLE_COUNTERS or skip_role(h, role):
                     continue
                 reason, items = ROLE_COUNTERS[role]
                 w = 1.0 if pos == "any" else role_weight(role, pos)
