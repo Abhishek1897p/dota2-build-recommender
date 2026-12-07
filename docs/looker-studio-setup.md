@@ -8,11 +8,11 @@ The tables changed when the pipeline moved to STRATZ hero stats. Make the tabs m
 
 | Tab | Cell A1 |
 |---|---|
-| `build` (new) | `=IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/build.csv")` |
+| `build` | `=IMPORTDATA("https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/build.csv")` |
 | `hero_pos` | same pattern, `hero_pos.csv` |
 | `item` | `item.csv` |
 | `skill` | `skill.csv` |
-| `talent` (new) | `talent.csv` |
+| `talent` | `talent.csv` |
 | `matchup` | `matchup.csv` |
 | `ally` | `ally.csv` |
 
@@ -52,16 +52,41 @@ and teammate positions don't change the numbers; the hero picks do.
 1. **Scorecards** (`build`): `games`, `win_rate`, `position_share`.
 2. **Recommended build** (`build`, table, 1 row): `core_items`, `skill_priority`,
    `talents`, `best_early_item`. Turn on text wrapping.
-3. **Items** (`item`, table): `item`, `avg_minute`, `pick_rate`, `win_rate`, `lift`.
-   Sort by `avg_minute` ascending. Conditional format on `lift`: green > 0, red < 0.
+3. **Items** (`item`, table): `category`, `item`, `avg_minute`, `pick_rate`, `win_rate`,
+   `lift`, `confidence`. Sort by `avg_minute` ascending. Conditional format on `lift`:
+   green > 0, red < 0. Optional: a drop-down control on `category` (Core / Situational / Luxury).
 4. **Skill order** (`skill`, table): `priority`, `ability`, `first_level`, `max_level`.
    Sort by `priority`.
 5. **Talents** (`talent`, table): `tier`, `talent`, `pick_rate_in_tier`, `win_rate`.
    Sort by `tier`, then `pick_rate_in_tier` descending.
-6. **Against the enemy picks** (`matchup`, table): `enemy_hero`, `games`, `win_rate`, `lift`.
-   Add a scorecard `SUM(lift)` titled "Draft advantage vs enemies".
-7. **With your teammates** (`ally`, table): `ally_hero`, `games`, `win_rate`, `lift`,
-   plus a `SUM(lift)` scorecard.
+6. **Against the enemy picks** (`matchup`, table): `enemy_hero`, `games`, `win_rate`, `lift`, `confidence`.
+7. **With your teammates** (`ally`, table): `ally_hero`, `games`, `win_rate`, `lift`, `confidence`.
+
+## 4b. Draft win chance (20 min)
+
+One number: "your hero's estimated win chance with these teammates against these enemies".
+
+How it works: each matchup row has `log_odds_delta`, how much that enemy (or teammate)
+shifts your hero's odds. Odds add up on the log scale, so the dashboard adds the shifts
+for the selected heroes to your hero's starting point (`base_log_odds` for that position)
+and turns the total back into a percentage.
+
+1. **Starting point:** scorecard on `build`, metric `base_log_odds` with aggregation **Max**.
+2. **Enemy effect:** scorecard on `matchup`. Add metric → **Add field**, name `enemy_effect`:
+   `CASE WHEN COUNT(enemy_hero) > 5 THEN 0 ELSE SUM(log_odds_delta) END`
+   (The CASE makes it 0 until enemies are picked, instead of adding up all 126.)
+3. **Teammate effect:** scorecard on `ally`, field `ally_effect`:
+   `CASE WHEN COUNT(ally_hero) > 4 THEN 0 ELSE SUM(log_odds_delta) END`
+4. Select all three scorecards (Ctrl+click), right-click → **Blend data**.
+   Looker makes one blended scorecard; the page controls still filter each part first.
+5. In the blended scorecard, Add metric → **Add field**, name `Draft win chance`, type Percent:
+   `1 / (1 + POWER(2.718281828, -(MAX(base_log_odds) + enemy_effect + ally_effect)))`
+   Then delete the three helper scorecards from the page (the blend keeps working).
+6. Add a small text under it: "Estimate. Assumes matchups add up independently, so very
+   one-sided drafts look more extreme than they are."
+
+Check: with no enemies or teammates picked, the draft win chance equals the hero's
+`win_rate` at that position.
 
 ## 5. Footer and publish (10 min)
 
@@ -74,6 +99,10 @@ and teammate positions don't change the numbers; the hero picks do.
 ## Reading the numbers
 
 - `lift` = smoothed win rate minus the hero's average. +0.02 means 2 points better.
+- `confidence`: High = the true win rate is within about ±2 points (95% Wilson interval),
+  Medium = within ±4, Low = wider. Treat Low rows as hints, not facts.
+- `category`: Core = bought in 40%+ of games; Luxury = usually after minute 30;
+  Situational = everything else (bought sometimes, before minute 30).
 - Items bought late (30+ min) show inflated win rates: long games that reach those
   items are often already won. Use `pick_rate` and `avg_minute` for the build order.
 

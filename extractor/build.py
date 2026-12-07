@@ -4,6 +4,7 @@ No network access here, so everything in this file is unit-tested offline.
 Positions come from STRATZ (Valve's data has no position field).
 """
 
+import math
 from collections import defaultdict
 
 POSITIONS = {f"POSITION_{n}": n for n in range(1, 6)}
@@ -52,8 +53,45 @@ class Constants:
                     self.talent_tier[a] = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
 
 
+CORE_PICK_RATE = 0.40     # bought in 40%+ of games -> "Core"
+LUXURY_MINUTE = 30        # usually bought after minute 30 -> "Luxury"
+
+
 def smoothed(wins, games, prior):
     return (wins + SMOOTHING_GAMES * prior) / (games + SMOOTHING_GAMES)
+
+
+def wilson(wins, games, z=1.96):
+    """95% confidence interval for a win rate (Wilson score interval).
+
+    Returns (low, high). Works well even for small samples, unlike +/- 2 SE.
+    """
+    if not games:
+        return 0.0, 1.0
+    p = wins / games
+    denom = 1 + z * z / games
+    centre = (p + z * z / (2 * games)) / denom
+    half = z * math.sqrt(p * (1 - p) / games + z * z / (4 * games * games)) / denom
+    return centre - half, centre + half
+
+
+def confidence(wins, games):
+    """Plain-language reliability from the width of the 95% interval:
+    High = within +/-2 points, Medium = within +/-4, else Low."""
+    low, high = wilson(wins, games)
+    margin = (high - low) / 2
+    return "High" if margin <= 0.02 else "Medium" if margin <= 0.04 else "Low"
+
+
+def logit(p):
+    p = min(max(p, 1e-6), 1 - 1e-6)
+    return math.log(p / (1 - p))
+
+
+def item_category(pick_rate, avg_minute):
+    if pick_rate >= CORE_PICK_RATE:
+        return "Core"
+    return "Luxury" if avg_minute > LUXURY_MINUTE else "Situational"
 
 
 def _mode(level_counts):
@@ -79,7 +117,10 @@ def hero_pos_rows(stats, const):
         hero = r["heroId"]
         rows.append({"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos,
                      "games": games, "wins": r["winCount"], "win_rate": round(r["winCount"] / games, 4),
-                     "position_share": round(games / per_hero[hero], 4)})
+                     "position_share": round(games / per_hero[hero], 4),
+                     "confidence": confidence(r["winCount"], games),
+                     # starting point for the draft win chance (log-odds)
+                     "base_log_odds": round(logit(r["winCount"] / games), 4)})
     return rows
 
 
@@ -110,7 +151,9 @@ def item_rows(hero, pos, purchases, base_games, base_wins, const):
                      "games": g, "wins": wins[item], "pick_rate": round(pick_rate, 4),
                      "avg_minute": round(minute_sum[item] / g, 1),
                      "win_rate": round(wins[item] / g, 4), "smoothed_win_rate": round(s, 4),
-                     "lift": round(s - base_wr, 4)})
+                     "lift": round(s - base_wr, 4),
+                     "category": item_category(pick_rate, minute_sum[item] / g),
+                     "confidence": confidence(wins[item], g)})
     return rows
 
 
@@ -177,7 +220,7 @@ def talent_rows(hero, pos, min_levels, const):
     return [{"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos, "tier": tier,
              "talent_id": a, "talent": const.ability_name.get(a, a), "games": g,
              "pick_rate_in_tier": round(g / tier_games[tier], 4) if tier_games[tier] else 0,
-             "win_rate": round(w / g, 4) if g else 0}
+             "win_rate": round(w / g, 4) if g else 0, "confidence": confidence(w, g)}
             for tier, a, g, w in sorted(tiered) if g]
 
 
@@ -199,7 +242,10 @@ def matchup_rows(hero, matchup, hero_win_rate, const):
             out[side].append({"hero_id": hero, "hero": const.hero_name.get(hero, hero),
                               f"{key}_hero_id": other, f"{key}_hero": const.hero_name.get(other, other),
                               "games": g, "win_rate": round(w / g, 4),
-                              "lift": round(s - hero_win_rate, 4)})
+                              "lift": round(s - hero_win_rate, 4),
+                              # draft win chance adds these up (log-odds)
+                              "log_odds_delta": round(logit(s) - logit(hero_win_rate), 4),
+                              "confidence": confidence(w, g)})
     return out["vs"], out["with"]
 
 
@@ -207,6 +253,8 @@ def build_summary_row(base, items, skills, talents):
     """One readable row per hero and position: the recommended build."""
     core = sorted(items, key=lambda r: -r["pick_rate"])[:CORE_ITEMS]
     core.sort(key=lambda r: r["avg_minute"])
+    situational = sorted((r for r in items if r["category"] == "Situational" and r["lift"] > 0),
+                         key=lambda r: -r["lift"])[:3]
     best_talent = {}
     for t in talents:
         if t["tier"] not in best_talent or t["pick_rate_in_tier"] > best_talent[t["tier"]]["pick_rate_in_tier"]:
@@ -218,6 +266,9 @@ def build_summary_row(base, items, skills, talents):
         "core_items": " > ".join(f"{r['item']} ({r['avg_minute']:.0f}m)" for r in core)
                       or "Not enough item data for this position",
         "has_item_data": bool(items),
+        "situational_items": ", ".join(r["item"] for r in situational),
+        "base_log_odds": base["base_log_odds"],
+        "confidence": base["confidence"],
         # Late items look better than they are (games that last long enough
         # to buy them are often already won), so only items bought by ~25 min.
         "best_early_item": max((r for r in items if r["avg_minute"] <= 25), key=lambda r: r["lift"],

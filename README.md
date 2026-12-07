@@ -35,6 +35,13 @@ Not affiliated with or endorsed by Valve.
 `lift` = smoothed win rate minus the baseline. Positive means the choice beats the
 hero's average. Small samples are pulled toward the baseline (50-game smoothing).
 
+Extra analytics columns:
+- `confidence` (High/Medium/Low): width of the 95% Wilson interval for the win rate.
+- `category` (items): Core (bought in 40%+ of games), Luxury (after minute 30), Situational.
+- `log_odds_delta` (matchup/ally) and `base_log_odds` (build/hero_pos): the dashboard adds
+  these to estimate a draft win chance. This assumes matchups add up independently, so very
+  one-sided drafts look more extreme than they are.
+
 Raw link pattern:
 `https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/build.csv`
 

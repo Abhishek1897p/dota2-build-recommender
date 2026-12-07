@@ -5,6 +5,7 @@ Run from the repo root:  python -m unittest discover -s tests -v
 
 import csv
 import json
+import math
 import os
 import sys
 import tempfile
@@ -89,6 +90,46 @@ class BuildTests(unittest.TestCase):
         row = build.build_summary_row(am1, [], [], [])
         self.assertEqual(row["core_items"], "Not enough item data for this position")
         self.assertFalse(row["has_item_data"])
+
+
+class AnalyticsTests(unittest.TestCase):
+    def setUp(self):
+        self.const = build.Constants(CONST_RAW)
+        self.base = build.skill_base(1, STRATZ["min_1_1"], self.const)
+
+    def test_wilson_matches_textbook_value(self):
+        low, high = build.wilson(50, 100)
+        self.assertAlmostEqual(low, 0.4038, places=3)
+        self.assertAlmostEqual(high, 0.5962, places=3)
+
+    def test_confidence_levels(self):
+        self.assertEqual(build.confidence(5000, 10000), "High")    # +/-1 point
+        self.assertEqual(build.confidence(500, 1000), "Medium")    # +/-3 points
+        self.assertEqual(build.confidence(50, 100), "Low")         # +/-10 points
+
+    def test_item_categories(self):
+        items = {r["item"]: r for r in build.item_rows(1, 1, STRATZ["items_1_1"], *self.base, self.const)}
+        self.assertEqual(items["Battle Fury"]["category"], "Core")
+        self.assertEqual(items["Orb of Corrosion"]["category"], "Situational")  # 5% of games, ~3 min
+        self.assertEqual(items["Black King Bar"]["category"], "Luxury")         # 21% of games, ~36 min
+        self.assertEqual({r["category"] for r in items.values()}, {"Core", "Situational", "Luxury"})
+
+    def test_log_odds_agrees_with_lift_and_adds_up(self):
+        vs, _ = build.matchup_rows(1, STRATZ["matchup_1"], 0.48, self.const)
+        for r in vs:
+            self.assertEqual(r["log_odds_delta"] > 0, r["lift"] > 0, r["enemy_hero"])
+        # Draft win chance as the dashboard computes it:
+        # 1 / (1 + e^-(base_log_odds + sum of deltas))
+        base = build.logit(0.48)
+        worst = sorted(vs, key=lambda r: r["log_odds_delta"])[:5]
+        chance = 1 / (1 + math.exp(-(base + sum(r["log_odds_delta"] for r in worst))))
+        self.assertLess(chance, 0.48)          # 5 bad matchups -> below the hero's average
+        # The 5 worst counters (Meepo, Elder Titan, Riki...) give about 13%.
+        # Adding effects assumes they are independent, so extreme drafts are
+        # exaggerated; the dashboard labels this as an estimate.
+        self.assertGreater(chance, 0.05)
+        no_enemies = 1 / (1 + math.exp(-base))
+        self.assertAlmostEqual(no_enemies, 0.48, places=6)
 
 
 class RunTests(unittest.TestCase):
