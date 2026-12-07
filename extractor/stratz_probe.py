@@ -1,4 +1,4 @@
-"""Diagnostic: what does STRATZ actually return for our pending matches?
+"""Diagnostic: what does STRATZ return for our pending matches, and what heroStats offers?
 
 Writes a summary (no token, no player IDs) to probe/result.json.
 Run from the repo root with STRATZ_TOKEN set and the data branch in ./data.
