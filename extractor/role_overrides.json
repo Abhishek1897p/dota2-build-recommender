@@ -1,0 +1,4 @@
+{
+  "_how_to": "Fix wrong hero roles used by the counter rules. Hero name exactly as in Dota (e.g. \"Storm Spirit\"). \"remove\" drops roles, \"add\" adds them. Roles: Carry, Disabler, Nuker, Escape, Initiator, Durable.",
+  "Medusa": {"remove": ["Disabler"]}
+}

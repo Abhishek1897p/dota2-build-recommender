@@ -38,6 +38,7 @@ main{max-width:1440px;margin:0 auto;padding:20px 28px 28px;display:flex;flex-dir
 .slot input,.slot select{width:100%;height:36px;border-radius:6px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;font-size:12px;padding:0 6px;text-overflow:ellipsis}
 .slot .empty{width:100%;aspect-ratio:16/9;border-radius:6px;border:1px dashed #3a4654;display:flex;align-items:center;justify-content:center;color:#6b7785;font-size:22px}
 .slot .hn{font-size:12px;font-weight:600;line-height:1.2;min-height:15px;overflow-wrap:anywhere}
+.slot .threat{font-size:11px;color:#f3a99c;line-height:1.3}
 .slot .you-tag{font-size:11px;color:var(--gold2);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .card{padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
@@ -219,6 +220,7 @@ function writeHash() {
 function heroImg(name) { const h = D.heroImg[name]; return h ? CDN + h : ''; }
 function itemImg(name) { const h = D.itemImg[name]; return h ? CDN + h : ''; }
 
+function threats(s) { return [...new Set((D.rules.get(`${s.hero} (${s.pos})`) || []).flatMap((r) => r.reason.split(/, (?=[A-Z])/)))].join(', '); }
 function slotHTML(side, i, s, you) {
   const img = heroImg(s.hero);
   const pos = ['', '1', '2', '3', '4', '5'].map((p) => `<option value="${p}"${p === s.pos ? ' selected' : ''}>${p ? 'pos ' + p : 'pos ?'}</option>`).join('');
@@ -227,6 +229,7 @@ function slotHTML(side, i, s, you) {
     <button class="pickbtn" data-pick="${side}:${i}">${esc(s.hero) || 'Pick hero…'}</button>
     <select aria-label="${side} position ${i + 1}" data-side="${side}" data-i="${i}" data-f="pos">${pos}</select>
     ${you ? '<span class="you-tag">You</span>' : ''}
+    ${side === 'enemy' && s.hero && s.pos ? `<span class="threat" title="Role tags the counter rules use for this hero. Wrong? It can be fixed in extractor/role_overrides.json">Threats: ${esc(threats(s)) || 'none'}</span>` : ''}
   </div>`;
 }
 function renderSlots() {
@@ -345,7 +348,7 @@ function renderAll() {
   // Counters: role rules for each enemy + data from matches with these picks
   const score = new Map();
   const add = (item, pts, why) => { const s = score.get(item) || { pts: 0, why: new Map(), data: 0 }; s.pts += pts; if (why) { const [r, who] = why; (s.why.get(r) || s.why.set(r, new Set()).get(r)).add(who); } score.set(item, s); return s; };
-  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) { const s = add(r.item, +r.rule_weight, null); for (const why of r.reason.split(', ')) (s.why.get(why) || s.why.set(why, new Set()).get(why)).add(e.hero); }
+  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) { const s = add(r.item, +r.rule_weight, null); for (const why of r.reason.split(/, (?=[A-Z])/)) (s.why.get(why) || s.why.set(why, new Set()).get(why)).add(e.hero); }
   if (b) for (const [list, table] of [[enemies, D.vsEnemy], [allies, D.withAlly]]) for (const s of list) {
     for (const r of table.get(`${hero}|${pos}|${pick(s)}`) || table.get(`${hero}|${pos}|${s.hero} (any)`) || []) {
       const v = +r.counter_score; if (v > 0) add(r.item, v * 20, null).data += v;

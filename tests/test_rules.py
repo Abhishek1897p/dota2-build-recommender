@@ -54,3 +54,10 @@ if __name__ == "__main__":
         items = {"ghost": {"dname": "Ghost Scepter"}, "pipe": {"dname": "Pipe of Insight"}}
         got = {r["item"] for r in rules.rule_rows(heroes, items)}
         self.assertNotIn("Ghost Scepter", got)
+
+    def test_overrides_remove_and_add_roles(self):
+        heroes = {"94": {"localized_name": "Medusa", "primary_attr": "agi", "roles": ["Carry", "Disabler"]}}
+        items = {"black_king_bar": {"dname": "Black King Bar"}, "ghost": {"dname": "Ghost Scepter"}}
+        got = {r["item"] for r in rules.rule_rows(heroes, items, {"Medusa": {"remove": ["Disabler"]}})}
+        self.assertEqual(got, {"Ghost Scepter"})
+        self.assertEqual(rules.hero_roles({"localized_name": "X", "roles": ["Carry"]}, {"X": {"add": ["Nuker"]}}), ["Carry", "Nuker"])
