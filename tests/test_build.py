@@ -99,6 +99,15 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(row["has_item_data"])
 
 
+class StratzTalentTests(unittest.TestCase):
+    def test_slots_map_to_tiers_and_names(self):
+        const = build.Constants(CONST_RAW)
+        added = const.add_stratz_talents([{"id": 1, "talents": [{"abilityId": 5024, "slot": 0}, {"abilityId": 5059, "slot": 1}]}])
+        self.assertEqual((added, const.talent_tier[5024], const.talent_tier[5059]), (2, 10, 10))
+        const.add_stratz_ability_names([{"id": 5024, "language": {"displayName": "+20 Mana Break Damage"}}])
+        self.assertEqual(const.ability_name[5024], "+20 Mana Break Damage")
+
+
 class PickLabelTests(unittest.TestCase):
     def test_rows_repeat_per_position_played(self):
         rows = [{"hero": "Anti-Mage", "enemy_hero_id": 17, "enemy_hero": "Storm Spirit", "games": 90,
@@ -168,6 +177,8 @@ class RunTests(unittest.TestCase):
         def answer(query):
             if "groupByPosition" in query:
                 return {"heroStats": {"stats": STRATZ["stats"]}}
+            if "constants" in query:
+                return {"constants": {"heroes": [], "abilities": []}}
             hero = int(query.split("heroId: ")[1].split(",")[0].split(")")[0])
             if hero in fail_heroes:
                 raise RuntimeError("STRATZ error: test failure")

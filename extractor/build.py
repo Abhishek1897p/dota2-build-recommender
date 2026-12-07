@@ -57,6 +57,29 @@ class Constants:
                 for a in ids_for_key[t["name"]]:
                     self.talent_tier[a] = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
 
+    def add_stratz_talents(self, heroes):
+        """Use STRATZ's own talent list where its ability ids differ from
+        dotaconstants (e.g. Anti-Mage's level-10 talents). heroes is
+        constants.heroes from STRATZ: [{talents: [{abilityId, slot}]}].
+        Slots 0-1 are level 10, 2-3 level 15, 4-5 level 20, 6-7 level 25."""
+        added = 0
+        for h in heroes or []:
+            for t in h.get("talents") or []:
+                a, slot = t.get("abilityId"), t.get("slot")
+                if a is None or slot is None or not 0 <= slot <= 7:
+                    continue
+                if a not in self.talent_tier:
+                    added += 1
+                self.talent_tier[a] = (10, 15, 20, 25)[slot // 2]
+        return added
+
+    def add_stratz_ability_names(self, abilities):
+        """Talent names from STRATZ for ids dotaconstants names differently."""
+        for ab in abilities or []:
+            name = (ab.get("language") or {}).get("displayName")
+            if ab.get("id") in self.talent_tier and name:
+                self.ability_name[ab["id"]] = name
+
 
 CORE_PICK_RATE = 0.40     # bought in 40%+ of games -> "Core"
 LUXURY_MINUTE = 30        # usually bought after minute 30 -> "Luxury"

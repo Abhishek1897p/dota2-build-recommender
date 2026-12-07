@@ -32,6 +32,9 @@ MIN_POSITION_SHARE = 0.03
 
 
 
+STRATZ_TALENTS_QUERY = ("{ constants { heroes { id talents { abilityId slot } } "
+                        "abilities { id language { displayName } } } }")
+
 # Rank groups STRATZ offers. One group is refreshed per run (rotating), so
 # each group's build is at most a day old without making runs 5x longer.
 BRACKETS = ["HERALD_GUARDIAN", "CRUSADER_ARCHON", "LEGEND_ANCIENT", "DIVINE_IMMORTAL"]
@@ -111,6 +114,14 @@ def main():
     print("Loading names (dotaconstants)...")
     raw_constants = sources.load_constants()
     const = build.Constants(raw_constants)
+    talent_fix = {}
+    try:   # STRATZ's own talent ids; falls back to dotaconstants if this fails
+        c = sources.stratz(STRATZ_TALENTS_QUERY)["constants"]
+        talent_fix["stratz_talents_added"] = const.add_stratz_talents(c.get("heroes"))
+        const.add_stratz_ability_names(c.get("abilities"))
+    except (RuntimeError, KeyError, TypeError) as err:
+        talent_fix["stratz_talents_error"] = str(err)[:200]
+        print(f"  STRATZ talent list unavailable: {talent_fix['stratz_talents_error']}")
 
     print("Hero win rates by position (STRATZ)...")
     hero_pos = build.hero_pos_rows(sources.stratz(stats_query())["heroStats"]["stats"], const)
@@ -219,6 +230,7 @@ def main():
         "rows_published": {"hero_pos": len(hero_pos), **{k: len(v) for k, v in tables.items()}},
         **draft_info,
         **bracket_info,
+        **talent_fix,
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
