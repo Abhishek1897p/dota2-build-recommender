@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "extractor"))
 import sources  # noqa: E402
 
 PLAYERS = ("players { heroId position isRadiant isVictory item0Id item1Id item2Id item3Id "
-           "item4Id item5Id abilities { abilityId level } }")
+           "item4Id item5Id }")
+SKILLS = "players { heroId abilities { abilityId level } }"
 
 
 def guides(hero, position, take, skip=0):
@@ -48,21 +49,34 @@ def summarize(lists):
     return out
 
 
+def attempt(report, name, fn):
+    try:
+        report[name] = fn()
+    except Exception as err:  # report each query separately
+        report[name] = {"error": sources.scrub(str(err))[:300]}
+    time.sleep(2)
+
+
 def main():
     report = {}
     t = time.time()
-    try:
-        report["am_pos1_take10"] = summarize(guides(1, "POSITION_1", 10))
-        report["am_pos1_take100"] = summarize(guides(1, "POSITION_1", 100))
-        report["am_pos1_skip100"] = summarize(guides(1, "POSITION_1", 100, 100))
-        report["cm_pos5_take100"] = summarize(guides(5, "POSITION_5", 100))
-        sample = guides(1, "POSITION_1", 1)
-        g = (sample[0]["guides"] or [{}])[0] if sample else {}
-        report["sample_match_players"] = [
-            {k: p.get(k) for k in ("heroId", "position", "isRadiant", "isVictory", "item0Id", "item1Id")}
-            for p in (g.get("match") or {}).get("players") or []]
-    except Exception as err:  # report, don't crash: this is a probe
-        report["error"] = sources.scrub(str(err))[:500]
+    attempt(report, "am_pos1_take10", lambda: summarize(guides(1, "POSITION_1", 10)))
+    attempt(report, "am_pos1_take50", lambda: summarize(guides(1, "POSITION_1", 50)))
+    attempt(report, "am_pos1_take100", lambda: summarize(guides(1, "POSITION_1", 100)))
+    attempt(report, "am_pos1_skip50", lambda: summarize(guides(1, "POSITION_1", 50, 50)))
+    attempt(report, "cm_pos5_take50", lambda: summarize(guides(5, "POSITION_5", 50)))
+    attempt(report, "no_position_take50", lambda: summarize(sources.stratz(
+        f"{{ heroStats {{ guide(heroId: 1, take: 50) {{ heroId matchCount guides {{ matchId match {{ id {PLAYERS} }} }} }} }} }}"
+    )["heroStats"]["guide"]))
+    # skill order for the guide player only (lighter than all 10 players)
+    attempt(report, "skills_take10", lambda: [len(((g.get("matchPlayer") or {}).get("abilities") or []))
+        for gl in sources.stratz("{ heroStats { guide(heroId: 1, positionId: POSITION_1, take: 10) "
+                                  "{ guides { matchPlayer { abilities { abilityId level } } } } } }")["heroStats"]["guide"]
+        for g in gl.get("guides") or []])
+    sample = []
+    attempt(report, "sample_match_players", lambda: [
+        {k: p.get(k) for k in ("heroId", "position", "isRadiant", "isVictory", "item0Id", "item1Id")}
+        for p in ((guides(1, "POSITION_1", 1)[0]["guides"] or [{}])[0].get("match") or {}).get("players") or []])
     report["seconds"] = round(time.time() - t, 1)
     os.makedirs("probe", exist_ok=True)
     with open("probe/result.json", "w", encoding="utf-8") as f:
