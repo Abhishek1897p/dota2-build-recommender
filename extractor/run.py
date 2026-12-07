@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
 import draft  # noqa: E402
+import rules  # noqa: E402
 import sources  # noqa: E402
 
 MIN_POSITION_GAMES = 300      # skip positions a hero is almost never played in
@@ -69,7 +70,8 @@ def main():
     stored_before, guide_failed = len(matches), 0
 
     print("Loading names (dotaconstants)...")
-    const = build.Constants(sources.load_constants())
+    raw_constants = sources.load_constants()
+    const = build.Constants(raw_constants)
 
     print("Hero win rates by position (STRATZ)...")
     hero_pos = build.hero_pos_rows(sources.stratz(STATS_QUERY)["heroStats"]["stats"], const)
@@ -81,6 +83,7 @@ def main():
 
     heroes = sorted(h for h in totals if not only or h in only)
     tables = {name: [] for name in ("item", "skill", "talent", "matchup", "ally", "build")}
+    tables["rule_counters"] = rules.rule_rows(raw_constants["heroes"], raw_constants["items"])
     failed = {}
     for n, hero in enumerate(heroes, start=1):
         positions = [r["pos"] for r in hero_pos if r["hero_id"] == hero

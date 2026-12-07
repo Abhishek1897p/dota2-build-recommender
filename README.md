@@ -37,6 +37,7 @@ Not affiliated with or endorsed by Valve.
 | `item_vs_enemy.csv` | hero + position + item + `enemy_pick` | `counter_score`: does this item do better than usual against that enemy? |
 | `item_with_ally.csv` | hero + position + item + `ally_pick` | same, with that teammate |
 | `picks.csv` | "Hero (pos)" label | the values for the dashboard's pick dropdowns |
+| `rule_counters.csv` | `enemy_pick` + counter item | fallback: well-known counters from the enemy's roles (Nuker, Escape...), with the reason |
 | `last_run.json` | each run | data-quality check |
 
 `lift` = smoothed win rate minus the baseline. Positive means the choice beats the
@@ -63,7 +64,9 @@ Raw link pattern:
   `ally_pick` labels like "Storm Spirit (2)", plus "Storm Spirit (any)" for all positions.
 - **Draft tables start thin.** Guide matches build up at a few thousand a day, so
   position-specific rows appear over the first weeks; "(any)" rows fill in first.
-  `counter_score` is shrunk toward 0 when there are few games.
+  `counter_score` is shrunk toward 0 when there are few games. Until then,
+  `rule_counters.csv` gives expert-rule counters (not learned from data) based on the
+  enemy's roles in dotaconstants; non-spell roles count half for supports (pos 4-5).
 - **Some talents may be missing** when STRATZ and dotaconstants use different talent IDs.
 - **Weekly window.** STRATZ stats cover its latest week of ranked matches, so a new patch
   takes a few days to show fully.
