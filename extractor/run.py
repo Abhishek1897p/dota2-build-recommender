@@ -14,6 +14,7 @@ Settings (environment variables, all optional):
 
 import csv
 import json
+import shutil
 import os
 import sys
 import time
@@ -29,23 +30,55 @@ import sources  # noqa: E402
 MIN_POSITION_GAMES = 300      # skip positions a hero is almost never played in
 MIN_POSITION_SHARE = 0.03
 
-STATS_QUERY = "{ heroStats { stats(groupByPosition: true) { heroId position matchCount winCount } } }"
 
 
-def hero_query(hero, positions):
+# Rank groups STRATZ offers. One group is refreshed per run (rotating), so
+# each group's build is at most a day old without making runs 5x longer.
+BRACKETS = ["HERALD_GUARDIAN", "CRUSADER_ARCHON", "LEGEND_ANCIENT", "DIVINE_IMMORTAL"]
+
+
+def stats_query(bracket=None):
+    b = f", bracketBasicIds: [{bracket}]" if bracket else ""
+    return f"{{ heroStats {{ stats(groupByPosition: true{b}) {{ heroId position matchCount winCount }} }} }}"
+
+
+def hero_query(hero, positions, bracket=None):
     """One request per hero: items and skills for each position it is played in,
-    plus matchups. Each field gets an alias (i1, x1, n1, ... mu)."""
+    plus matchups. Each field gets an alias (i1, x1, n1, ... mu).
+    With a rank bracket only items (i) and skill base (n) are asked for."""
     parts = []
     for pos in positions:
-        p = f"positionIds: [POSITION_{pos}]"
-        parts += [
-            f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}",
-            f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}",
-            f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}",
-        ]
-    parts.append(f"mu: matchUp(heroId: {hero}, take: 200) {{ "
-                 "vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } }")
+        p = f"positionIds: [POSITION_{pos}]" + (f", bracketBasicIds: [{bracket}]" if bracket else "")
+        parts.append(f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}")
+        if not bracket:
+            parts.append(f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}")
+        parts.append(f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}")
+    if not bracket:
+        parts.append(f"mu: matchUp(heroId: {hero}, take: 200) {{ "
+                     "vs { heroId2 matchCount winCount synergy } with { heroId2 matchCount winCount synergy } }")
     return "{ heroStats { " + " ".join(parts) + " } }"
+
+
+def bracket_builds(bracket, heroes, const, wait):
+    """build.csv rows for one rank group (items, win rate, confidence)."""
+    hero_pos = build.hero_pos_rows(sources.stratz(stats_query(bracket))["heroStats"]["stats"], const)
+    rows = []
+    for hero in heroes:
+        mine = [r for r in hero_pos if r["hero_id"] == hero and r["games"] >= 100
+                and r["position_share"] >= MIN_POSITION_SHARE]
+        if not mine:
+            continue
+        time.sleep(wait)
+        try:
+            data = sources.stratz(hero_query(hero, [r["pos"] for r in mine], bracket))["heroStats"]
+        except RuntimeError as err:
+            print(f"  {bracket} hero {hero} failed: {str(err)[:120]}")
+            continue
+        for b in mine:
+            sb = build.skill_base(hero, data.get(f"n{b['pos']}") or [], const)
+            items = build.item_rows(hero, b["pos"], data.get(f"i{b['pos']}") or [], *sb, const) if sb else []
+            rows.append(build.build_summary_row(b, items, [], [], const.current_patch))
+    return rows
 
 
 # matchup/ally are published as matchup_1..4.csv: one file is too big for
@@ -80,7 +113,7 @@ def main():
     const = build.Constants(raw_constants)
 
     print("Hero win rates by position (STRATZ)...")
-    hero_pos = build.hero_pos_rows(sources.stratz(STATS_QUERY)["heroStats"]["stats"], const)
+    hero_pos = build.hero_pos_rows(sources.stratz(stats_query())["heroStats"]["stats"], const)
     base = {(r["hero_id"], r["pos"]): r for r in hero_pos}
     totals = {}
     for r in hero_pos:
@@ -149,7 +182,24 @@ def main():
                       "guide_matches_new": max(len(matches) - stored_before, 0),
                       "guide_heroes_failed": guide_failed}
 
+    # Rank-group builds: refresh one group this run, keep the others from state.
+    bracket_info = {}
+    if env("BRACKET_BUILDS", "1") != "0":
+        bracket = env("BRACKET", "") or BRACKETS[(datetime.now(timezone.utc).hour // 6) % len(BRACKETS)]
+        os.makedirs(state_dir, exist_ok=True)
+        try:
+            rows = bracket_builds(bracket, heroes, const, wait)
+            if rows:
+                write_csv(os.path.join(state_dir, f"build_{bracket.lower()}.csv"), rows)
+            bracket_info = {"bracket_refreshed": bracket, "bracket_rows": len(rows)}
+        except RuntimeError as err:
+            bracket_info = {"bracket_refreshed": None, "bracket_error": str(err)[:200]}
+            print(f"  rank builds for {bracket} failed: {bracket_info['bracket_error']}")
+
     os.makedirs(out_dir, exist_ok=True)
+    for name in sorted(os.listdir(state_dir)) if os.path.isdir(state_dir) else []:
+        if name.startswith("build_") and name.endswith(".csv"):
+            shutil.copy(os.path.join(state_dir, name), os.path.join(out_dir, name))
     write_csv(os.path.join(out_dir, "hero_pos.csv"), hero_pos)
     for name, rows in tables.items():
         if name in SPLIT_TABLES:
@@ -168,6 +218,7 @@ def main():
         "stratz_error": next(iter(failed.values())) if failed else None,
         "rows_published": {"hero_pos": len(hero_pos), **{k: len(v) for k, v in tables.items()}},
         **draft_info,
+        **bracket_info,
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
