@@ -5,12 +5,17 @@ The Steam key is read from the STEAM_API_KEY environment variable and is
 never printed: every error message is scrubbed before it is logged.
 """
 
+import http.client
 import json
 import os
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+# Errors worth retrying: connection problems (URLError, TimeoutError and
+# ConnectionResetError are all OSError), a body cut off mid-read, or bad JSON.
+TRANSIENT_ERRORS = (OSError, http.client.HTTPException, json.JSONDecodeError)
 
 STEAM_BASE = "https://api.steampowered.com/IDOTA2Match_570"
 CONSTANTS_BASE = "https://raw.githubusercontent.com/odota/dotaconstants/master/build"
@@ -44,7 +49,7 @@ def get_json(url, retries=5, wait=5.0):
             last_error = f"HTTP {err.code}"
             if err.code not in (429, 500, 502, 503, 504):
                 break
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+        except TRANSIENT_ERRORS as err:
             last_error = type(err).__name__
         sleep_for = wait * (2 ** (attempt - 1))
         print(f"  retry {attempt}/{retries} after {last_error}; sleeping {sleep_for:.0f}s")
@@ -96,10 +101,16 @@ def stratz_positions(match_ids, retries=4, wait=5.0):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 data = json.loads(response.read().decode("utf-8"))
+            matches = (data.get("data") or {}).get("matches")
             if data.get("errors"):
-                raise RuntimeError(_scrub(f"STRATZ error: {data['errors'][0].get('message')}"))
+                message = _scrub(f"STRATZ error: {data['errors'][0].get('message')}")
+                if matches is None:
+                    raise RuntimeError(message)
+                # GraphQL partial result: keep the matches STRATZ did return,
+                # so one bad ID can't block the whole batch every run.
+                print(f"  {message} (partial result kept)")
             result = {}
-            for match in (data.get("data") or {}).get("matches") or []:
+            for match in matches or []:
                 if not match or not match.get("id"):
                     continue
                 result[int(match["id"])] = {
@@ -111,7 +122,7 @@ def stratz_positions(match_ids, retries=4, wait=5.0):
             last_error = f"HTTP {err.code}"
             if err.code not in (429, 500, 502, 503, 504):
                 break
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+        except TRANSIENT_ERRORS as err:
             last_error = type(err).__name__
         sleep_for = wait * (2 ** (attempt - 1))
         print(f"  STRATZ retry {attempt}/{retries} after {last_error}; sleeping {sleep_for:.0f}s")

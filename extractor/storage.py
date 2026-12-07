@@ -42,6 +42,21 @@ def save_pending(pending, state_dir):
         json.dump(pending, f, separators=(",", ":"))
 
 
+def load_last_seq(state_dir):
+    """Sequence number just after the last match read from Valve, or 0."""
+    path = os.path.join(state_dir, "last_seq.txt")
+    if not state_is_current(state_dir) or not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8") as f:
+        return int(f.read().strip() or 0)
+
+
+def save_last_seq(seq, state_dir):
+    os.makedirs(state_dir, exist_ok=True)
+    with open(os.path.join(state_dir, "last_seq.txt"), "w", encoding="utf-8") as f:
+        f.write(str(seq))
+
+
 def load_state(state_dir):
     counts = new_counts()
     if not state_is_current(state_dir):

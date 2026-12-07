@@ -26,10 +26,22 @@ jobs:
 
       - name: Restore previous data (data branch)
         run: |
-          git clone --depth 1 --branch data \
-            "https://github.com/${{ github.repository }}.git" data \
-            || mkdir -p data
-          rm -rf data/.git
+          repo="https://github.com/${{ github.repository }}.git"
+          # Start empty ONLY when the data branch does not exist (exit code 2).
+          # Any other failure stops the job, so a network blip can never
+          # force-push empty counts over the stored data.
+          rc=0
+          git ls-remote --exit-code --heads "$repo" data > /dev/null || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            git clone --depth 1 --branch data "$repo" data
+            rm -rf data/.git
+          elif [ "$rc" -eq 2 ]; then
+            echo "No data branch yet: starting from empty state"
+            mkdir -p data
+          else
+            echo "Could not reach the repository (git exit $rc); stopping"
+            exit 1
+          fi
 
       - name: Run tests
         run: python -m unittest discover -s tests -v

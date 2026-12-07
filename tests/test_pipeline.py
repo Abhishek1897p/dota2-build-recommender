@@ -204,6 +204,54 @@ class EndToEndTest(unittest.TestCase):
                 report = self.run_once(tmp, [], lambda ids: {})
             self.assertEqual((report["matches_pending"], report["matches_dropped_no_positions"]), (0, 1))
 
+    def test_steam_failure_keeps_matches_read_so_far(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pages = [[fake_match(100 + i) for i in range(3)], RuntimeError("Request failed (HTTP 503)")]
+            report = self.run_once(tmp, pages, lambda ids: {})
+            self.assertEqual(report["matches_saved_for_next_run"], 3)
+            self.assertIn("HTTP 503", report["steam_error"])
+
+    def test_next_run_starts_where_last_one_stopped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_once(tmp, [[fake_match(250 + i) for i in range(3)]], lambda ids: {})
+            self.assertEqual(storage.load_last_seq(os.path.join(tmp, "state")), 253)
+            env = {"DATA_DIR": tmp, "MAX_CALLS": "2", "CALL_WAIT": "0", "STRATZ_WAIT": "0"}
+            with mock.patch.dict(os.environ, env),                  mock.patch.object(run.sources, "load_constants", return_value=RAW_CONSTANTS),                  mock.patch.object(run.sources, "latest_match_seq_num", return_value=400),                  mock.patch.object(run.sources, "matches_from_seq", return_value=[]) as steam,                  mock.patch.object(run.sources, "stratz_positions", return_value={}):
+                run.main()
+            # window would start at 200, but 250-252 were already read
+            steam.assert_called_once_with(253)
+
+
+class QueueTests(unittest.TestCase):
+    def test_drop_stale(self):
+        now = 1_000_000
+        pending = [{"match_id": 1, "collected_at": now - 13 * 3600},
+                   {"match_id": 2, "collected_at": now - 3600},
+                   {"match_id": 3}]   # saved before collected_at existed: clock starts now
+        kept, dropped = run.drop_stale(pending, now, 12)
+        self.assertEqual(([m["match_id"] for m in kept], dropped), ([2, 3], 1))
+        self.assertEqual(kept[1]["collected_at"], now)
+
+
+class StratzParsingTests(unittest.TestCase):
+    def fake_response(self, payload):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(payload).encode()
+        return response
+
+    def call(self, payload):
+        with mock.patch.dict(os.environ, {"STRATZ_TOKEN": "t"}),              mock.patch.object(run.sources.urllib.request, "urlopen", return_value=self.fake_response(payload)):
+            return run.sources.stratz_positions([1, 2])
+
+    def test_partial_result_is_kept(self):
+        payload = {"errors": [{"message": "match 2 not found"}],
+                   "data": {"matches": [{"id": 1, "players": [{"heroId": 5, "position": "POSITION_2"}]}, None]}}
+        self.assertEqual(self.call(payload), {1: {5: 2}})
+
+    def test_error_without_data_raises(self):
+        with self.assertRaises(RuntimeError):
+            self.call({"errors": [{"message": "rate limited"}], "data": None})
+
 
 if __name__ == "__main__":
     unittest.main()
