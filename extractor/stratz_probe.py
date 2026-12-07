@@ -17,8 +17,8 @@ import sources  # noqa: E402
 FIELDS = "id parsedDateTime statsDateTime isStats players { heroId isRadiant position lane role }"
 
 
-def ask(ids):
-    query = "{ " + " ".join(f"m{i}: match(id: {int(x)}) {{ {FIELDS} }}" for i, x in enumerate(ids)) + " }"
+def ask(ids=None, raw_query=None):
+    query = raw_query or ("{ " + " ".join(f"m{i}: match(id: {int(x)}) {{ {FIELDS} }}" for i, x in enumerate(ids)) + " }")
     request = urllib.request.Request(
         sources.STRATZ_URL,
         data=json.dumps({"query": query}).encode(),
@@ -57,6 +57,11 @@ def summarize(ids):
     return out
 
 
+def raw(query):
+    status, body = ask(raw_query=query)
+    return {"http_status": status, "body": json.loads(sources._scrub(json.dumps(body)))}
+
+
 def main():
     with gzip.open("data/state/pending.json.gz", "rt", encoding="utf-8") as f:
         pending = json.load(f)
@@ -66,8 +71,12 @@ def main():
         "pending_total": len(pending),
         "oldest_5": summarize(oldest),
         "newest_5": summarize(newest),
-        # an older match id (Sept 2023) as a control: STRATZ has had months to analyse it
-        "control_older_match": summarize([7382244633]),
+        # a pro match that certainly exists (EPL Masters, 2 Nov 2026)
+        "control_pro_match": summarize([9073699287]),
+        "control_pro_match_minimal": raw("{ match(id: 9073699287) { id didRadiantWin startDateTime } }"),
+        # no match involved: proves the token and endpoint work at all
+        "control_constants": raw("{ constants { hero(id: 1) { displayName } } }"),
+        "control_hero_stats": raw("{ heroStats { stats(heroIds: [1], positionIds: [POSITION_1]) { heroId matchCount winCount } } }"),
     }
     os.makedirs("probe", exist_ok=True)
     with open("probe/result.json", "w", encoding="utf-8") as f:
