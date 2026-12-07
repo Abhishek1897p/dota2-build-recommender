@@ -76,6 +76,22 @@ td .why{color:#c3cad2}
 .muted{color:var(--muted)}
 footer{font-size:12px;color:var(--dim)}
 #status{font-size:13px;color:var(--muted)}
+.pickbtn{width:100%;min-height:36px;border-radius:6px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;font-size:12px;padding:4px 6px;cursor:pointer;text-align:left}
+.slot .imgbtn{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
+dialog{width:min(960px,94vw);max-height:86vh;border:1px solid var(--line2);border-radius:14px;background:#11171d;color:var(--text);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.dlg-top input{flex:1 1 220px;height:40px;border-radius:8px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;padding:0 12px}
+.chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#182028;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2);background:#3a2c14}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;overflow:auto;max-height:62vh}
+.hcell{border:1px solid var(--line2);background:#182028;border-radius:8px;padding:4px;cursor:pointer;color:var(--text);font:inherit;font-size:11px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.hcell img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:5px}
+.hcell:hover,.hcell:focus-visible{border-color:var(--gold)}
+.hcell[disabled]{opacity:.35;cursor:not-allowed}
+.or .adv{font-size:11px;font-weight:600}
+.rank{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.rank select{height:36px;border-radius:8px;border:1px solid var(--line2);background:#182028;color:var(--text);font:inherit;padding:0 10px}
 @media (max-width:900px){
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .items{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -95,6 +111,9 @@ footer{font-size:12px;color:var(--dim)}
     <span class="pill">Patch <b id="patch">…</b></span>
     <span class="pill" id="updated">Loading data…</span>
     <span class="pill" id="buildConf">Build confidence: …</span>
+    <label class="rank">Your rank
+      <select id="rank"><option value="">Any rank</option><option value="herald_guardian">Herald – Guardian</option><option value="crusader_archon">Crusader – Archon</option><option value="legend_ancient">Legend – Ancient</option><option value="divine_immortal">Divine – Immortal</option></select>
+    </label>
   </div>
 </header>
 
@@ -143,7 +162,15 @@ footer{font-size:12px;color:var(--dim)}
   <footer>Stats powered by STRATZ · Not affiliated with Valve · Data from public matches of the last week, refreshed every 6 hours. <a href="https://github.com/Abhishek1897p/dota2-build-recommender">Source</a></footer>
 </main>
 
-<datalist id="heroList"></datalist>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="dlg-top">
+    <h2 id="pickTitle" style="margin:0 8px 0 0">Pick a hero</h2>
+    <input id="pickSearch" type="search" placeholder="Search heroes…" aria-label="Search heroes">
+    <button class="chip" data-attr="" aria-pressed="true">All</button><button class="chip" data-attr="str" aria-pressed="false">Strength</button><button class="chip" data-attr="agi" aria-pressed="false">Agility</button><button class="chip" data-attr="int" aria-pressed="false">Intelligence</button><button class="chip" data-attr="all" aria-pressed="false">Universal</button>
+    <button class="chip" id="pickClear">Clear slot</button><button class="chip" id="pickClose" aria-label="Close">✕</button>
+  </div>
+  <div class="hgrid" id="pickGrid"></div>
+</dialog>
 
 <script>
 const DATA = 'https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/';
@@ -173,19 +200,20 @@ const csv = (name) => fetch(DATA + name + '.csv').then((r) => r.ok ? r.text() : 
 const json = (url) => fetch(url).then((r) => r.ok ? r.json() : null).catch(() => null);
 
 const D = {}; // loaded tables
-const state = { you: { hero: 'Anti-Mage', pos: '1' }, allies: Array.from({ length: 4 }, () => ({ hero: '', pos: '' })), enemies: Array.from({ length: 5 }, () => ({ hero: '', pos: '' })) };
+const state = { rank: '', you: { hero: 'Anti-Mage', pos: '1' }, allies: Array.from({ length: 4 }, () => ({ hero: '', pos: '' })), enemies: Array.from({ length: 5 }, () => ({ hero: '', pos: '' })) };
 
 function readHash() {
   // #h=Anti-Mage:1&a=Mars:3,...&e=Lion:4,...
   const p = new URLSearchParams(location.hash.slice(1));
   const split = (s) => (s || '').split(',').map((x) => { const [hero, pos] = x.split(':'); return { hero: hero || '', pos: pos || '' }; });
   if (p.get('h')) state.you = split(p.get('h'))[0];
+  state.rank = p.get('r') || '';
   split(p.get('a')).slice(0, 4).forEach((v, i) => state.allies[i] = v);
   split(p.get('e')).slice(0, 5).forEach((v, i) => state.enemies[i] = v);
 }
 function writeHash() {
   const j = (list) => list.map((s) => s.hero ? `${s.hero}:${s.pos}` : '').join(',');
-  history.replaceState(null, '', `#h=${encodeURIComponent(state.you.hero)}:${state.you.pos}&a=${encodeURIComponent(j(state.allies))}&e=${encodeURIComponent(j(state.enemies))}`);
+  history.replaceState(null, '', `#h=${encodeURIComponent(state.you.hero)}:${state.you.pos}&a=${encodeURIComponent(j(state.allies))}&e=${encodeURIComponent(j(state.enemies))}${state.rank ? '&r=' + state.rank : ''}`);
 }
 
 function heroImg(name) { const h = D.heroImg[name]; return h ? CDN + h : ''; }
@@ -195,9 +223,8 @@ function slotHTML(side, i, s, you) {
   const img = heroImg(s.hero);
   const pos = ['', '1', '2', '3', '4', '5'].map((p) => `<option value="${p}"${p === s.pos ? ' selected' : ''}>${p ? 'pos ' + p : 'pos ?'}</option>`).join('');
   return `<div class="slot${you ? ' you' : ''}">
-    ${img ? `<img src="${img}" alt="">` : '<div class="empty" aria-hidden="true">+</div>'}
-    <div class="hn">${esc(s.hero) || '&nbsp;'}</div>
-    <input list="heroList" aria-label="${side} hero ${i + 1}" placeholder="Hero…" value="${esc(s.hero)}" data-side="${side}" data-i="${i}" data-f="hero">
+    <button class="imgbtn" data-pick="${side}:${i}" aria-label="Choose ${side} hero ${i + 1}">${img ? `<img src="${img}" alt="">` : '<div class="empty" aria-hidden="true">+</div>'}</button>
+    <button class="pickbtn" data-pick="${side}:${i}">${esc(s.hero) || 'Pick hero…'}</button>
     <select aria-label="${side} position ${i + 1}" data-side="${side}" data-i="${i}" data-f="pos">${pos}</select>
     ${you ? '<span class="you-tag">You</span>' : ''}
   </div>`;
@@ -218,21 +245,60 @@ document.addEventListener('change', (ev) => {
   writeHash(); renderSlots(); renderAll();
 });
 
+
+// Hero picker: a grid of portraits with search and attribute filter.
+let pickTarget = null, pickAttr = '';
+const slotOf = (key) => { const [side, i] = key.split(':'); return side === 'you' ? state.you : (side === 'ally' ? state.allies : state.enemies)[+i]; };
+function renderPicker() {
+  const q = $('pickSearch').value.trim().toLowerCase();
+  const taken = new Set([state.you, ...state.allies, ...state.enemies].map((x) => x.hero).filter(Boolean));
+  $('pickGrid').innerHTML = D.heroNames.filter((n) => (!q || n.toLowerCase().includes(q)) && (!pickAttr || D.heroAttr[n] === pickAttr)).map((n) => {
+    const mine = slotOf(pickTarget).hero === n, dis = taken.has(n) && !mine;
+    return `<button class="hcell" data-hero="${esc(n)}"${dis ? ' disabled' : ''}>${heroImg(n) ? `<img src="${heroImg(n)}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`;
+  }).join('') || '<p class="muted">No hero matches.</p>';
+}
+document.addEventListener('click', (ev) => {
+  const open = ev.target.closest('[data-pick]');
+  if (open) { pickTarget = open.dataset.pick; $('pickSearch').value = ''; renderPicker(); $('picker').showModal(); $('pickSearch').focus(); return; }
+  const cell = ev.target.closest('.hcell');
+  if (cell && !cell.disabled) { const slot = slotOf(pickTarget); slot.hero = cell.dataset.hero; slot.pos = D.mainPos[slot.hero] || slot.pos || ''; $('picker').close(); writeHash(); renderSlots(); renderAll(); return; }
+  const chip = ev.target.closest('.chip[data-attr]');
+  if (chip) { pickAttr = chip.dataset.attr; document.querySelectorAll('.chip[data-attr]').forEach((c) => c.setAttribute('aria-pressed', c === chip)); renderPicker(); return; }
+  if (ev.target.id === 'pickClear') { const slot = slotOf(pickTarget); slot.hero = ''; slot.pos = ''; $('picker').close(); writeHash(); renderSlots(); renderAll(); }
+  if (ev.target.id === 'pickClose') $('picker').close();
+});
+document.addEventListener('input', (ev) => { if (ev.target.id === 'pickSearch') renderPicker(); });
+document.addEventListener('keydown', (ev) => {
+  if (ev.target.id === 'pickSearch' && ev.key === 'Enter') { const first = $('pickGrid').querySelector('.hcell:not([disabled])'); if (first) first.click(); }
+});
+
+// Rank: per-rank builds load on demand; fall back to all ranks when missing.
+D.rankBuild = {};
+async function setRank(r) {
+  state.rank = r; $('rank').value = r;
+  if (r && !D.rankBuild[r]) D.rankBuild[r] = await csv('build_' + r).catch(() => []);
+  writeHash(); renderAll();
+}
+document.addEventListener('change', (ev) => { if (ev.target.id === 'rank') setRank(ev.target.value); });
+
 const pick = (s) => `${s.hero} (${s.pos})`;
 const logistic = (x) => 1 / (1 + Math.exp(-x));
 const conf = (c) => c || 'No data';
 
 function renderAll() {
   const { hero, pos } = state.you;
-  const b = D.build.find((r) => r.hero === hero && r.pos === pos);
+  const all = D.build.find((r) => r.hero === hero && r.pos === pos);
+  const rb = state.rank ? (D.rankBuild[state.rank] || []).find((r) => r.hero === hero && r.pos === pos && r.item_1) : null;
+  const b = all && rb ? { ...all, ...rb, skill_priority: all.skill_priority, talents: all.talents, base_log_odds: all.base_log_odds } : all;
+  const rankName = $('rank').selectedOptions[0]?.text || '';
   const allies = state.allies.filter((s) => s.hero), enemies = state.enemies.filter((s) => s.hero);
-  $('status').textContent = b ? '' : (hero ? `No build data for ${hero} at pos ${pos || '?'} this week. Try another position.` : 'Pick your hero to start.');
+  $('status').textContent = state.rank && all && !rb ? `No ${rankName} data for ${hero} pos ${pos} yet. Showing all ranks.` : b ? '' : (hero ? `No build data for ${hero} at pos ${pos || '?'} this week. Try another position.` : 'Pick your hero to start.');
 
   $('buildConf').className = 'pill conf-' + (b ? b.build_confidence.split(' ')[0] : 'No');
   $('buildConf').textContent = 'Build confidence: ' + (b ? b.build_confidence : '–');
   $('kWrLabel').textContent = b ? `Win rate (pos ${pos})` : 'Win rate';
   $('kWr').textContent = b ? pct(+b.win_rate) : '–';
-  $('kWrN').textContent = b ? `${(+b.games).toLocaleString()} games this week` : '';
+  $('kWrN').textContent = b ? `${(+b.games).toLocaleString()} games this week${rb ? ' · ' + rankName : ''}` : '';
   $('kPos').textContent = b ? pct(+b.position_share, 0) : '–';
   $('kPosN').textContent = b ? `of ${hero} games` : '';
   $('kEarly').textContent = b ? (b.best_early_item || '–') : '–';
@@ -301,12 +367,16 @@ function renderAll() {
       const c = D.itemCost[x.name] || 0, diff = Math.abs(c - D.itemCost[item]);
       if (c >= 2000 && diff <= 0.4 * c && (!best || diff < best.diff)) best = { i, diff };
     });
-    if (best) swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', ') });
+    if (best) {
+      const l = (name) => D.itemLift.get(`${hero}|${pos}|${name}`);
+      const a = l(item), r = l(build[best.i].name);
+      swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', '), adv: a !== undefined && r !== undefined ? a - r : null });
+    }
   }
   $('items').innerHTML = b ? build.map((x, i) => {
     if (!x) return '<div class="item"><div class="ph"></div><div class="mn">–</div></div>';
     const img = itemImg(x.name), sw = swaps.get(i);
-    const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why)}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span></div>` : '';
+    const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why + (sw.adv === null ? '' : '. Win rate change vs ' + x.name + ': ' + signed(sw.adv) + ' (lift of this item minus lift of ' + x.name + ' for this hero and position)'))}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span><span class="adv ${sw.adv === null ? 'muted' : sw.adv >= 0 ? 'up' : 'down'}">${sw.adv === null ? 'no win data' : signed(sw.adv) + ' win rate'}</span></div>` : '';
     return `<div class="item">${img ? `<img src="${img}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${or}</div>`;
   }).join('') : '';
 }
@@ -316,12 +386,13 @@ function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { con
 
 async function load() {
   readHash();
-  const [build, heroPos, rules, vsE, withA, talents, run, heroes, items, ...parts] = await Promise.all([
-    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'), csv('talent'),
+  const [build, heroPos, rules, vsE, withA, talents, itemRows, run, heroes, items, ...parts] = await Promise.all([
+    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'), csv('talent'), csv('item'),
     json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json'),
     ...[1, 2, 3, 4].flatMap((n) => [csv('matchup_' + n), csv('ally_' + n)])
   ]);
   D.build = build;
+  D.itemLift = new Map(itemRows.map((r) => [`${r.hero}|${r.pos}|${r.item}`, +r.lift]));
   D.talents = index(talents, (r) => `${r.hero}|${r.pos}`);
   D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
@@ -331,12 +402,12 @@ async function load() {
   const mu = parts.filter((_, i) => i % 2 === 0).flat(), al = parts.filter((_, i) => i % 2 === 1).flat();
   const both = (rows, key) => { const m = firstBy(rows, (r) => `${r.hero}|${r[key]}`); for (const r of rows) { const k = `${r.hero}|${r[key].replace(/ \(\d\)$/, '')}`; if (!m.has(k)) m.set(k, r); } return m; };
   D.matchup = both(mu, 'enemy_pick'); D.ally = both(al, 'ally_pick');
-  D.heroImg = {}; for (const h of Object.values(heroes || {})) D.heroImg[h.localized_name] = h.img;
+  D.heroImg = {}; D.heroAttr = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; }
   D.itemImg = {}; D.itemCost = {}; for (const it of Object.values(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; }
-  $('heroList').innerHTML = D.heroNames.map((n) => `<option value="${esc(n)}">`).join('');
   $('patch').textContent = run?.patch || build[0]?.patch || '?';
   $('updated').textContent = run ? 'Updated ' + new Date(run.run_utc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Update time unknown';
-  renderSlots(); renderAll();
+  renderSlots();
+  if (state.rank) await setRank(state.rank); else renderAll();
 }
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
