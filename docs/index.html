@@ -104,7 +104,33 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
  .vs{width:100%;justify-content:center}
 }
-@media (max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Phone layout: one screen-width draft strip, swipeable build row, compact cards */
+@media (max-width:600px){
+ header{padding:12px 14px;gap:8px}
+ h1{font-size:18px}
+ .pills{gap:6px;font-size:12px}.pill{padding:4px 10px}
+ .rank{width:100%}.rank select{flex:1}
+ main{padding:12px 12px 20px;gap:14px}
+ .draft{gap:8px}.vs{display:none}
+ .team{flex-basis:100%;padding:10px}.label{margin-bottom:6px}
+ .slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .slot{padding:4px;gap:4px;border-radius:8px}
+ .slot img,.slot .empty{aspect-ratio:1/1;border-radius:5px}
+ .slot .hn,.slot .threat,.slot .you-tag{display:none}
+ .pickbtn{min-height:30px;font-size:10px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .slot select{height:30px;font-size:11px;padding:0 2px}
+ .card{padding:12px;border-radius:10px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi .v{font-size:22px}
+ .items{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x mandatory}
+ .item{flex:0 0 84px;scroll-snap-align:start}
+ .row2{gap:14px}
+ table{font-size:12px}.ic{width:28px;height:20px}
+ .tier{grid-template-columns:24px minmax(0,1fr);}
+ .tier .topt + .topt{grid-column:2}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hgrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+}
 </style>
 </head>
 <body>
