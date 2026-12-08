@@ -102,3 +102,7 @@ STRATZ_TOKEN=token ONLY_HEROES=1,2 python extractor/run.py  # small live run (2 
 
 No packages to install (Python 3.10+ standard library only).
 The only secret is `STRATZ_TOKEN` (repo Settings > Secrets > Actions).
+
+## Documentation
+
+The technical guide (https://claude.ai/artifact/9CcvNw6KuAdqSZxbMfWify) explains every file, with a line-by-line walkthrough per Python, YAML and JavaScript file. Update the matching section and walkthrough tab in the same change whenever code changes.
