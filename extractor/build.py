@@ -5,6 +5,7 @@ Positions come from STRATZ (Valve's data has no position field).
 """
 
 import math
+from datetime import datetime
 from collections import defaultdict
 
 POSITIONS = {f"POSITION_{n}": n for n in range(1, 6)}
@@ -46,6 +47,11 @@ class Constants:
 
         patches = sorted(raw.get("patch") or [], key=lambda p: p["date"])
         self.current_patch = patches[-1]["name"] if patches else ""
+        # Unix time the current patch came out (None if unknown), for keeping matches by patch
+        try:
+            self.current_patch_start = int(datetime.fromisoformat(patches[-1]["date"].replace("Z", "+00:00")).timestamp())
+        except (IndexError, KeyError, ValueError, AttributeError):
+            self.current_patch_start = None
 
         # Each hero's own skills, and its talents with their tier (10/15/20/25)
         # talent_tier is any hero's tier for an id; hero_talent_tier is per hero,

@@ -29,7 +29,9 @@ GUIDE_FIELDS = ("guides { heroId matchPlayer { abilities { abilityId } } "
                 "isVictory item0Id item1Id item2Id item3Id item4Id item5Id } } }")
 MIN_GAMES = 30            # games with the item in that pairing before a row is shown
 SHRINK_GAMES = 50         # counter_score is multiplied by games / (games + 50)
-KEEP_DAYS = 45            # matches older than this are dropped from the store
+KEEP_DAYS = 45            # fallback window when the patch date is unknown
+KEEP_MIN_DAYS = 14        # always keep at least this much, even right after a new patch
+KEEP_MAX_DAYS = 120       # never keep more, so the store and every recount stay small
 POSITIONS_PER_QUERY = 2   # STRATZ caps query complexity (3 positions with skill orders is refused)
 MIN_TALENT_GAMES = 15     # games per talent choice in a pairing before a row is shown
 
@@ -106,8 +108,17 @@ def save_matches(matches, state_dir):
         json.dump(matches, f, separators=(",", ":"))
 
 
-def prune(matches, now, keep_days=KEEP_DAYS):
-    cutoff = now - keep_days * 86400
+def prune(matches, now, patch_start=None):
+    """Keep matches from the current patch (at least the last 14 days, at most 120).
+
+    Balance changes with each patch, so older matches would mix old and new
+    counters; a fixed window would also drop matches from a long patch.
+    Without a patch date the old 45-day window is used."""
+    if patch_start:
+        cutoff = min(patch_start, now - KEEP_MIN_DAYS * 86400)
+    else:
+        cutoff = now - KEEP_DAYS * 86400
+    cutoff = max(cutoff, now - KEEP_MAX_DAYS * 86400)
     return {k: v for k, v in matches.items() if v["t"] >= cutoff}
 
 

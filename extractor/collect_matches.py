@@ -41,7 +41,7 @@ def main():
                 failed += 1
                 print(f"  guides for hero {hero} failed: {str(err)[:120]}")
 
-    matches = draft.prune(matches, int(time.time()))
+    matches = draft.prune(matches, int(time.time()), const.current_patch_start)
     draft.save_matches(matches, state_dir)
     os.makedirs(out_dir, exist_ok=True)
     vs_enemy, with_ally = draft.draft_rows(matches, const)

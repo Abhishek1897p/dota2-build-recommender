@@ -211,7 +211,7 @@ def main():
 
     draft_info = {}
     if collect_guides:
-        matches = draft.prune(matches, int(time.time()))
+        matches = draft.prune(matches, int(time.time()), const.current_patch_start)
         draft.save_matches(matches, state_dir)
         tables["item_vs_enemy"], tables["item_with_ally"] = draft.draft_rows(matches, const)
         tables["talent_vs_draft"], tables["skill_vs_draft"], tables["skill_order"] = draft.choice_rows(matches, const)

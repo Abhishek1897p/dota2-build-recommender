@@ -96,6 +96,14 @@ class DraftTests(unittest.TestCase):
         self.assertNotIn(10_000, kept)
         self.assertEqual(len(kept), 20)
 
+    def test_prune_keeps_the_current_patch_within_limits(self):
+        day, now = 86400, 1_800_000_000
+        ms = {k: {"t": now - k * day, "p": []} for k in (1, 10, 20, 60, 130)}
+        self.assertEqual(sorted(draft.prune(ms, now, patch_start=now - 30 * day)), [1, 10, 20])   # patch 30 days old
+        self.assertEqual(sorted(draft.prune(ms, now, patch_start=now - 2 * day)), [1, 10])        # new patch: still 14 days
+        self.assertEqual(sorted(draft.prune(ms, now, patch_start=now - 400 * day)), [1, 10, 20, 60])  # long patch: max 120
+        self.assertEqual(sorted(draft.prune(ms, now)), [1, 10, 20])                                # no date: 45 days
+
     def test_pick_labels(self):
         picks = {r["pick"] for r in draft.pick_list(fake_matches(4), CONST)}
         self.assertIn(f"{CONST.hero_name[AM]} (1)", picks)
