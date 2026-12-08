@@ -75,17 +75,18 @@
       : 'A replay parse could not be requested right now.';
   }
 
-  // Positions: OpenDota's estimate if parsed; else lane + net worth (mid = 2, richer safe lane = 1, poorer = 5, richer off lane = 3, poorer = 4)
+  // Positions (OpenDota's position_est is not used: it was wrong for whole teams in testing).
+  // The 3 richest players are cores, the 2 poorest supports. Cores: mid lane (lane_role 2) is pos 2,
+  // safe lane (1) pos 1, off lane (3) pos 3. Supports: safe lane pos 5, off lane pos 4.
+  // Anything left goes to the free slot in net-worth order (richer = lower number).
   function guessPositions(players) {
     const pos = {};
     for (const side of [true, false]) {
       const team = players.filter((p) => p.isRadiant === side).sort((a, b) => b.net_worth - a.net_worth);
-      const free = new Set([1, 2, 3, 4, 5]);
-      for (const p of team) if (p.position_est && free.has(p.position_est)) { pos[p.player_slot] = p.position_est; free.delete(p.position_est); }
-      for (const p of team) if (!pos[p.player_slot]) {
-        const want = p.lane_role === 2 ? [2] : p.lane_role === 1 ? [1, 5] : p.lane_role === 3 ? [3, 4] : [];
-        const take = want.find((x) => free.has(x)) || [...free][0];
-        pos[p.player_slot] = take; free.delete(take);
+      for (const [group, slots, byLane] of [[team.slice(0, 3), [1, 2, 3], { 2: 2, 1: 1, 3: 3 }], [team.slice(3), [4, 5], { 1: 5, 3: 4 }]]) {
+        const free = new Set(slots);
+        for (const p of group) { const x = byLane[p.lane_role]; if (x && free.has(x)) { pos[p.player_slot] = x; free.delete(x); } }
+        for (const p of group) if (!pos[p.player_slot]) { const x = Math.min(...free); pos[p.player_slot] = x; free.delete(x); }
       }
     }
     return pos;
