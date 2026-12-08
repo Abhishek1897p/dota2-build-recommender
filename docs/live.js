@@ -3,7 +3,7 @@
 // Uses from the page: $, esc, D, rowsOf, itemImg, heroImg, mmss, reviewTables, state,
 // writeHash, refresh, showView, loadHeroData, reviewMatchFor.
 (() => {
-  const RELAY = 'https://dota2-live-relay.abhishekdpawar276.workers.dev';
+  const RELAY = 'https://dota2-live-relay.dota2-live.workers.dev';
   const ACTIVE = new Set(['picking', 'strategy', 'loading', 'pregame', 'playing']);
   const lv = { code: null, timer: null, last: null, pos: {}, loadedHero: '' };
   try { lv.code = localStorage.getItem('liveCode'); lv.pos = JSON.parse(localStorage.getItem('livePos') || '{}'); } catch (e) { /* storage off */ }

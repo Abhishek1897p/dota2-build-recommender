@@ -13,7 +13,7 @@ import (
 
 // relayURL is set at build time (-ldflags "-X main.relayURL=...") and can be
 // overridden in config.json.
-var relayURL = "https://dota2-live-relay.abhishekdpawar276.workers.dev"
+var relayURL = "https://dota2-live-relay.dota2-live.workers.dev"
 
 var client = &http.Client{Timeout: 10 * time.Second}
 
