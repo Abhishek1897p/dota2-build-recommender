@@ -1,0 +1,37 @@
+name: Save test matches
+
+# Manual only: Actions tab -> "Save test matches" -> Run workflow, with match ids.
+# Downloads them from OpenDota, trims them (tools/save_fixture.py) and commits
+# them to tests/review/matches/ on main.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Match ids, separated by spaces"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Download and trim
+        env:
+          IDS: ${{ inputs.ids }}
+        run: python tools/save_fixture.py $IDS
+      - name: Commit
+        run: |
+          git add tests/review/matches
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Save test matches: ${{ inputs.ids }}"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
