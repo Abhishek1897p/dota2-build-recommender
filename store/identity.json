@@ -1,7 +1,7 @@
 {
   "_comment": "Copy these from Partner Center: your app -> Product management -> Product identity. Not secret.",
-  "identity_name": "",
-  "publisher": "",
-  "publisher_display": "",
-  "display_name": "Itemancer: Build Coach for Dota 2"
+  "identity_name": "AbhishekPawar.ItemancerBuildsforDota2",
+  "publisher": "CN=8608B10C-09AA-4796-AC08-E1FEB1F96B43",
+  "publisher_display": "Abhishek Pawar",
+  "display_name": "Itemancer – Builds for Dota 2"
 }
