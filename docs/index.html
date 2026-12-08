@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .rvbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .rvbench div{padding:10px;border-radius:8px;background:#1b232c;font-size:12px}.rvbench strong{display:block;font:700 20px 'Space Grotesk',sans-serif}
 .photobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.ptips{margin:-4px 0 12px;font-size:13px;color:var(--muted)}.ptips summary{cursor:pointer}.ptips ul{margin:6px 0 0;padding-left:20px}.ptips li{margin:3px 0}
 .phero{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:34px;padding:0 8px;background:#1b232c;color:var(--text);border:1px solid var(--line2);border-radius:6px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.phero img{width:40px;height:23px;border-radius:3px;object-fit:cover}.phero span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow.unsure .phero{border-color:#f2a33a;box-shadow:0 0 0 1px #f2a33a inset}html.app .prow .chk{display:none}
 .pteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
@@ -180,6 +181,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <main>
   <div id="buildView" class="view">
   <div class="photobar"><button class="chip" id="photoBtn">🖼️ Fill from screenshot</button><button class="chip" id="photoCamBtn" hidden>📷 Take photo</button><span class="muted">or paste one (Ctrl+V). It stays on your device.</span><input type="file" id="photoFile" accept="image/*" hidden><input type="file" id="photoCam" accept="image/*" capture="environment" hidden></div>
+  <details class="ptips"><summary>Tips for a good photo</summary><ul>
+    <li>On the PC a screenshot works best: Steam's F12, or Win+Shift+S. Paste it here with Ctrl+V.</li>
+    <li>With a phone: hold it straight in front of the screen, not at an angle, and keep the whole top bar (all 10 heroes) in the picture.</li>
+    <li>Turn off desk lamps or lights that reflect on the screen, and wait for the camera to focus.</li>
+    <li>Best moments: the strategy screen before the horn, or early in the game when no one is dead (dead heroes turn grey and are harder to read).</li>
+    <li>If heroes come out wrong, use "Read this bar" and drag a box around just the top bar.</li>
+  </ul></details>
   <section class="draft" aria-label="Draft">
     <div class="team ours"><div class="label">Your team</div><div class="slots" id="ours"></div></div>
     <div class="vs">VS</div>
@@ -536,7 +544,7 @@ async function load() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
-<script src="photo.js?v=3"></script>
+<script src="photo.js?v=4"></script>
 <script src="review-core.js?v=4"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=1"></script>

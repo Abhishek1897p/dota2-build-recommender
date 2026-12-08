@@ -6,7 +6,7 @@
 (() => {
   const FW = 24, FH = 12;                     // compare at 24x12 pixels
   const BOX = [0.12, 0.08, 0.88, 0.72];       // part of a portrait used (skips edges and bottom icons)
-  const SURE = 0.75, GAP = 0.1;                // below this score or margin, ask the user to check
+  const SURE = 0.5, GAP = 0.1;                 // below this score or margin, ask the user to check (calibrated for Lab features: 113/127 sure, 0 wrong on a phone photo)
   // Top-bar slots at 1440p, relative to the screen centre; scaled by screen height.
   const LAYOUTS = {
     ingame: { rad: -554, dire: 137, step: 82.4, w: 82, t: 4, b: 50 },
@@ -17,14 +17,29 @@
   sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
   let refs = null;
 
+  // sRGB 0-255 -> CIE Lab. Lab separates brightness from colour, so a phone photo's
+  // colour cast and the screen's moire hurt the match less (tested on a phone photo of
+  // all 127 heroes: 123 right instead of 119).
+  const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const fl = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  function lab(r, g, b, out, o) {
+    const R = lin(r), G = lin(g), B = lin(b);
+    const X = fl((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047), Y = fl(0.2126 * R + 0.7152 * G + 0.0722 * B), Z = fl((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+    out[o] = 116 * Y - 16; out[o + 1] = 500 * (X - Y); out[o + 2] = 200 * (Y - Z);
+  }
   function feat(src, x, y, w, h, gray) {
     sctx.drawImage(src, x, y, w, h, 0, 0, FW, FH);
     const d = sctx.getImageData(0, 0, FW, FH).data, c = gray ? 1 : 3, n = FW * FH, v = new Float32Array(n * c);
     for (let i = 0; i < n; i++) {
       if (gray) v[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
-      else for (let k = 0; k < 3; k++) v[i * 3 + k] = d[i * 4 + k];
+      else lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], v, i * 3);
     }
-    for (let k = 0; k < c; k++) { let m = 0; for (let i = k; i < v.length; i += c) m += v[i]; m /= n; for (let i = k; i < v.length; i += c) v[i] -= m; }
+    // each channel: subtract its mean and divide by its spread (brightness and contrast drop out)
+    for (let k = 0; k < c; k++) {
+      let m = 0; for (let i = k; i < v.length; i += c) m += v[i]; m /= n;
+      let q = 0; for (let i = k; i < v.length; i += c) { v[i] -= m; q += v[i] * v[i]; }
+      q = Math.sqrt(q / n) + 1e-3; for (let i = k; i < v.length; i += c) v[i] /= q;
+    }
     let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1;
     for (let i = 0; i < v.length; i++) v[i] /= s;
     return v;
@@ -82,7 +97,8 @@
   }
 
   // --- Learned portraits (custom skins): stored in this browser only ---
-  const LEARN_KEY = 'photoLearned', LEARN_MAX = 80;
+  // v2: features changed to Lab in Dec 2026, so portraits learned with the old features are dropped
+  const LEARN_KEY = 'photoLearned2', LEARN_MAX = 80;
   function learned() { try { return JSON.parse(localStorage.getItem(LEARN_KEY)) || []; } catch { return []; } }
   function learn(items) {
     if (!items.length) return;
@@ -210,7 +226,7 @@
       `<div class="pteam"><div class="label">Radiant (left)</div>${team(0).map((f, i) => row(f, i)).join('')}</div>` +
       `<div class="pteam"><div class="label">Dire (right)</div>${team(1).map((f, i) => row(f, i + 5)).join('')}</div>`;
     const unsure = res.found.filter((f) => !f.sure).length;
-    document.getElementById('photoMsg').textContent = (unsure ? `${unsure} hero${unsure > 1 ? 'es' : ''} with an orange outline may be wrong (custom portraits are hard to read). ` : '') + 'Tap “Me” on your hero, fix positions if needed.';
+    document.getElementById('photoMsg').textContent = (unsure ? `${unsure} hero${unsure > 1 ? 'es' : ''} with an orange outline may be wrong (custom portraits are hard to read). ` : '') + 'Tap “Me” on your hero, fix positions if needed.' + (unsure >= 4 ? ' Many unsure: see “Tips for a good photo” under the photo buttons.' : '');
     if (!dlg.open) dlg.showModal();
   }
 
