@@ -90,6 +90,16 @@ footer{font-size:12px;color:var(--dim)}
 .slot .imgbtn{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
 dialog{width:min(960px,94vw);max-height:86vh;border:1px solid var(--line2);border-radius:14px;background:#11171d;color:var(--text);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+.view{display:flex;flex-direction:column;gap:20px}.view[hidden]{display:none}
+.views{display:flex;gap:6px}
+.rvform{display:flex;gap:8px;flex-wrap:wrap}.rvform input{flex:1 1 240px;height:40px;border-radius:8px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;padding:0 12px}
+.rvteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.rvrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.rvrow img{width:56px;height:32px;border-radius:5px;object-fit:cover}.rvrow .nm{flex:1;min-width:0}.rvrow .nm small{display:block;color:var(--muted)}
+.rvrow select{height:30px;background:#1b232c;color:var(--text);border:1px solid var(--line2);border-radius:6px}
+.rvpoint{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.rvpoint b{font-weight:600}
+.rvbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.rvbench div{padding:10px;border-radius:8px;background:#1b232c;font-size:12px}.rvbench strong{display:block;font:700 20px 'Space Grotesk',sans-serif}
 .photobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
 .pteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
@@ -152,6 +162,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f2a541" stroke-width="2" aria-hidden="true"><path d="M4 20 20 4M14 4h6v6M4 14v6h6"/></svg>
     <h1>Dota 2 Build Recommender</h1>
   </div>
+  <nav class="views" aria-label="Sections"><button class="chip" data-view="build" aria-pressed="true">Draft builds</button><button class="chip" data-view="review" aria-pressed="false">Match review</button></nav>
   <div class="pills">
     <span class="pill">Patch <b id="patch">…</b></span>
     <span class="pill" id="updated">Loading data…</span>
@@ -163,6 +174,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </header>
 
 <main>
+  <div id="buildView" class="view">
   <div class="photobar"><button class="chip" id="photoBtn">🖼️ Fill from screenshot</button><button class="chip" id="photoCamBtn" hidden>📷 Take photo</button><span class="muted">or paste one (Ctrl+V). It stays on your device.</span><input type="file" id="photoFile" accept="image/*" hidden><input type="file" id="photoCam" accept="image/*" capture="environment" hidden></div>
   <section class="draft" aria-label="Draft">
     <div class="team ours"><div class="label">Your team</div><div class="slots" id="ours"></div></div>
@@ -203,6 +215,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section class="card">
     <h2>Matchups in this draft · win rate change</h2>
     <div class="tiles" id="tiles"></div>
+  </section>
+
+  </div>
+
+  <section id="reviewView" class="view" hidden aria-label="Match review">
+    <div class="card">
+      <h2>Post-match review</h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:13px">Paste a match ID from the Dota client, Dotabuff, OpenDota or STRATZ. Match data comes from OpenDota, so the match must be public. You confirm your hero and the positions; nothing is stored except your choice of player, in this browser.</p>
+      <form id="rvForm" class="rvform"><input id="rvId" inputmode="numeric" autocomplete="off" placeholder="Match ID, e.g. 8123456789" aria-label="Match ID"><button class="chip" aria-pressed="true">Review</button></form>
+      <p id="rvMsg" class="muted" role="status" style="margin:10px 0 0;font-size:13px"></p>
+    </div>
+    <div id="rvPlayers"></div>
+    <div id="rvResult" class="view"></div>
   </section>
 
   <footer>Stats powered by STRATZ · Not affiliated with Valve · Data from public matches of the last week, refreshed every 6 hours. <a href="https://github.com/Abhishek1897p/dota2-build-recommender">Source</a></footer>
@@ -375,6 +400,21 @@ const pick = (s) => `${s.hero} (${s.pos})`;
 const logistic = (x) => 1 / (1 + Math.exp(-x));
 const conf = (c) => c || 'No data';
 
+// Counter items for a draft: role rules for each enemy + 20 x positive counter_score from matches.
+// Returns the top 8 as [item, {pts, why: Map(reason -> Set(heroes)), data}]. Also used by the match review.
+function counterScores(hero, pos, allies, enemies, b) {
+  const score = new Map();
+  const add = (item, pts, why) => { const s = score.get(item) || { pts: 0, why: new Map(), data: 0 }; s.pts += pts; if (why) { const [r, who] = why; (s.why.get(r) || s.why.set(r, new Set()).get(r)).add(who); } score.set(item, s); return s; };
+  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) { const s = add(r.item, +r.rule_weight, null); for (const why of r.reason.split(/, (?=[A-Z])/)) (s.why.get(why) || s.why.set(why, new Set()).get(why)).add(e.hero); }
+  if (b) for (const [list, table] of [[enemies, D.vsEnemy], [allies, D.withAlly]]) for (const s of list) {
+    for (const r of table.get(`${hero}|${pos}|${pick(s)}`) || table.get(`${hero}|${pos}|${s.hero} (any)`) || []) {
+      const v = +r.counter_score; if (v > 0) add(r.item, v * 20, null).data += v;
+    }
+  }
+  const top = [...score.entries()].sort((a, b) => b[1].pts - a[1].pts || b[1].data - a[1].data).slice(0, 8);
+  return top;
+}
+
 function renderAll() {
   const { hero, pos } = state.you;
   const all = D.build.find((r) => r.hero === hero && r.pos === pos);
@@ -441,15 +481,7 @@ function renderAll() {
   $('kDraftN').textContent = logit === null ? '' : `${known} of ${allies.length + enemies.length} pairings have data`;
 
   // Counters: role rules for each enemy + data from matches with these picks
-  const score = new Map();
-  const add = (item, pts, why) => { const s = score.get(item) || { pts: 0, why: new Map(), data: 0 }; s.pts += pts; if (why) { const [r, who] = why; (s.why.get(r) || s.why.set(r, new Set()).get(r)).add(who); } score.set(item, s); return s; };
-  for (const e of enemies) for (const r of D.rules.get(pick(e)) || []) { const s = add(r.item, +r.rule_weight, null); for (const why of r.reason.split(/, (?=[A-Z])/)) (s.why.get(why) || s.why.set(why, new Set()).get(why)).add(e.hero); }
-  if (b) for (const [list, table] of [[enemies, D.vsEnemy], [allies, D.withAlly]]) for (const s of list) {
-    for (const r of table.get(`${hero}|${pos}|${pick(s)}`) || table.get(`${hero}|${pos}|${s.hero} (any)`) || []) {
-      const v = +r.counter_score; if (v > 0) add(r.item, v * 20, null).data += v;
-    }
-  }
-  const top = [...score.entries()].sort((a, b) => b[1].pts - a[1].pts || b[1].data - a[1].data).slice(0, 8);
+  const top = counterScores(hero, pos, allies, enemies, b);
   $('counters').innerHTML = top.length ? top.map(([item, s]) => {
     const why = [...s.why].sort((a, b) => b[1].size - a[1].size).map(([r, who]) => `${r}: ${[...who].join(', ')}`);
     if (s.data > 0) why.push(`wins ${pct(s.data)} more often in these matchups`);
@@ -498,8 +530,8 @@ async function load() {
   D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
   D.posShare = {}; for (const r of heroPos) (D.posShare[r.hero] ??= {})[r.pos] = +r.position_share;
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
-  D.heroImg = {}; D.heroAttr = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; }
-  D.itemImg = {}; D.itemCost = {}; for (const it of Object.values(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; }
+  D.heroImg = {}; D.heroAttr = {}; D.heroById = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; D.heroById[h.id] = h.localized_name; }
+  D.itemImg = {}; D.itemCost = {}; D.itemByKey = {}; D.itemById = {}; for (const [key, it] of Object.entries(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; D.itemByKey[key] = it.dname; if (it.id) D.itemById[it.id] = it.dname; }
   rebuild();
   $('patch').textContent = run?.patch || '?';
   $('updated').textContent = run ? 'Updated ' + new Date(run.run_utc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Update time unknown';
@@ -510,5 +542,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
 <script src="photo.js"></script>
+<script src="review.js"></script>
 </body>
 </html>
