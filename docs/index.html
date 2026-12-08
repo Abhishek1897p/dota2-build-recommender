@@ -555,6 +555,8 @@ async function load() {
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
   D.heroImg = {}; D.heroAttr = {}; D.heroById = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; D.heroById[h.id] = h.localized_name; (D.heroByNpc ??= {})[h.name] = h.localized_name; }
   D.itemImg = {}; D.itemCost = {}; D.itemByKey = {}; D.itemById = {}; for (const [key, it] of Object.entries(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; D.itemByKey[key] = it.dname; if (it.id) D.itemById[it.id] = it.dname; }
+  // itemInto: item -> items built from it (Maelstrom -> Mjollnir), so review counts an upgraded item as bought
+  D.itemInto = {}; for (const it of Object.values(items || {})) for (const c of it.components || []) { const n = D.itemByKey[c]; if (n && it.dname) (D.itemInto[n] ??= []).push(it.dname); }
   rebuild();
   $('patch').textContent = run?.patch || '?';
   $('updated').textContent = run ? 'Updated ' + new Date(run.run_utc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Update time unknown';
@@ -565,7 +567,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
 <script src="photo.js?v=4"></script>
-<script src="review-core.js?v=5"></script>
+<script src="review-core.js?v=6"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=2"></script>
 <script src="live.js?v=3"></script>

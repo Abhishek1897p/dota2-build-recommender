@@ -191,3 +191,30 @@ test('other boots are not called a skipped core item', () => {
   }
   assert.fail('no saved match has a player with boots in the purchase log');
 });
+
+test('unparsed match: cheap items (maybe sold) and upgraded items are not called skipped', () => {
+  const m = match('9127190050');
+  const P = guessPositions(m.players);
+  for (const p of m.players) {
+    const hero = heroOf(p), pos = String(P[p.player_slot]);
+    const b = T.build.find((r) => r.hero === hero && r.pos === pos);
+    const finals = ['item_0', 'item_1', 'item_2', 'item_3', 'item_4', 'item_5'].map((k) => T.itemById[p[k]]).filter(Boolean);
+    const big = finals.find((n) => (T.itemCost[n] || 0) >= 2000);
+    if (!b || !big || finals.includes('Magic Wand') || finals.includes('Maelstrom')) continue;
+    // Pretend the usual build has a Wand and a Maelstrom, and that Maelstrom upgrades into an item this player owns
+    const T2 = { ...T, itemInto: { Maelstrom: [big] },
+      build: T.build.map((r) => (r === b ? { ...r, core_items: 'Magic Wand (3m) > Maelstrom (12m)' } : r)),
+      itemRows: [...T.itemRows, { hero, pos, item: 'Magic Wand', pick_rate: '0.8', avg_minute: '3', lift: '0' },
+        { hero, pos, item: 'Maelstrom', pick_rate: '0.8', avg_minute: '12', lift: '0' }] };
+    const r = analyseMatch(m, p.player_slot, P, T2, abil);
+    const bad = r.bad.map((n) => n.text).join(' | ');
+    assert.doesNotMatch(bad, /skipped Magic Wand/);
+    assert.doesNotMatch(bad, /skipped Maelstrom/);
+    assert.match(text(r.cards.join(' ')), new RegExp(`Maelstrom : built into ${big.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    // With nothing owned that it builds into, an expensive item is still flagged
+    const T3 = { ...T2, itemInto: {} };
+    if (m.duration / 60 > 17) assert.match(analyseMatch(m, p.player_slot, P, T3, abil).bad.map((n) => n.text).join(' | '), /skipped Maelstrom/);
+    return;
+  }
+  assert.fail('no player in the unparsed match fits this test');
+});

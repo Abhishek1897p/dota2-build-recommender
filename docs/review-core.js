@@ -42,8 +42,10 @@ function abilityNames(ids, ab) {
   return out;
 }
 
+const SOLD_COST = 1000;   // unparsed matches: items cheaper than this may have been sold, so they are not called skipped
+
 // Returns { hero, pos, cards: [html], good: [{w, cat, text}], bad: [...] }.
-// T also carries the name lookups: heroById, heroByNpc, itemByKey, itemById, itemCost.
+// T also carries the name lookups: heroById, heroByNpc, itemByKey, itemById, itemCost, itemInto.
 function analyseMatch(m, mySlot, P, T, abil) {
   const me = m.players.find((p) => p.player_slot === mySlot);
   const heroOf = (p) => T.heroById[p.hero_id] || 'Hero ' + p.hero_id;
@@ -143,6 +145,22 @@ function analyseMatch(m, mySlot, P, T, abil) {
     const bought = new Map();
     if (me.purchase_log) for (const e of me.purchase_log) { const n = T.itemByKey[e.key]; if (n && !bought.has(n)) bought.set(n, e.time); }
     else for (const k of ['item_0', 'item_1', 'item_2', 'item_3', 'item_4', 'item_5', 'backpack_0', 'backpack_1', 'backpack_2']) { const n = T.itemById[me[k]]; if (n) bought.set(n, null); }
+    // Bought = in the purchase log, or (unparsed) in the final items. An item later built into a bigger one
+    // (Maelstrom -> Mjollnir, Magic Wand -> Holy Locket) counts as bought.
+    const into = T.itemInto || {};
+    const upgradeOf = (n, seen = new Set()) => {   // the owned item n was built into, or null
+      for (const u of into[n] || []) {
+        if (seen.has(u)) continue;
+        seen.add(u);
+        if (bought.has(u)) return u;
+        const deeper = upgradeOf(u, seen);
+        if (deeper) return deeper;
+      }
+      return null;
+    };
+    const has = (n) => bought.has(n) || !!upgradeOf(n);
+    // Without a parsed replay only the final items are known, and cheap items (Wand, Bracer, Null) are often sold
+    const maybeSold = (n) => !me.purchase_log && (T.itemCost[n] || 0) < SOLD_COST;
     const onTime = [];
     const core = (b.core_items || '').split(' > ').map((s) => s.replace(/ \(\d+m\)$/, '')).filter((n) => usual.has(n));
     for (const n of core) {
@@ -152,6 +170,10 @@ function analyseMatch(m, mySlot, P, T, abil) {
       if (alt) pts.push(`<b>${esc(alt)}</b> instead of ${esc(n)} (the usual boots for pos ${pos}, ${pct(+u.pick_rate, 0)} of games).`);
       const t = alt ? bought.get(alt) : bought.get(n);
       if (alt) { if (t !== null && t / 60 > +u.avg_minute + 3) pts.push(`<b>${esc(alt)}</b>: at ${mmss(t)}, ${Math.round(t / 60 - u.avg_minute)} min after the usual boots minute (${Math.round(u.avg_minute)} min).`); continue; }
+      if (!bought.has(n) && (has(n) || maybeSold(n))) {
+        if (upgradeOf(n)) pts.push(`<b>${esc(n)}</b>: built into ${esc(upgradeOf(n))}.`);
+        continue;
+      }
       if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) note(bad, 0.5, 'Items', `skipped ${esc(n)} (bought in ${pct(+u.pick_rate, 0)} of pos ${pos} games)`); }
       else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10) * ((T.itemCost[n] || 0) >= 1500 ? 1 : 0.4), 'Timing', `${esc(n)} at ${mmss(t)}, ${Math.round(t / 60 - u.avg_minute)} min after the pos ${pos} average (${Math.round(u.avg_minute)} min)`);
       else if (t !== null && t / 60 <= +u.avg_minute + 1) onTime.push(n);   // 1-3 min after the average: neither good nor bad
@@ -164,8 +186,8 @@ function analyseMatch(m, mySlot, P, T, abil) {
     const odd = [...bought.keys()].filter((n) => usual.has(n) && +usual.get(n).lift < -0.02 && (T.itemCost[n] || 0) >= 2000);
     for (const n of odd) pts.push(`<b>${esc(n)}</b>: wins ${signed(+usual.get(n).lift)} less than usual for ${esc(hero)} pos ${pos}. Check if this game needed it.`);
     const counters = counterScores(hero, pos, allies, enemies, b, T).slice(0, 3);
-    const missed = counters.filter(([it]) => !bought.has(it));
-    const hit = counters.filter(([it]) => bought.has(it));
+    const missed = counters.filter(([it]) => !has(it));
+    const hit = counters.filter(([it]) => has(it));
     if (hit.length) note(good, 0.5, 'Items', `bought suggested counters: ${hit.map(([it]) => esc(it)).join(', ')}`);
     if (missed.length) note(bad, 0.5 + 0.1 * missed.length, 'Items', `skipped suggested counters for this draft: ${missed.map(([it]) => esc(it)).join(', ')}`);
     if (hit.length) pts.push(`Suggested counters you bought: ${hit.map(([it]) => '<b>' + esc(it) + '</b>').join(', ')}.`);
