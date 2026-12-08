@@ -1,6 +1,8 @@
 // Live relay: the PC helper posts a small game state, the phone reads it by pairing code.
-// One Durable Object per pairing code holds only the latest state and deletes itself
-// after 6 hours without updates. No accounts, no names, no Steam ids.
+// One Durable Object per pairing code holds only the latest state. The game state is
+// erased 6 hours after the last update; the pairing itself (code + hashed key) is
+// deleted after 30 days without updates, so a phone stays paired between sessions.
+// No accounts, no names, no Steam ids.
 //
 //   POST /pair             -> { code, key }      new pairing (helper, once)
 //   PUT  /state/<code>     body: state JSON      helper update; header "Authorization: Bearer <key>"
@@ -11,7 +13,8 @@
 const ALLOWED_ORIGINS = ['https://abhishek1897p.github.io'];
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
 const CODE_LEN = 8;
-const TTL_MS = 6 * 60 * 60 * 1000;
+const STATE_TTL_MS = 6 * 60 * 60 * 1000;          // game state kept this long after the last update
+const PAIR_TTL_MS = 30 * 24 * 60 * 60 * 1000;     // pairing kept this long without updates
 const MAX_BODY = 16 * 1024;                                 // a state is ~1-3 KB
 
 function randomCode() {
@@ -73,8 +76,8 @@ async function withCors(res, req) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
-// One object per pairing code. Stores { keyHash, v, t, state } and deletes everything
-// TTL_MS after the last write (alarm).
+// One object per pairing code. Stores { keyHash, v, t, state }. Alarm 1 (6 h after the
+// last write) erases the state; alarm 2 (30 days after it) deletes the pairing.
 export class Pair {
   constructor(ctx) { this.ctx = ctx; }
 
@@ -85,7 +88,7 @@ export class Pair {
       if (await s.get('keyHash')) return new Response('taken', { status: 409 });
       const { keyHash } = await req.json();
       await s.put({ keyHash, v: 0, t: Date.now(), state: null });
-      await s.setAlarm(Date.now() + TTL_MS);
+      await s.setAlarm(Date.now() + STATE_TTL_MS);
       return new Response('ok', { status: 201 });
     }
     const keyHash = await s.get('keyHash');
@@ -98,9 +101,15 @@ export class Pair {
     if (body.keyHash !== keyHash) return Response.json({ error: 'wrong key' }, { status: 403 });
     const v = ((await s.get('v')) || 0) + 1;
     await s.put({ v, t: Date.now(), state: body.state });
-    await s.setAlarm(Date.now() + TTL_MS);
+    await s.setAlarm(Date.now() + STATE_TTL_MS);
     return Response.json({ v });
   }
 
-  async alarm() { await this.ctx.storage.deleteAll(); }
+  async alarm() {
+    const s = this.ctx.storage;
+    const last = (await s.get('t')) || 0;
+    if (Date.now() - last >= PAIR_TTL_MS) return s.deleteAll();
+    await s.put('state', null);                                   // game state gone after 6 h
+    await s.setAlarm(last + PAIR_TTL_MS);                         // pairing gone after 30 days idle
+  }
 }

@@ -1,0 +1,35 @@
+{
+  "provider": {"name": "Dota 2", "appid": 570, "version": 47, "timestamp": 1765200000},
+  "map": {"name": "start", "matchid": "9039280243", "game_time": 815, "clock_time": 725, "daytime": true,
+          "nightstalker_night": false, "radiant_score": 12, "dire_score": 9,
+          "game_state": "DOTA_GAMERULES_STATE_GAME_IN_PROGRESS", "paused": false, "win_team": "none", "customgamename": ""},
+  "player": {"steamid": "76561198000000000", "accountid": "39734272", "name": "someone", "activity": "playing",
+             "kills": 3, "deaths": 1, "assists": 7, "last_hits": 21, "denies": 4, "kill_streak": 0, "commands_issued": 2100,
+             "team_name": "dire", "gold": 640, "gold_reliable": 200, "gold_unreliable": 440, "gpm": 310, "xpm": 420},
+  "hero": {"xpos": -1200, "ypos": 300, "id": 26, "name": "npc_dota_hero_lion", "level": 11, "xp": 7800, "alive": true,
+           "respawn_seconds": 0, "buyback_cost": 600, "buyback_cooldown": 0, "health": 900, "max_health": 1100,
+           "mana": 500, "max_mana": 900, "silenced": false, "stunned": false, "disarmed": false, "magicimmune": false,
+           "hexed": false, "muted": false, "break": false, "aghanims_scepter": false, "aghanims_shard": false,
+           "smoked": false, "has_debuff": false,
+           "talent_1": false, "talent_2": true, "talent_3": false, "talent_4": false,
+           "talent_5": false, "talent_6": false, "talent_7": false, "talent_8": false},
+  "abilities": {
+    "ability0": {"name": "lion_impale", "level": 4, "can_cast": true, "passive": false, "ability_active": true, "cooldown": 0, "ultimate": false},
+    "ability1": {"name": "lion_voodoo", "level": 2, "can_cast": true, "passive": false, "ability_active": true, "cooldown": 0, "ultimate": false},
+    "ability2": {"name": "lion_mana_drain", "level": 1, "can_cast": true, "passive": false, "ability_active": true, "cooldown": 0, "ultimate": false},
+    "ability3": {"name": "lion_finger_of_death", "level": 1, "can_cast": true, "passive": false, "ability_active": true, "cooldown": 0, "ultimate": true},
+    "ability4": {"name": "plus_high_five", "level": 1, "can_cast": true, "passive": false, "ability_active": true, "cooldown": 0, "ultimate": false}
+  },
+  "items": {
+    "slot0": {"name": "item_blink", "purchaser": 7, "can_cast": true, "cooldown": 0, "passive": false},
+    "slot1": {"name": "item_magic_wand", "purchaser": 7, "can_cast": true, "cooldown": 0, "passive": false, "charges": 9},
+    "slot2": {"name": "item_tranquil_boots", "purchaser": 7, "can_cast": false, "cooldown": 0, "passive": true},
+    "slot3": {"name": "empty"}, "slot4": {"name": "empty"}, "slot5": {"name": "empty"},
+    "slot6": {"name": "item_ward_sentry", "purchaser": 7, "charges": 1},
+    "slot7": {"name": "empty"}, "slot8": {"name": "empty"},
+    "stash0": {"name": "empty"},
+    "teleport0": {"name": "item_tpscroll", "purchaser": 7, "charges": 1},
+    "neutral0": {"name": "item_arcane_ring", "purchaser": 7}
+  },
+  "auth": {"token": "TESTTOKEN"}
+}

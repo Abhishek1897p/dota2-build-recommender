@@ -1,0 +1,84 @@
+name: PC helper
+
+# On every change: test the helper. On "Run workflow" with a version: build the
+# Windows .exe from this exact commit, record a signed build attestation, and
+# publish a GitHub release with the .exe and its SHA-256 checksum.
+on:
+  push:
+    branches: [main]
+    paths: ["helper/**", ".github/workflows/helper.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 0.1.0 (empty = test and build only)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Vet and test
+        working-directory: helper
+        run: |
+          go vet ./...
+          go test ./...
+
+  release:
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # create the release
+      id-token: write        # sign the build attestation
+      attestations: write    # store it
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Build the Windows .exe
+        working-directory: helper
+        env:
+          VERSION: ${{ inputs.version || 'dev' }}
+        run: |
+          mkdir -p ../dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
+            -ldflags "-s -w -X main.version=$VERSION" \
+            -o ../dist/Dota2BuildsHelper.exe .
+          cd ../dist && sha256sum Dota2BuildsHelper.exe > Dota2BuildsHelper.exe.sha256 && cat Dota2BuildsHelper.exe.sha256
+      - name: Attest where the .exe came from
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/Dota2BuildsHelper.exe
+      - name: Publish release
+        if: inputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          sum=$(cut -d' ' -f1 dist/Dota2BuildsHelper.exe.sha256)
+          cat > notes.md <<EOF
+          Windows helper for the Dota 2 Build Recommender's Live tab.
+
+          SHA-256: \`$sum\`
+
+          Check the download in PowerShell: \`Get-FileHash .\Dota2BuildsHelper.exe\` must show the same value.
+          Check it was built here from this commit: \`gh attestation verify Dota2BuildsHelper.exe -R ${{ github.repository }}\`.
+
+          Windows may say "unknown publisher" because the file is not code-signed: More info, then Run anyway.
+          EOF
+          gh release create "helper-v$VERSION" dist/Dota2BuildsHelper.exe dist/Dota2BuildsHelper.exe.sha256 \
+            --title "PC helper $VERSION" --notes-file notes.md --target "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helper
+          path: dist/

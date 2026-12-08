@@ -53,11 +53,17 @@ test('unknown code is 404; bad codes and bodies are refused', async () => {
   assert.equal((await call('PUT', '/state/' + code, { key, body: JSON.stringify({ x: 'y'.repeat(20000) }) })).status, 413);
 });
 
-test('state expires: the alarm deletes everything', async () => {
+test('expiry: state erased after 6 h, pairing deleted after 30 idle days', async () => {
   const { call, objects } = await load();
   const { code, key } = await (await call('POST', '/pair')).json();
-  await call('PUT', '/state/' + code, { key, body: '{}' });
-  await objects.get(code).alarm();
+  await call('PUT', '/state/' + code, { key, body: '{"hero":"Lion"}' });
+  const o = objects.get(code);
+  await o.alarm();                                                  // the 6-hour alarm
+  const after6h = await (await call('GET', '/state/' + code)).json();
+  assert.equal(after6h.state, null);                               // game state gone
+  assert.equal((await call('PUT', '/state/' + code, { key, body: '{}' })).status, 200);   // still paired
+  await o.ctx.storage.put('t', Date.now() - 31 * 24 * 3600 * 1000);
+  await o.alarm();                                                  // 30 days idle
   assert.equal((await call('GET', '/state/' + code)).status, 404);
 });
 
