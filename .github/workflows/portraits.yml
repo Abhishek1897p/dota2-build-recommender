@@ -1,0 +1,33 @@
+name: Update hero portraits
+
+on:
+  workflow_dispatch:          # run after a patch adds a hero
+  schedule:
+    - cron: "41 9 1 * *"      # monthly safety net
+  push:
+    branches: [main]
+    paths: ["tools/hero_portraits.py", ".github/workflows/portraits.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  portraits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==11.*
+      - run: python tools/hero_portraits.py
+      - name: Commit changes (if any)
+        run: |
+          git add docs/heroes
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update hero portraits"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
