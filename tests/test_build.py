@@ -63,8 +63,30 @@ class BuildTests(unittest.TestCase):
     def test_talents_split_by_tier(self):
         talents = build.talent_rows(1, 1, STRATZ["min_1_1"], self.const)
         for tier in {t["tier"] for t in talents}:
-            total = sum(t["pick_rate_in_tier"] for t in talents if t["tier"] == tier)
-            self.assertAlmostEqual(total, 1.0, places=3)
+            opts = [t for t in talents if t["tier"] == tier]
+            if any(t["pick_rate_in_tier"] is None for t in opts):   # a filled-in option: shares unknown
+                self.assertTrue(all(t["pick_rate_in_tier"] is None for t in opts))
+                continue
+            self.assertAlmostEqual(sum(t["pick_rate_in_tier"] for t in opts), 1.0, places=3)
+
+    def test_missing_talent_option_is_filled_in_without_rates(self):
+        # STRATZ reports only one level-15 option (id 11); dotaconstants lists 11 and 12.
+        c = build.Constants.__new__(build.Constants)
+        c.hero_talent_tier = {(1, 11): 15, (1, 12): 15, (1, 21): 20, (1, 22): 20}
+        c.talent_tier, c.talent_heroes = dict((a, t) for (_, a), t in c.hero_talent_tier.items()), {1}
+        c.hero_talent_list = {1: {15: [11, 12], 20: [21, 22]}}
+        c.hero_name, c.ability_name = {1: "Hero"}, {11: "A", 12: "New talent", 21: "C", 22: "D"}
+        rows = build.talent_rows(1, 1, [{"abilityId": 11, "matchCount": 100, "winCount": 55},
+                                        {"abilityId": 21, "matchCount": 60, "winCount": 30},
+                                        {"abilityId": 22, "matchCount": 40, "winCount": 22}], c)
+        l15 = [r for r in rows if r["tier"] == 15]
+        self.assertEqual([r["talent"] for r in l15], ["A", "New talent"])
+        self.assertEqual(l15[1]["games"], 0)
+        self.assertIsNone(l15[1]["win_rate"])
+        self.assertIsNone(l15[0]["pick_rate_in_tier"])      # not "100% picked"
+        self.assertEqual(l15[0]["win_rate"], 0.55)           # its own win rate is still real
+        l20 = [r for r in rows if r["tier"] == 20]
+        self.assertEqual([r["pick_rate_in_tier"] for r in l20], [0.6, 0.4])   # complete tiers unchanged
 
     def test_matchups(self):
         vs, with_ = build.matchup_rows(1, STRATZ["matchup_1"], 0.48, self.const)

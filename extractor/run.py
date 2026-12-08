@@ -175,7 +175,7 @@ def main():
             tables["item"] += items
             tables["skill"] += skills
             tables["talent"] += talents
-            per_tier = {t: sum(r["tier"] == t for r in talents) for t in (10, 15, 20, 25)}
+            per_tier = {t: sum(r["tier"] == t and r["games"] > 0 for r in talents) for t in (10, 15, 20, 25)}   # options with STRATZ data
             thin = [t for t, n in per_tier.items() if n < 2]
             if thin:   # diagnose talent tiers with fewer than 2 options
                 ids = sorted({r.get("abilityId") for r in data.get(f"n{pos}") or []}

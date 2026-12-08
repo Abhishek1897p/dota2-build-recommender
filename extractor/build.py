@@ -58,12 +58,15 @@ class Constants:
         # because shared ids (e.g. "+200 Health") sit at different tiers per hero.
         self.hero_skills, self.talent_tier, self.hero_talent_tier = {}, {}, {}
         self.talent_heroes = set()
+        self.hero_talent_list = {}   # hero -> {tier: [ability ids]} from dotaconstants (the current talents)
         for h in raw["heroes"].values():
             info = raw["hero_abilities"].get(h.get("name"), {})
             self.hero_skills[int(h["id"])] = {
                 a for key in info.get("abilities", []) if key != "generic_hidden" for a in ids_for_key[key]}
             for t in info.get("talents", []):
                 tier = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
+                if tier and ids_for_key[t["name"]]:
+                    self.hero_talent_list.setdefault(int(h["id"]), {}).setdefault(tier, []).append(ids_for_key[t["name"]][0])
                 for a in ids_for_key[t["name"]]:
                     self.talent_tier[a] = tier
                     self.hero_talent_tier[(int(h["id"]), a)] = tier
@@ -260,22 +263,44 @@ def skill_rows(hero, pos, max_levels, min_levels, const):
 
 
 def talent_rows(hero, pos, min_levels, const):
-    """Talent picks per tier (10/15/20/25, tiers from dotaconstants)."""
+    """Talent picks per tier (10/15/20/25, tiers from dotaconstants).
+
+    STRATZ has no stats yet for talents added in recent patches (ids around
+    1500-1950). A tier with only one option in the data gets the missing
+    option from dotaconstants with games 0 and no rates, and the known
+    option's pick share is left blank: "100% picked" would be wrong."""
     picks = defaultdict(lambda: [0, 0])
     for r in min_levels:
         a = r.get("abilityId")
         if const.tier_of(hero, a):
             picks[a][0] += r.get("matchCount") or 0
             picks[a][1] += r.get("winCount") or 0
-    tiered = [(const.tier_of(hero, a), a, g, w) for a, (g, w) in picks.items()]
+    tiered = [(const.tier_of(hero, a), a, g, w) for a, (g, w) in picks.items() if g]
     tier_games = defaultdict(int)
     for tier, _, g, _ in tiered:
         tier_games[tier] += g
-    return [{"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos, "tier": tier,
+    name = const.hero_name.get(hero, hero)
+    rows = [{"hero_id": hero, "hero": name, "pos": pos, "tier": tier,
              "talent_id": a, "talent": const.ability_name.get(a, a), "games": g,
              "pick_rate_in_tier": round(g / tier_games[tier], 4) if tier_games[tier] else 0,
              "win_rate": round(w / g, 4) if g else 0, "confidence": confidence(w, g)}
-            for tier, a, g, w in sorted(tiered) if g]
+            for tier, a, g, w in sorted(tiered)]
+    for tier, ids in sorted(getattr(const, "hero_talent_list", {}).get(hero, {}).items()):
+        have = [r for r in rows if r["tier"] == tier]
+        if len(have) >= 2:
+            continue
+        names = {r["talent"] for r in have}
+        for a in ids:
+            label = const.ability_name.get(a, a)
+            if len(have) >= 2 or label in names or any(r["talent_id"] == a for r in have):
+                continue
+            for r in have:   # the share among options STRATZ reports is not the real pick share
+                r["pick_rate_in_tier"] = None
+            row = {"hero_id": hero, "hero": name, "pos": pos, "tier": tier, "talent_id": a, "talent": label,
+                   "games": 0, "pick_rate_in_tier": None, "win_rate": None, "confidence": "no data"}
+            rows.append(row)
+            have.append(row)
+    return sorted(rows, key=lambda r: (r["tier"], -r["games"]))
 
 
 def matchup_rows(hero, matchup, hero_win_rate, const):
@@ -358,7 +383,7 @@ def build_summary_row(base, items, skills, talents, patch=""):
                          key=lambda r: -r["lift"])[:3]
     best_talent = {}
     for t in talents:
-        if t["tier"] not in best_talent or t["pick_rate_in_tier"] > best_talent[t["tier"]]["pick_rate_in_tier"]:
+        if t["tier"] not in best_talent or t["games"] > best_talent[t["tier"]]["games"]:   # most picked (games, not share: shares can be blank)
             best_talent[t["tier"]] = t
     return {
         "patch": patch,
