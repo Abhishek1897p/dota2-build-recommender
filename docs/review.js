@@ -184,20 +184,26 @@
     // 2. Laning, deaths and map work (parsed matches only)
     if (me.lh_t) {
       const pts = [], at10 = (p, k) => (p[k] && p[k][10] != null ? p[k][10] : null);
-      const foes = m.players.filter((p) => p.isRadiant !== me.isRadiant && p.lane === me.lane && p.lh_t);
-      const foe = foes.sort((a, b) => (at10(b, 'lh_t') || 0) - (at10(a, 'lh_t') || 0))[0];
+      // Compare like with like, using the confirmed positions (not OpenDota's lane guess):
+      // laneFoe = the enemy you farm against in lane (1 vs 3, 2 vs 2, 3 vs 1, 4 vs 5, 5 vs 4)
+      // sameRole = the enemy playing your position (for gold over the game)
+      const enemyAt = (x) => m.players.find((p) => p.isRadiant !== me.isRadiant && rv.pos[p.player_slot] === x && p.lh_t);
+      const foe = enemyAt({ 1: 3, 2: 2, 3: 1, 4: 5, 5: 4 }[+pos]);
+      const sameRole = enemyAt(+pos);
+      const tag = (p) => `${esc(heroOf(p))} (enemy pos ${rv.pos[p.player_slot]})`;
       if (at10(me, 'lh_t') !== null && foe && +pos <= 3) {
         const d = at10(me, 'lh_t') - at10(foe, 'lh_t');
-        if (d >= 8) note(good, 0.8, 'Laning', `${d} more last hits than ${esc(heroOf(foe))} by 10 min`);
-        if (d <= -8) note(bad, 0.8, 'Laning', `${-d} fewer last hits than ${esc(heroOf(foe))} by 10 min`);
+        if (d >= 8) note(good, 0.8, 'Laning', `${d} more last hits than your lane opponent ${tag(foe)} by 10 min`);
+        if (d <= -8) note(bad, 0.8, 'Laning', `${-d} fewer last hits than your lane opponent ${tag(foe)} by 10 min`);
       }
       const nw = (p, t) => (p.gold_t && p.gold_t[t] != null ? p.gold_t[t] : null);
-      if (foe && nw(me, 20) !== null && nw(foe, 20) !== null) {
-        const d = nw(me, 20) - nw(foe, 20);
-        if (d >= 2000) note(good, 0.6, 'Timing', `${d.toLocaleString()} more gold than ${esc(heroOf(foe))} at 20 min`);
-        if (d <= -2000) note(bad, 0.6, 'Timing', `${(-d).toLocaleString()} less gold than ${esc(heroOf(foe))} at 20 min`);
+      if (sameRole && m.duration >= 1260 && nw(me, 20) !== null && nw(sameRole, 20) !== null) {
+        const d = nw(me, 20) - nw(sameRole, 20), lim = +pos >= 4 ? 1000 : 2000;   // supports have less gold, so a smaller gap matters
+        if (d >= lim) note(good, 0.6, 'Timing', `${d.toLocaleString()} more gold than ${tag(sameRole)} at 20 min`);
+        if (d <= -lim) note(bad, 0.6, 'Timing', `${(-d).toLocaleString()} less gold than ${tag(sameRole)} at 20 min`);
       }
-      if (at10(me, 'lh_t') !== null) pts.push(`Last hits / denies at 10 min: <b>${at10(me, 'lh_t')} / ${at10(me, 'dn_t') ?? 0}</b>${foe ? ` vs ${esc(heroOf(foe))} ${at10(foe, 'lh_t')} / ${at10(foe, 'dn_t') ?? 0}` : ''}.`);
+      if (at10(me, 'lh_t') !== null) pts.push(`Last hits / denies at 10 min: <b>${at10(me, 'lh_t')} / ${at10(me, 'dn_t') ?? 0}</b>${foe ? ` vs your lane opponent ${tag(foe)} ${at10(foe, 'lh_t')} / ${at10(foe, 'dn_t') ?? 0}` : ''}.`);
+      if (sameRole && nw(me, 20) !== null && nw(sameRole, 20) !== null && m.duration >= 1260) pts.push(`Gold at 20 min: <b>${nw(me, 20).toLocaleString()}</b> vs ${tag(sameRole)} ${nw(sameRole, 20).toLocaleString()}.`);
       if (me.lane_efficiency_pct != null) pts.push(`Lane efficiency: <b>${me.lane_efficiency_pct}%</b> of the gold a perfect lane gives by 10 min${me.lane_efficiency_pct < 50 && +pos <= 3 ? ' — low for a core' : ''}.`);
       if (me.lane_efficiency_pct != null && +pos <= 3) {
         if (me.lane_efficiency_pct >= 75) note(good, 0.5, 'Laning', `lane efficiency ${me.lane_efficiency_pct}%`);
@@ -237,21 +243,21 @@
       const core = (b.core_items || '').split(' > ').map((s) => s.replace(/ \(\d+m\)$/, '')).filter((n) => usual.has(n));
       for (const n of core) {
         const u = usual.get(n), t = bought.get(n);
-        if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) note(bad, 0.5, 'Items', `skipped ${esc(n)} (usual core)`); }
-        else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10) * ((D.itemCost[n] || 0) >= 1500 ? 1 : 0.4), 'Timing', `${esc(n)} ${Math.round(t / 60 - u.avg_minute)} min late`);
+        if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) note(bad, 0.5, 'Items', `skipped ${esc(n)} (bought in ${pct(+u.pick_rate, 0)} of pos ${pos} games)`); }
+        else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10) * ((D.itemCost[n] || 0) >= 1500 ? 1 : 0.4), 'Timing', `${esc(n)} at ${mmss(t)}, ${Math.round(t / 60 - u.avg_minute)} min after the pos ${pos} average (${Math.round(u.avg_minute)} min)`);
         else if (t !== null) onTime.push(n);
         if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) pts.push(`<b>${esc(n)}</b>: not bought. Usual for pos ${pos} at ${Math.round(u.avg_minute)} min (bought in ${pct(+u.pick_rate, 0)} of games).`); }
         else if (t !== null && t / 60 > +u.avg_minute + 3) pts.push(`<b>${esc(n)}</b>: ${Math.round(t / 60 - u.avg_minute)} min late (yours ${mmss(t)}, usual ${Math.round(u.avg_minute)}:00).`);
         else if (t !== null) pts.push(`<b>${esc(n)}</b>: on time or early (${mmss(t)}, usual ${Math.round(u.avg_minute)}:00). Good.`);
       }
-      if (onTime.length) note(good, 0.4 + 0.1 * onTime.length, 'Timing', `on time or early: ${onTime.map(esc).join(', ')}`);
+      if (onTime.length) note(good, 0.4 + 0.1 * onTime.length, 'Timing', `at or before the pos ${pos} average minute: ${onTime.map(esc).join(', ')}`);
       const odd = [...bought.keys()].filter((n) => usual.has(n) && +usual.get(n).lift < -0.02 && (D.itemCost[n] || 0) >= 2000);
       for (const n of odd) pts.push(`<b>${esc(n)}</b>: wins ${signed(+usual.get(n).lift)} less than usual for ${esc(hero)} pos ${pos}. Check if this game needed it.`);
       const counters = counterScores(hero, pos, allies, enemies, b).slice(0, 3);
       const missed = counters.filter(([it]) => !bought.has(it));
       const hit = counters.filter(([it]) => bought.has(it));
-      if (hit.length) note(good, 0.5, 'Items', `bought counter items: ${hit.map(([it]) => esc(it)).join(', ')}`);
-      if (missed.length) note(bad, 0.5 + 0.1 * missed.length, 'Items', `missed counters for this draft: ${missed.map(([it]) => esc(it)).join(', ')}`);
+      if (hit.length) note(good, 0.5, 'Items', `bought suggested counters: ${hit.map(([it]) => esc(it)).join(', ')}`);
+      if (missed.length) note(bad, 0.5 + 0.1 * missed.length, 'Items', `skipped suggested counters for this draft: ${missed.map(([it]) => esc(it)).join(', ')}`);
       if (hit.length) pts.push(`Counter items you bought: ${hit.map(([it]) => '<b>' + esc(it) + '</b>').join(', ')}.`);
       for (const [it, s] of missed) {
         const why = [...s.why].map(([r, hs]) => `${r} (${[...hs].join(', ')})`).join('; ');
