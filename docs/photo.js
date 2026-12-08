@@ -41,7 +41,7 @@
     if (refs) return refs;
     const [index, sheet] = await Promise.all([fetch('heroes/index.json').then((r) => r.json()), loadImg('heroes/sprite.jpg')]);
     const [tw, th] = index.tile;
-    refs = index.heroes.map((h, n) => {
+    refs = [...index.heroes, ...(index.skins || [])].map((h, n) => {
       const x = (n % index.cols) * tw, y = Math.floor(n / index.cols) * th;
       const a = [x + BOX[0] * tw, y + BOX[1] * th, (BOX[2] - BOX[0]) * tw, (BOX[3] - BOX[1]) * th];
       return { name: h.name, color: feat(sheet, ...a, false), gray: feat(sheet, ...a, true) };
