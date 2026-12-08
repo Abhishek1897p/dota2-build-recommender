@@ -36,6 +36,8 @@ function counterScores(hero, pos, allies, enemies, b, T = D) {   // T: tables wi
 function index(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); (m.get(k) || m.set(k, []).get(k)).push(r); } return m; }
 function bothKeys(rows, key) { const m = firstBy(rows, (r) => `${r.hero}|${r[key]}`); for (const r of rows) { const k = `${r.hero}|${r[key].replace(/ \(\d\)$/, '')}`; if (!m.has(k)) m.set(k, r); } return m; }
 function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { const k = keyFn(r); if (!m.has(k)) m.set(k, r); } return m; }
+// Finished boots by name (same rule as extractor/build.py is_boots): any of them fills the build's boots slot
+const isBoots = (n) => (/Boots/.test(n) && n !== 'Boots of Speed') || n === 'Power Treads' || n === 'Guardian Greaves';
 const mmss = (s) => `${s < 0 ? '-' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 
-if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss };
+if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss, isBoots };

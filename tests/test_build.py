@@ -52,6 +52,56 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(14 <= bf["avg_minute"] <= 16)
         self.assertNotIn("Tango", items)                    # consumables excluded
 
+    def boots_const(self):
+        raw = json.loads(json.dumps(CONST_RAW))
+        raw["item_ids"].update({"63": "power_treads", "50": "phase_boots", "48": "travel_boots",
+                                "609": "aghanims_shard", "41": "bottle"})
+        raw["items"].update({
+            "power_treads": {"dname": "Power Treads", "cost": 1400, "qual": "common", "created": True},
+            "phase_boots": {"dname": "Phase Boots", "cost": 1500, "qual": "common", "created": True},
+            "travel_boots": {"dname": "Boots of Travel", "cost": 2500, "qual": "common", "created": True},
+            "aghanims_shard": {"dname": "Aghanim's Shard", "cost": 1400, "qual": "rare"},
+            "bottle": {"dname": "Bottle", "cost": 675, "qual": "common"}})
+        return build.Constants(raw)
+
+    def test_boots_come_from_their_own_list(self):
+        const = self.boots_const()
+        games = self.base[0]
+        boots = [{"itemId": 63, "instance": 0, "time": 9, "matchCount": int(games * 0.8), "winCount": int(games * 0.4)},
+                 {"itemId": 63, "instance": 1, "time": 30, "matchCount": 500, "winCount": 250},   # second purchase: ignored
+                 {"itemId": 50, "instance": 0, "time": 8, "matchCount": int(games * 0.1), "winCount": int(games * 0.05)},
+                 {"itemId": 48, "instance": 0, "time": 31, "matchCount": int(games * 0.55), "winCount": int(games * 0.3)},
+                 {"itemId": 145, "instance": 0, "time": 15, "matchCount": 999999, "winCount": 1}]   # also in full list: not counted twice
+        items = build.item_rows(1, 1, STRATZ["items_1_1"], *self.base, const, boots=boots)
+        by = {r["item"]: r for r in items}
+        self.assertEqual(by["Power Treads"]["games"], int(games * 0.8))
+        self.assertEqual(by["Battle Fury"]["games"], 75510)
+        row = build.build_summary_row(self.hero_pos[0], items, [], [])
+        self.assertIn("Power Treads (9m)", row["core_items"])
+        self.assertNotIn("Phase Boots", row["core_items"] + " ".join(row[f"item_{n}"] for n in range(1, 11)))
+        self.assertIn("Boots of Travel (31m)", [row[f"item_{n}"] for n in range(1, 11)])   # late upgrade stays
+
+    def test_shard_and_bottle_count_as_build_items(self):
+        const = self.boots_const()
+        self.assertIn(609, const.build_item)
+        self.assertIn(41, const.build_item)
+
+    def test_hero_query_asks_for_boots_unless_told_not_to(self):
+        self.assertIn("b1: itemBootPurchase(heroId: 1, positionIds: [POSITION_1])", run.hero_query(1, [1, 2]))
+        self.assertNotIn("itemBootPurchase", run.hero_query(1, [1, 2], boots=False))
+
+    def test_hero_data_retries_without_boots(self):
+        calls = []
+        def fake(query):
+            calls.append(query)
+            if "itemBootPurchase" in query:
+                raise RuntimeError("STRATZ error: query too complex")
+            return {"heroStats": {"i1": []}}
+        with mock.patch.object(run.sources, "stratz", fake):
+            self.assertEqual(run.hero_data(7, [1]), {"i1": []})
+        self.assertEqual(len(calls), 2)
+        self.assertIn(7, run.BOOTS_SKIPPED)
+
     def test_skills_use_only_the_heros_own_abilities(self):
         skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)
         names = [r["ability"] for r in skills]

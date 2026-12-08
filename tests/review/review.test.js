@@ -173,3 +173,21 @@ test('summary shows every point that applies, with counts', () => {
     if (r.bad.length) assert.match(card, new RegExp(`What to improve \\(${r.bad.length}\\)`));
   }
 });
+
+test('other boots are not called a skipped core item', () => {
+  // Find a player who bought some boots, then make a different boots their core item
+  for (const [m, p, P] of everyone()) {
+    const hero = heroOf(p), pos = String(P[p.player_slot]);
+    const mine = (p.purchase_log || []).map((e) => T.itemByKey[e.key]).find((n) => n && vm.runInContext('isBoots', ctx)(n));
+    const b = T.build.find((r) => r.hero === hero && r.pos === pos);
+    if (!mine || !b) continue;
+    const other = mine === 'Arcane Boots' ? 'Phase Boots' : 'Arcane Boots';
+    const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, core_items: `${other} (8m) > ${r.core_items}` } : r)),
+      itemRows: [...T.itemRows, { hero, pos, item: other, pick_rate: '0.7', avg_minute: '8', lift: '0' }] };
+    const out = text(analyseMatch(m, p.player_slot, P, T2, abil).cards.join(' '));
+    assert.ok(!out.includes(`${other}: not bought`), out);
+    assert.ok(out.includes(`${mine} instead of ${other}`));
+    return;
+  }
+  assert.fail('no saved match has a player with boots in the purchase log');
+});

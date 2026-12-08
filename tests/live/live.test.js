@@ -51,3 +51,13 @@ test('the next-item line names the position and its average', () => {
   assert.match(nextItemText(a), /^Next core item: .+ pos 4 players finish it around \d+ min/);
   assert.equal(nextItemText(liveAdvice({ ...state, hero: '' }, T, '4')), 'Waiting for your hero…');
 });
+
+test('any boots fill a boots core item', () => {
+  const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
+  const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, core_items: 'Arcane Boots (9m) > ' + r.core_items } : r)) };
+  const without = liveAdvice({ ...state, items: [], backpack: [], bought: {} }, T2, '4');
+  assert.equal(without.core[0].item, 'Arcane Boots');
+  assert.notEqual(without.core[0].state, 'done');
+  const withPhase = liveAdvice({ ...state, items: ['phase_boots'], bought: { phase_boots: 400 } }, T2, '4');
+  assert.deepEqual([withPhase.core[0].item, withPhase.core[0].state, withPhase.core[0].at], ['Phase Boots', 'done', 400]);
+});

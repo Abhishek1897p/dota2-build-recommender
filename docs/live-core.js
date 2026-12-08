@@ -26,6 +26,8 @@ function liveAdvice(s, T, pos) {
   const core = (b ? (b.core_items || '').split(' > ').map((x) => x.replace(/ \(\d+m\)$/, '')).filter(Boolean) : []).map((item) => {
     const avg = usual.has(item) ? usual.get(item) : null;
     if (have.has(item) || boughtAt.has(item)) return { item, avg, at: boughtAt.has(item) ? boughtAt.get(item) : null, state: 'done' };
+    const alt = isBoots(item) && [...have, ...boughtAt.keys()].find(isBoots);   // other boots fill the boots slot
+    if (alt) return { item: alt, avg, at: boughtAt.has(alt) ? boughtAt.get(alt) : null, state: 'done' };
     const st = avg === null ? 'later' : min > avg + 3 ? 'late' : min >= avg - 3 ? 'due' : 'later';
     return { item, avg, at: null, state: st };
   });

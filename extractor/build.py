@@ -14,6 +14,9 @@ MIN_ITEM_GAMES = 30
 MIN_ITEM_PICK_RATE = 0.02  # item bought in at least 2% of the hero's games at that position
 MIN_MATCHUP_GAMES = 50
 CORE_ITEMS = 6
+BOOTS_UPGRADE_GAP = 10    # a second boots item (e.g. Travel) stays in the build only if bought 10+ min after the main one
+# Bought as finished items but too cheap or not "assembled" to pass the build-item rule below
+EXTRA_BUILD_ITEMS = {"aghanims_shard", "bottle", "moon_shard", "gem"}
 BUILD_ITEM_COLUMNS = 10   # item_1 .. item_10 in build.csv, in buy order
 CONFIDENCE_RANK = {"Low": 0, "Medium": 1, "High": 2}
 
@@ -34,7 +37,7 @@ class Constants:
             # Build items: assembled items plus expensive standalone ones
             # (Blink Dagger etc). Excludes consumables and cheap components.
             cost = info.get("cost") or 0
-            if info.get("qual") != "consumable" and (info.get("created") or cost >= 2000):
+            if key in EXTRA_BUILD_ITEMS or (info.get("qual") != "consumable" and (info.get("created") or cost >= 2000)):
                 self.build_item.add(item_id)
 
         self.ability_name, ids_for_key = {}, defaultdict(list)
@@ -181,14 +184,23 @@ def hero_pos_rows(stats, const):
     return rows
 
 
-def item_rows(hero, pos, purchases, base_games, base_wins, const):
+def is_boots(name):
+    """Finished boots by name: Phase Boots, Power Treads, Guardian Greaves, ...
+    (plain Boots of Speed is a component, not a boots choice)."""
+    return ("Boots" in name and name != "Boots of Speed") or name in ("Power Treads", "Guardian Greaves")
+
+
+def item_rows(hero, pos, purchases, base_games, base_wins, const, boots=()):
     """purchases: rows of heroStats.itemFullPurchase for one hero and position.
+    boots: rows of heroStats.itemBootPurchase (STRATZ leaves boots out of
+    itemFullPurchase); an item in both lists is counted from purchases only.
 
     Only the first purchase of an item counts (instance 0). STRATZ splits each
     item by purchase minute, so games are summed and the minute is averaged.
     """
+    in_full = {r["itemId"] for r in purchases}
     games, wins, minute_sum = defaultdict(int), defaultdict(int), defaultdict(float)
-    for r in purchases:
+    for r in list(purchases) + [r for r in boots if r["itemId"] not in in_full]:
         item = r["itemId"]
         if r.get("instance", 0) != 0 or item not in const.build_item:
             continue
@@ -364,6 +376,17 @@ def split_rows(rows, parts):
     return [rows[i * size:(i + 1) * size] for i in range(parts)]
 
 
+def one_boots(items):
+    """Keep only the most-bought boots (plus a later upgrade such as Travel),
+    so two alternative boots never both take a build slot."""
+    boots = sorted((r for r in items if is_boots(r["item"])), key=lambda r: -r["pick_rate"])
+    if not boots:
+        return items
+    main = boots[0]
+    drop = {id(r) for r in boots[1:] if r["avg_minute"] < main["avg_minute"] + BOOTS_UPGRADE_GAP}
+    return [r for r in items if id(r) not in drop]
+
+
 def build_summary_row(base, items, skills, talents, patch=""):
     """One readable row per hero and position: the recommended build.
 
@@ -371,6 +394,7 @@ def build_summary_row(base, items, skills, talents, patch=""):
     usually bought (average purchase minute).
     build_confidence: the weakest confidence among those items.
     """
+    items = one_boots(items)
     top = sorted(items, key=lambda r: -r["pick_rate"])[:BUILD_ITEM_COLUMNS]
     top.sort(key=lambda r: r["avg_minute"])
     core = sorted(items, key=lambda r: -r["pick_rate"])[:CORE_ITEMS]

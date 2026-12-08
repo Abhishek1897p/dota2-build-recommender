@@ -146,7 +146,12 @@ function analyseMatch(m, mySlot, P, T, abil) {
     const onTime = [];
     const core = (b.core_items || '').split(' > ').map((s) => s.replace(/ \(\d+m\)$/, '')).filter((n) => usual.has(n));
     for (const n of core) {
-      const u = usual.get(n), t = bought.get(n);
+      const u = usual.get(n);
+      // Other boots fill the boots slot: compare their timing to the usual boots minute instead of calling it skipped
+      const alt = isBoots(n) && !bought.has(n) ? [...bought.keys()].find(isBoots) : null;
+      if (alt) pts.push(`<b>${esc(alt)}</b> instead of ${esc(n)} (the usual boots for pos ${pos}, ${pct(+u.pick_rate, 0)} of games).`);
+      const t = alt ? bought.get(alt) : bought.get(n);
+      if (alt) { if (t !== null && t / 60 > +u.avg_minute + 3) pts.push(`<b>${esc(alt)}</b>: at ${mmss(t)}, ${Math.round(t / 60 - u.avg_minute)} min after the usual boots minute (${Math.round(u.avg_minute)} min).`); continue; }
       if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) note(bad, 0.5, 'Items', `skipped ${esc(n)} (bought in ${pct(+u.pick_rate, 0)} of pos ${pos} games)`); }
       else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10) * ((T.itemCost[n] || 0) >= 1500 ? 1 : 0.4), 'Timing', `${esc(n)} at ${mmss(t)}, ${Math.round(t / 60 - u.avg_minute)} min after the pos ${pos} average (${Math.round(u.avg_minute)} min)`);
       else if (t !== null && t / 60 <= +u.avg_minute + 1) onTime.push(n);   // 1-3 min after the average: neither good nor bad
