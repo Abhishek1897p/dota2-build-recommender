@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
 import draft  # noqa: E402
+import hero_files  # noqa: E402
 import rules  # noqa: E402
 import sources  # noqa: E402
 
@@ -246,6 +247,8 @@ def main():
                 write_csv(os.path.join(out_dir, f"{name}_{n}.csv"), part, fields)
         else:
             write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
+
+    hero_files.write(out_dir, BRACKETS)
 
     report = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),

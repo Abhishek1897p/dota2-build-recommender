@@ -258,3 +258,21 @@ class SharedTalentTierTests(unittest.TestCase):
                               {"id": 2, "talents": [{"abilityId": 99, "slot": 2}]}])
         self.assertEqual((c.tier_of(1, 99), c.tier_of(2, 99)), (10, 15))
         self.assertIsNone(c.tier_of(1, 12345))
+
+
+class HeroFilesTests(unittest.TestCase):
+    def test_rows_split_by_hero_and_parts_joined(self):
+        import tempfile
+        import hero_files
+        d = tempfile.mkdtemp()
+        def w(name, text):
+            open(os.path.join(d, name), "w").write(text)
+        w("matchup_1.csv", "hero,enemy_pick,lift\nAxe,Lion (4),0.1\n")
+        w("matchup_2.csv", "hero,enemy_pick,lift\nLion,Axe (3),-0.1\nAxe,Zeus (2),0.2\n")
+        w("rule_counters.csv", "enemy_pick,enemy_hero,item\nAxe (3),Axe,BKB\n")
+        w("build_divine_immortal.csv", "hero,pos\nAxe,3\n")
+        self.assertEqual(hero_files.write(d, ["DIVINE_IMMORTAL"]), 2)
+        axe = json.load(open(os.path.join(d, "hero", "axe.json")))
+        self.assertEqual(axe["matchup"].splitlines(), ["hero,enemy_pick,lift", "Axe,Lion (4),0.1", "Axe,Zeus (2),0.2"])
+        self.assertIn("BKB", axe["rule_counters"])
+        self.assertEqual(json.load(open(os.path.join(d, "hero", "axe_divine_immortal.json"))), {"build": "hero,pos\nAxe,3\n"})

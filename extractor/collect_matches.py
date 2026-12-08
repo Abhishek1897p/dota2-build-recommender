@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
 import draft  # noqa: E402
+import hero_files  # noqa: E402
 import run  # noqa: E402
 import sources  # noqa: E402
 
@@ -49,6 +50,7 @@ def main():
     run.write_csv(os.path.join(out_dir, "picks.csv"), draft.pick_list(matches, const))
     for name, rows in zip(("talent_vs_draft", "skill_vs_draft", "skill_order"), draft.choice_rows(matches, const)):
         run.write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
+    hero_files.write(out_dir, run.BRACKETS)
 
     report_path = os.path.join(out_dir, "last_run.json")
     report = json.load(open(report_path, encoding="utf-8")) if os.path.exists(report_path) else {}
