@@ -21,7 +21,7 @@ func cfgPath(dota string) string {
 // (heartbeat). Only the sections we use are switched on. "auth" carries the
 // random token, so the helper ignores anything that does not come from Dota.
 func cfgText(port int, token string) string {
-	return fmt.Sprintf(`"Dota 2 Build Recommender helper"
+	return fmt.Sprintf(`"Itemancer helper"
 {
 	"uri"           "http://127.0.0.1:%d/gsi"
 	"timeout"       "5.0"

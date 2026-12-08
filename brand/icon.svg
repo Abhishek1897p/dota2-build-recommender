@@ -1,14 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Source for every app icon (web + Android): "Rune + slots". Keep artwork inside the
-       middle 66% so Android masks never cut it. After editing: python tools/make_icons.py -->
-  <defs><radialGradient id="glow" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3a1410"/><stop offset="1" stop-color="#0e0a09"/></radialGradient></defs>
-  <rect width="512" height="512" fill="url(#glow)"/>
-  <g fill="none" stroke="#5c4a36" stroke-width="9">
-    <rect x="118" y="292" width="76" height="76" rx="10"/><rect x="218" y="292" width="76" height="76" rx="10"/><rect x="318" y="292" width="76" height="76" rx="10"/>
-  </g>
-  <rect x="218" y="292" width="76" height="76" rx="10" fill="#e8b04a" opacity=".25"/>
-  <path d="M256 92 L322 188 L256 284 L190 188 Z" fill="#e8b04a"/>
-  <path d="M256 92 L322 188 L256 188 Z" fill="#f7d27c"/>
-  <path d="M190 188 L256 284 L256 188 Z" fill="#b97f26"/>
-  <path d="M256 128 L296 188 L256 248 L216 188 Z" fill="none" stroke="#7d1d16" stroke-width="8"/>
+  <!-- Source for every app icon (web, Android, Windows helper, Store): Itemancer "Forged I" - an angular I in gold
+       with a glowing item slot set into it. Keep artwork inside the middle 66% so Android masks never cut it.
+       After editing: python tools/make_icons.py -->
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#1c1f26"/><stop offset=".7" stop-color="#0b0d11"/><stop offset="1" stop-color="#050607"/></radialGradient>
+    <linearGradient id="goldL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe3a1"/><stop offset=".45" stop-color="#d9a441"/><stop offset="1" stop-color="#7a5418"/></linearGradient>
+    <linearGradient id="goldR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58f2e"/><stop offset="1" stop-color="#5b3c0e"/></linearGradient>
+    <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9ff7ff"/><stop offset=".55" stop-color="#2fb7c9"/><stop offset="1" stop-color="#2fb7c9" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="150" fill="url(#core)" opacity=".18"/>
+  <!-- top bar -->
+  <path d="M150 112 L362 112 L338 150 L174 150 Z" fill="url(#goldL)"/>
+  <path d="M256 112 L362 112 L338 150 L256 150 Z" fill="url(#goldR)" opacity=".55"/>
+  <!-- bottom bar -->
+  <path d="M174 362 L338 362 L362 400 L150 400 Z" fill="url(#goldL)"/>
+  <path d="M256 362 L338 362 L362 400 L256 400 Z" fill="url(#goldR)" opacity=".55"/>
+  <!-- stem, split by a lit slot -->
+  <path d="M222 150 L290 150 L284 214 L228 214 Z" fill="url(#goldL)"/>
+  <path d="M256 150 L290 150 L284 214 L256 214 Z" fill="url(#goldR)" opacity=".55"/>
+  <path d="M228 298 L284 298 L290 362 L222 362 Z" fill="url(#goldL)"/>
+  <path d="M256 298 L284 298 L290 362 L256 362 Z" fill="url(#goldR)" opacity=".55"/>
+  <rect x="218" y="222" width="76" height="68" rx="6" fill="#06222a" stroke="#e7c06a" stroke-width="5"/>
+  <rect x="226" y="230" width="60" height="52" rx="3" fill="url(#core)"/>
+  <path d="M256 238 L270 256 L256 274 L242 256 Z" fill="#e9feff"/>
 </svg>

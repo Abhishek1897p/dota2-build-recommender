@@ -50,7 +50,7 @@ jobs:
         run: |
           go install github.com/tc-hib/go-winres@v0.3.3
           "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
-            --product-name "Dota 2 Build Recommender helper" --file-description "Dota 2 Build Recommender helper" \
+            --product-name "Itemancer helper" --file-description "Itemancer helper for Dota 2" \
             --product-version "${{ inputs.version || '0.0.0' }}" --file-version "${{ inputs.version || '0.0.0' }}"
           ls -l *.syso
       - name: Build the Windows .exe
@@ -75,7 +75,7 @@ jobs:
         run: |
           sum=$(cut -d' ' -f1 dist/Dota2BuildsHelper.exe.sha256)
           cat > notes.md <<EOF
-          Windows helper for the Dota 2 Build Recommender's Live tab.
+          Windows helper for Itemancer's Live tab (Dota 2).
 
           SHA-256: \`$sum\`
 

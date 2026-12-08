@@ -1,6 +1,6 @@
 {
-  "name": "Dota 2 Build Recommender",
-  "short_name": "Dota Builds",
+  "name": "Itemancer – Dota 2 builds",
+  "short_name": "Itemancer",
   "description": "Item, skill and talent builds for your hero, position and draft.",
   "start_url": "./",
   "scope": "./",

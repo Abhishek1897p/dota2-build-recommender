@@ -1,4 +1,4 @@
-// Dota 2 Build Recommender helper: reads your live game through Dota's Game
+// Itemancer helper: reads your live game through Dota's Game
 // State Integration and sends a small summary to your phone through the relay.
 package main
 
@@ -62,7 +62,7 @@ func main() {
 	}
 	go h.sender(nil)
 	status := fmt.Sprintf("http://127.0.0.1:%d/", port)
-	fmt.Printf("Dota 2 Build Recommender helper %s\nStatus page: %s\nKeep this window open while you play. Close it to stop.\n", version, status)
+	fmt.Printf("Itemancer helper %s\nStatus page: %s\nKeep this window open while you play. Close it to stop.\n", version, status)
 	if !*noBrowser {
 		openBrowser(status)
 	}

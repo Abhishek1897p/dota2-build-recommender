@@ -1,4 +1,4 @@
-# Dota 2 Build Recommender
+# Itemancer – Dota 2 build recommender
 
 A free public dashboard that recommends item and skill builds for a Dota 2 hero,
 based on its position, its teammates and the enemy heroes.

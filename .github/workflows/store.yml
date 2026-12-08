@@ -29,7 +29,7 @@ jobs:
           go test ./...
           go install github.com/tc-hib/go-winres@v0.3.3
           "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
-            --product-name "Dota 2 Build Recommender helper" --file-description "Dota 2 Build Recommender helper" \
+            --product-name "Itemancer helper" --file-description "Itemancer helper for Dota 2" \
             --product-version "${{ inputs.version }}" --file-version "${{ inputs.version }}"
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
       - uses: actions/upload-artifact@v4
