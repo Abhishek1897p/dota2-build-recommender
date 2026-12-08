@@ -59,6 +59,13 @@
     renderPlayers();
   }
   document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-match]'); if (b) select(b.dataset.match); });
+  // "Check again" on an unparsed match: reload every pasted ID (unparsed ones are fetched again), then reopen that match and player
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-recheck]'); if (!b) return;
+    const id = b.dataset.recheck, me = rv.me;
+    await load($('rvId').value || id);
+    if (rv.matches.has(id)) { select(id); if (me !== null) { rv.me = me; renderPlayers(); analyse(); } }
+  });
 
   // Ask OpenDota to parse the replay; it takes a few minutes.
   async function requestParse(id) {
@@ -176,6 +183,10 @@
       if (+pos >= 4) pts.push(`Wards: <b>${me.obs_placed || 0}</b> observers, <b>${me.sen_placed || 0}</b> sentries · ${me.camps_stacked || 0} camps stacked.`);
       if (me.buyback_count) pts.push(`Buybacks used: ${me.buyback_count}.`);
       cards.push(`<div class="card"><h2>Laning and fights</h2>${pts.map((p) => `<div class="rvpoint">${p}</div>`).join('')}</div>`);
+    } else {
+      // Unparsed: say why the card is missing instead of leaving it out silently
+      cards.push(`<div class="card"><h2>Laning and fights</h2><p class="muted" style="margin:0;font-size:13px">Needs a parsed replay (last hits at 10 min, deaths, wards). OpenDota has not parsed match ${m.match_id} yet; a parse was requested. Parsing usually takes 5–10 minutes, longer at busy times.</p>
+        <p style="margin:10px 0 0"><button class="chip" data-recheck="${m.match_id}" aria-pressed="true">Check again</button></p></div>`);
     }
 
     // 3. Items: timings against the usual minute, missing core items, draft counters not bought
