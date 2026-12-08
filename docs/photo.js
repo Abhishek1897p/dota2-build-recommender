@@ -59,11 +59,15 @@
     }));
   }
 
-  function matchSlot(img, [x0, y0, w, h]) {
+  const STEPS = {   // how far to look around each slot: a screenshot lines up, a photo doesn't
+    exact: { dx: [-0.04, 0, 0.04], dy: [-0.04, 0, 0.04], z: [0.94, 1, 1.06] },
+    loose: { dx: [-0.16, -0.08, 0, 0.08, 0.16], dy: [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36], z: [0.85, 1, 1.15] },
+  };
+  function matchSlot(img, [x0, y0, w, h], steps = STEPS.exact) {
     const gray = saturation(img, x0, y0, w, h) < 0.12;   // dead heroes are shown in grey
     const best = new Float32Array(refs.length).fill(-2);
     const cx0 = (BOX[0] + BOX[2]) / 2, cy0 = (BOX[1] + BOX[3]) / 2;
-    for (const dx of [-0.04, 0, 0.04]) for (const dy of [-0.04, 0, 0.04]) for (const z of [0.94, 1, 1.06]) {
+    for (const dx of steps.dx) for (const dy of steps.dy) for (const z of steps.z) {
       const hw = (BOX[2] - BOX[0]) / 2 * z, hh = (BOX[3] - BOX[1]) / 2 * z;
       const f = feat(img, x0 + (cx0 + dx - hw) * w, y0 + (cy0 + dy - hh) * h, 2 * hw * w, 2 * hh * h, gray);
       refs.forEach((r, k) => { const v = gray ? r.gray : r.color; let s = 0; for (let i = 0; i < f.length; i++) s += f[i] * v[i]; if (s > best[k]) best[k] = s; });
@@ -132,14 +136,20 @@
     return null;
   }
 
-  async function detect(img) {
+  // Slots inside a box the user drew around the hero bar (first hero to last hero).
+  function slotsInBox(L, [bx, by, bw, bh]) {
+    const left = L.rad, right = L.dire + 4 * L.step + L.w, s = bw / (right - left);
+    return ['rad', 'dire'].flatMap((side) => [0, 1, 2, 3, 4].map((i) => [bx + (L[side] + L.step * i - left) * s, by, L.w * s, bh]));
+  }
+
+  async function detect(img, box) {
     await loadRefs();
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
     let out = null;
     for (const [layout, L] of Object.entries(LAYOUTS)) {
-      const boxes = slots(W, H, L);
+      const boxes = box ? slotsInBox(L, box) : slots(W, H, L);
       if (boxes.some(([x, , w]) => x < 0 || x + w > W)) continue;
-      const found = boxes.map((bx) => ({ ...matchSlot(img, bx), box: bx }));
+      const found = boxes.map((bx) => ({ ...matchSlot(img, bx, box ? STEPS.loose : STEPS.exact), box: bx }));
       const total = found.reduce((t, f) => t + f.score, 0);
       if (!out || total > out.total) out = { layout, total, found };
     }
@@ -188,20 +198,55 @@
     if (!dlg.open) dlg.showModal();
   }
 
+  const msg = (t) => { document.getElementById('photoMsg').textContent = t; };
+  const readBtn = document.getElementById('photoRead'), useBtn = document.getElementById('photoUse');
+
   async function run(blob) {
-    document.getElementById('photoMsg').textContent = 'Reading the screenshot…';
+    msg('Reading the picture…');
     document.getElementById('photoTeams').innerHTML = '';
+    readBtn.hidden = true; useBtn.hidden = false;
     if (!dlg.open) dlg.showModal();
     const url = URL.createObjectURL(blob);
     try {
       const img = await loadImg(url);
       current = await detect(img);
-      if (!current) { document.getElementById('photoMsg').textContent = 'Could not find the hero bar. Use a full, uncropped screenshot (Steam: F12).'; return; }
+      // A photo of a monitor (or an odd screen size) doesn't line up: ask where the bar is.
+      if (!current || current.total / 10 < 0.6) { markBar(img); return; }
       show(img, current);
       markMe(img, current);
     } catch (e) {
-      document.getElementById('photoMsg').textContent = 'Could not read this picture. Try a PNG or JPG screenshot.';
+      msg('Could not read this picture. Try a PNG or JPG.');
     } finally { URL.revokeObjectURL(url); }
+  }
+
+  // Let the user drag a box around the 10 hero pictures, then read inside it.
+  function markBar(img) {
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const c = Object.assign(document.createElement('canvas'), { id: 'barCanvas', width: Math.min(W, 1600) });
+    c.height = Math.round(H * c.width / W);
+    const g = c.getContext('2d'), k = W / c.width;
+    let box = null, start = null;
+    const draw = () => {
+      g.drawImage(img, 0, 0, c.width, c.height);
+      if (box) { g.strokeStyle = '#f2a541'; g.lineWidth = Math.max(2, c.width / 400); g.strokeRect(...box); }
+    };
+    const at = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+    c.addEventListener('pointerdown', (e) => { start = at(e); c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', (e) => {
+      if (!start) return; const [x, y] = at(e);
+      box = [Math.min(x, start[0]), Math.min(y, start[1]), Math.abs(x - start[0]), Math.abs(y - start[1])]; draw();
+    });
+    c.addEventListener('pointerup', () => { start = null; readBtn.hidden = !(box && box[2] > 20 && box[3] > 5); });
+    const teams = document.getElementById('photoTeams'); teams.innerHTML = ''; teams.append(c); draw();
+    msg('Couldn’t find the hero bar by itself. Drag a box around the 10 hero pictures at the top (first hero to last hero), then tap “Read this bar”.');
+    useBtn.hidden = true; readBtn.hidden = true;
+    readBtn.onclick = async () => {
+      if (!box) return;
+      readBtn.hidden = true; msg('Reading the bar…');
+      current = await detect(img, box.map((v) => v * k));
+      useBtn.hidden = false;
+      show(img, current);
+    };
   }
 
   async function markMe(img, res) {
@@ -232,8 +277,11 @@
     dlg.close(); writeHash(); renderSlots(); refresh();
   }
 
+  const cam = document.getElementById('photoCam'), camBtn = document.getElementById('photoCamBtn');
+  camBtn.hidden = !matchMedia('(pointer: coarse)').matches;   // phones and tablets
   document.getElementById('photoBtn').addEventListener('click', () => file.click());
-  file.addEventListener('change', () => { if (file.files[0]) run(file.files[0]); file.value = ''; });
+  camBtn.addEventListener('click', () => cam.click());
+  for (const input of [file, cam]) input.addEventListener('change', () => { if (input.files[0]) run(input.files[0]); input.value = ''; });
   document.getElementById('photoUse').addEventListener('click', apply);
   document.getElementById('photoCancel').addEventListener('click', () => dlg.close());
   document.addEventListener('paste', (ev) => {

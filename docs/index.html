@@ -98,6 +98,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .prow .me{font-size:12px;white-space:nowrap}
 .prow .chk{font-size:11px;color:#f2a541;border:1px solid #6b5326;border-radius:6px;padding:1px 6px}
 .prow.unsure select[data-f=hero]{border-color:#a8792a}
+#barCanvas{width:100%;height:auto;touch-action:none;border-radius:8px;cursor:crosshair;display:block}
 .dlg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .dlg-top input{flex:1 1 220px;height:40px;border-radius:8px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;padding:0 12px}
 .chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#182028;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
@@ -162,7 +163,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </header>
 
 <main>
-  <div class="photobar"><button class="chip" id="photoBtn">📷 Fill from screenshot</button><span class="muted">or paste one (Ctrl+V). It stays on your device.</span><input type="file" id="photoFile" accept="image/*" hidden></div>
+  <div class="photobar"><button class="chip" id="photoBtn">🖼️ Fill from screenshot</button><button class="chip" id="photoCamBtn" hidden>📷 Take photo</button><span class="muted">or paste one (Ctrl+V). It stays on your device.</span><input type="file" id="photoFile" accept="image/*" hidden><input type="file" id="photoCam" accept="image/*" capture="environment" hidden></div>
   <section class="draft" aria-label="Draft">
     <div class="team ours"><div class="label">Your team</div><div class="slots" id="ours"></div></div>
     <div class="vs">VS</div>
@@ -211,7 +212,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <h2 id="photoTitle" style="margin:0 0 6px;font-size:18px">Check the heroes</h2>
   <p class="muted" id="photoMsg" style="margin:0 0 10px;font-size:13px"></p>
   <div id="photoTeams" class="pteams"></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="chip" id="photoCancel">Cancel</button><button class="chip" id="photoUse" aria-pressed="true">Use this draft</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="chip" id="photoCancel">Cancel</button><button class="chip" id="photoRead" aria-pressed="true" hidden>Read this bar</button><button class="chip" id="photoUse" aria-pressed="true">Use this draft</button></div>
 </dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div class="dlg-top">
