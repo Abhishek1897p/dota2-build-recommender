@@ -5,7 +5,7 @@ name: Keep scheduled jobs on
 # each workflow through the API resets that timer, without adding commits.
 on:
   schedule:
-    - cron: "37 7 * * 1"      # every Monday 07:37 UTC
+    - cron: "37 7 * * 1"      # every Monday 07:37 UTC; odd weeks are skipped below
   workflow_dispatch:
 
 permissions:
@@ -16,10 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Cron has no "every other week", so scheduled runs act on even ISO weeks
+      # only (every other Monday). A manual run always goes ahead.
       - name: Re-enable every workflow
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          week=$((10#$(date -u +%V)))
+          if [ "${{ github.event_name }}" = schedule ] && [ $((week % 2)) -eq 1 ]; then
+            echo "Week $week is odd: skipping (runs every other Monday)"; exit 0
+          fi
           for wf in extract.yml collect.yml portraits.yml keepalive.yml; do
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" && echo "enabled $wf"
           done
