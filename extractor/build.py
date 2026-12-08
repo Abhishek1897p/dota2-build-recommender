@@ -48,14 +48,20 @@ class Constants:
         self.current_patch = patches[-1]["name"] if patches else ""
 
         # Each hero's own skills, and its talents with their tier (10/15/20/25)
-        self.hero_skills, self.talent_tier = {}, {}
+        # talent_tier is any hero's tier for an id; hero_talent_tier is per hero,
+        # because shared ids (e.g. "+200 Health") sit at different tiers per hero.
+        self.hero_skills, self.talent_tier, self.hero_talent_tier = {}, {}, {}
+        self.talent_heroes = set()
         for h in raw["heroes"].values():
             info = raw["hero_abilities"].get(h.get("name"), {})
             self.hero_skills[int(h["id"])] = {
                 a for key in info.get("abilities", []) if key != "generic_hidden" for a in ids_for_key[key]}
             for t in info.get("talents", []):
+                tier = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
                 for a in ids_for_key[t["name"]]:
-                    self.talent_tier[a] = {1: 10, 2: 15, 3: 20, 4: 25}.get(t.get("level"))
+                    self.talent_tier[a] = tier
+                    self.hero_talent_tier[(int(h["id"]), a)] = tier
+                    self.talent_heroes.add(int(h["id"]))
 
     def add_stratz_talents(self, heroes):
         """Use STRATZ's own talent list where its ability ids differ from
@@ -70,8 +76,20 @@ class Constants:
                     continue
                 if a not in self.talent_tier:
                     added += 1
-                self.talent_tier[a] = (10, 15, 20, 25)[slot // 2]
+                tier = (10, 15, 20, 25)[slot // 2]
+                self.talent_tier[a] = tier
+                if h.get("id") is not None:
+                    self.hero_talent_tier[(int(h["id"]), a)] = tier
+                    self.talent_heroes.add(int(h["id"]))
         return added
+
+    def tier_of(self, hero, a):
+        """Talent tier of ability a for this hero (None if not its talent).
+        Falls back to the shared table only for heroes with no own list."""
+        t = self.hero_talent_tier.get((hero, a))
+        if t or hero in self.talent_heroes:
+            return t
+        return self.talent_tier.get(a)
 
     def add_stratz_ability_names(self, abilities):
         """Talent names from STRATZ for ids dotaconstants names differently."""
@@ -240,10 +258,10 @@ def talent_rows(hero, pos, min_levels, const):
     picks = defaultdict(lambda: [0, 0])
     for r in min_levels:
         a = r.get("abilityId")
-        if const.talent_tier.get(a):
+        if const.tier_of(hero, a):
             picks[a][0] += r.get("matchCount") or 0
             picks[a][1] += r.get("winCount") or 0
-    tiered = [(const.talent_tier[a], a, g, w) for a, (g, w) in picks.items()]
+    tiered = [(const.tier_of(hero, a), a, g, w) for a, (g, w) in picks.items()]
     tier_games = defaultdict(int)
     for tier, _, g, _ in tiered:
         tier_games[tier] += g

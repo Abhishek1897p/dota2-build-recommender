@@ -236,11 +236,11 @@ def choice_rows(matches, const):
                 continue
             _, p, side, _, _ = me
             skills = const.hero_skills.get(h, set())
-            choices = {(f"talent {const.talent_tier[a]}", a) for a in order if a in const.talent_tier}
+            choices = {(f"talent {const.tier_of(h, a)}", a) for a in order if const.tier_of(h, a)}
             mf = max_first(order, skills)
             if mf:
                 choices.add(("max first", mf))
-            first10 = [a for a in order if a in skills or a in const.talent_tier][:10]
+            first10 = [a for a in order if a in skills or const.tier_of(h, a)][:10]
             if len(first10) == 10:
                 orders[(h, p, tuple(first10))] += 1
             for kind, c in choices:

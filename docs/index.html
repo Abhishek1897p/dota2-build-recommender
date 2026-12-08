@@ -367,7 +367,7 @@ function renderAll() {
   const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
   const tiers = [...new Set(tal.map((t) => t.tier))].sort((x, y) => y - x);
   $('talents').innerHTML = tiers.length ? tiers.map((tier) => {
-    const opts = tal.filter((t) => t.tier === tier).sort((x, y) => y.pick_rate_in_tier - x.pick_rate_in_tier);
+    const opts = tal.filter((t) => t.tier === tier).sort((x, y) => y.pick_rate_in_tier - x.pick_rate_in_tier).slice(0, 2);
     const bestWr = Math.max(...opts.map((o) => +o.win_rate));
     return `<div class="tier"><b>${tier}</b>${opts.map((o) => {
       const others = opts.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;

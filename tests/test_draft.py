@@ -116,7 +116,7 @@ if __name__ == "__main__":
 
 class ChoiceTests(unittest.TestCase):
     def talents(self):
-        t10 = sorted(a for a, tier in CONST.talent_tier.items() if tier == 10)
+        t10 = sorted(a for (h, a), tier in CONST.hero_talent_tier.items() if h == AM and tier == 10)
         return t10[0], t10[1]
 
     def test_parse_and_merge_keep_skill_orders(self):

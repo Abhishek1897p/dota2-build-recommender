@@ -248,3 +248,13 @@ class SourcesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharedTalentTierTests(unittest.TestCase):
+    def test_shared_talent_id_uses_each_heroes_own_tier(self):
+        c = build.Constants.__new__(build.Constants)
+        c.talent_tier, c.hero_talent_tier, c.talent_heroes = {}, {}, set()
+        c.add_stratz_talents([{"id": 1, "talents": [{"abilityId": 99, "slot": 0}]},
+                              {"id": 2, "talents": [{"abilityId": 99, "slot": 2}]}])
+        self.assertEqual((c.tier_of(1, 99), c.tier_of(2, 99)), (10, 15))
+        self.assertIsNone(c.tier_of(1, 12345))
