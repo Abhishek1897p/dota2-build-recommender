@@ -1,0 +1,52 @@
+name: Test and publish site
+
+# Publishes docs/ to GitHub Pages, but only after the tests pass. If a test
+# fails, publishing is skipped and the site keeps the last good version.
+# (Settings -> Pages -> Source is "GitHub Actions" for this to take effect.)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false   # let a publish finish; the next push publishes after it
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Match review tests (saved matches)
+        run: node --test "tests/review/*.test.js"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Extractor tests
+        run: python -m unittest discover -s tests
+
+  deploy:
+    needs: test               # no publish unless every test passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write            # publish to Pages
+      id-token: write         # prove the publish comes from this repo
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4
