@@ -373,8 +373,8 @@ function renderAll() {
       const others = opts.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;
       const best = opts.length > 1 && +o.win_rate === bestWr;
       return `<div class="topt${best ? ' best' : ''}"><div>${esc(o.talent)}${o === opts[0] ? '<span class="tag">Most picked</span>' : ''}</div>
-        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · <span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span> · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `winners pick it <span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span> vs usual`}</div>` : ''}</div>`;
-    }).join('')}</div>`;
+        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · ${others.length ? `<span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span>` : 'no data for the other option'} · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `winners pick it <span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span> vs usual`}</div>` : ''}</div>`;
+    }).join('')}${opts.length === 1 ? '<div class="topt muted" style="font-size:12px;align-self:center">Other option: no data from STRATZ yet</div>' : ''}</div>`;
   }).join('') + (tiers.includes('10') ? '' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Level 10: STRATZ has no level-10 talent data for this hero right now.</p>') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Lift = this talent\u2019s win rate minus the other choice in the same tier. Talents are often picked because the game is already going well or badly, so treat lift as a hint, not proof.</p>' : '–';
 
   // Matchups + draft win chance (log-odds: base + every pairing's change)

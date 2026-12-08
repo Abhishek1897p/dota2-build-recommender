@@ -152,7 +152,7 @@ def main():
     heroes = sorted(h for h in totals if not only or h in only)
     tables = {name: [] for name in ("item", "skill", "talent", "matchup", "ally", "build")}
     tables["rule_counters"] = rules.rule_rows(raw_constants["heroes"], raw_constants["items"])
-    failed, missing_t10 = {}, {}
+    failed, talent_gaps = {}, {}
     for n, hero in enumerate(heroes, start=1):
         positions = [r["pos"] for r in hero_pos if r["hero_id"] == hero
                      and r["games"] >= MIN_POSITION_GAMES and r["position_share"] >= MIN_POSITION_SHARE]
@@ -174,10 +174,13 @@ def main():
             tables["item"] += items
             tables["skill"] += skills
             tables["talent"] += talents
-            if not any(t["tier"] == 10 for t in talents):   # diagnose missing level-10 talents
+            per_tier = {t: sum(r["tier"] == t for r in talents) for t in (10, 15, 20, 25)}
+            thin = [t for t, n in per_tier.items() if n < 2]
+            if thin:   # diagnose talent tiers with fewer than 2 options
                 ids = sorted({r.get("abilityId") for r in data.get(f"n{pos}") or []}
-                             - const.hero_skills.get(hero, set()) - set(const.talent_tier) - {0, 730, None})
-                missing_t10[f"{const.hero_name.get(hero, hero)} {pos}"] = ids[:12]
+                             - const.hero_skills.get(hero, set())
+                             - {a for a in const.talent_tier if const.tier_of(hero, a)} - {0, 730, None})
+                talent_gaps[f"{const.hero_name.get(hero, hero)} {pos}"] = {"tiers": thin, "unknown_ids": ids[:12]}
             tables["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
         if collect_guides:
             # Recent matches with all 10 players' positions and items (max 10 per position)
@@ -255,7 +258,7 @@ def main():
         **draft_info,
         **bracket_info,
         **talent_fix,
-        "missing_level10_talents": missing_t10,
+        "talent_gaps": talent_gaps,
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
