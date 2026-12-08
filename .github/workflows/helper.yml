@@ -45,6 +45,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+      - name: Embed the app icon in the .exe
+        working-directory: helper
+        run: |
+          go install github.com/tc-hib/go-winres@v0.3.3
+          "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
+            --product-name "Dota 2 Build Recommender helper" --file-description "Dota 2 Build Recommender helper" \
+            --product-version "${{ inputs.version || '0.0.0' }}" --file-version "${{ inputs.version || '0.0.0' }}"
+          ls -l *.syso
       - name: Build the Windows .exe
         working-directory: helper
         env:

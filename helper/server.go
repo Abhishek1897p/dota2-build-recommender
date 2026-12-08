@@ -4,6 +4,7 @@ package main
 // the status page at / shows the pairing code, QR and health checks.
 
 import (
+	_ "embed"
 	"crypto/subtle"
 	"encoding/json"
 	"fmt"
@@ -15,6 +16,9 @@ import (
 	"sync"
 	"time"
 )
+
+//go:embed icon.png
+var iconPNG []byte // same rune icon as the site and the app (docs/icon-192.png)
 
 const siteURL = "https://abhishek1897p.github.io/dota2-build-recommender/"
 
@@ -69,6 +73,10 @@ func (h *Helper) routes() *http.ServeMux {
 	m.HandleFunc("/", h.localOnly(h.handleStatus))
 	m.HandleFunc("/status.json", h.localOnly(h.handleStatusJSON))
 	m.HandleFunc("/action", h.localOnly(h.handleAction))
+	m.HandleFunc("/icon.png", h.localOnly(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		w.Write(iconPNG)
+	}))
 	return m
 }
 
@@ -233,13 +241,13 @@ func (h *Helper) handleAction(w http.ResponseWriter, r *http.Request) {
 }
 
 var page = template.Must(template.New("p").Parse(`<!doctype html><html><head><meta charset="utf-8">
-<title>Dota 2 Build Recommender helper</title><meta http-equiv="refresh" content="10">
+<title>Dota 2 Build Recommender helper</title><link rel="icon" href="/icon.png"><meta http-equiv="refresh" content="10">
 <style>body{font:15px system-ui,sans-serif;background:#12171d;color:#e6e9ec;max-width:720px;margin:24px auto;padding:0 16px}
 .card{background:#1b232c;border-radius:10px;padding:16px 18px;margin:14px 0}h1{font-size:20px}h2{font-size:16px;margin:0 0 8px}
 .code{font:700 34px ui-monospace,monospace;letter-spacing:4px}.ok{color:#7fe0b8}.bad{color:#f3a99c}.muted{color:#9aa4ad;font-size:13px}
 code{background:#0f151b;padding:2px 6px;border-radius:4px}button{background:#2a3540;color:#e6e9ec;border:1px solid #3a4652;border-radius:6px;padding:6px 12px;cursor:pointer}
 #qr{background:#fff;padding:8px;display:inline-block;border-radius:6px;margin-top:8px}</style></head><body>
-<h1>Dota 2 Build Recommender helper</h1>
+<h1><img src="/icon.png" width="28" height="28" alt="" style="vertical-align:-6px;border-radius:6px;margin-right:8px">Dota 2 Build Recommender helper</h1>
 <div class="card"><h2>1. Dota 2</h2>
 {{if .S.DotaPath}}<p class="ok">Found: {{.S.DotaPath}}</p><p class="muted">Config written: game/dota/cfg/gamestate_integration/` + cfgName + `</p>
 {{else}}<p class="bad">{{.S.DotaErr}}</p><p class="muted">Set "dota_path" in {{.CfgFile}} to your "...\dota 2 beta\game\dota" folder, then restart the helper.</p>{{end}}</div>
