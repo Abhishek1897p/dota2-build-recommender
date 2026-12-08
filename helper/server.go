@@ -4,8 +4,8 @@ package main
 // the status page at / shows the pairing code, QR and health checks.
 
 import (
-	_ "embed"
 	"crypto/subtle"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"html/template"
