@@ -425,13 +425,17 @@ function renderAll() {
   const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
   const tiers = [...new Set(tal.map((t) => t.tier))].sort((x, y) => y - x);
   $('talents').innerHTML = tiers.length ? tiers.map((tier) => {
-    const opts = tal.filter((t) => t.tier === tier).sort((x, y) => y.pick_rate_in_tier - x.pick_rate_in_tier).slice(0, 2);
-    const bestWr = Math.max(...opts.map((o) => +o.win_rate));
+    // games 0 = a talent STRATZ has no stats for yet (new this patch); then the other option's share is blank too
+    const opts = tal.filter((t) => t.tier === tier).sort((x, y) => +y.games - +x.games).slice(0, 2);
+    const known = opts.filter((o) => +o.games > 0);
+    const full = known.length === 2;
+    const bestWr = Math.max(...known.map((o) => +o.win_rate));
     return `<div class="tier"><b>${tier}</b>${opts.map((o) => {
-      const others = opts.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;
-      const best = opts.length > 1 && +o.win_rate === bestWr;
-      return `<div class="topt${best ? ' best' : ''}"><div>${esc(o.talent)}${o === opts[0] ? '<span class="tag">Most picked</span>' : ''}</div>
-        <div class="s">Picked ${pct(+o.pick_rate_in_tier, 0)} · wins ${pct(+o.win_rate)} · ${others.length ? `<span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span>` : 'no data for the other option'} · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `winners pick it <span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span> vs usual`}</div>` : ''}</div>`;
+      if (!(+o.games > 0)) return `<div class="topt"><div>${esc(o.talent)}</div><div class="s">No stats from STRATZ yet (new talent this patch)</div></div>`;
+      const others = known.filter((x) => x !== o), lift = others.length ? +o.win_rate - Math.max(...others.map((x) => +x.win_rate)) : 0;
+      const best = full && +o.win_rate === bestWr;
+      return `<div class="topt${best ? ' best' : ''}"><div>${esc(o.talent)}${full && o === opts[0] ? '<span class="tag">Most picked</span>' : ''}</div>
+        <div class="s">${full ? `Picked ${pct(+o.pick_rate_in_tier, 0)}` : 'Pick share unknown'} · wins ${pct(+o.win_rate)} · ${others.length ? `<span class="${lift >= 0 ? 'up' : 'down'}">${signed(lift)} vs other</span>` : 'no stats for the other option'} · ${esc(o.confidence)}</div>${enemies.length + allies.length ? `<div class="s">This draft: ${dl('talent ' + tier, o.talent) === null ? 'not enough games yet' : `winners pick it <span class="${dl('talent ' + tier, o.talent) >= 0 ? 'up' : 'down'}">${signed(dl('talent ' + tier, o.talent))}</span> vs usual`}</div>` : ''}</div>`;
     }).join('')}${opts.length === 1 ? '<div class="topt muted" style="font-size:12px;align-self:center">Other option: no data from STRATZ yet</div>' : ''}</div>`;
   }).join('') + (tiers.includes('10') ? '' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Level 10: STRATZ has no level-10 talent data for this hero right now.</p>') + '<p class="muted" style="font-size:12px;margin:8px 0 0">Lift = this talent\u2019s win rate minus the other choice in the same tier. Talents are often picked because the game is already going well or badly, so treat lift as a hint, not proof.</p>' : '–';
 
@@ -510,7 +514,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
 <script src="photo.js"></script>
-<script src="review-core.js?v=1"></script>
+<script src="review-core.js?v=2"></script>
 <script src="review.js?v=10"></script>
 </body>
 </html>

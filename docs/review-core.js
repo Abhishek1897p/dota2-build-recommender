@@ -196,7 +196,9 @@ function analyseMatch(m, mySlot, P, T, abil) {
       const opts = tal.filter((t) => t.tier === tier);
       const mine = opts.find((o) => picked.has(o.talent));
       const best = opts.reduce((x, y) => (+y.win_rate > +x.win_rate ? y : x));
+      const noStats = opts.some((o) => !(+o.games > 0));   // a new talent STRATZ has no stats for: nothing to compare
       if (!mine) pts.push(`Level ${tier}: no talent taken, or it did not match this week’s data.`);
+      else if (noStats) pts.push(`Level ${tier}: <b>${esc(mine.talent)}</b> — no comparison, STRATZ has no stats yet for ${opts.length > 1 ? 'one option' : 'the other option'} (new talent this patch).`);
       else if (mine === best || opts.length < 2 || +best.win_rate - +mine.win_rate < 0.01) pts.push(`Level ${tier}: <b>${esc(mine.talent)}</b> — fine, no option wins clearly more.`);
       else { note(bad, Math.min(0.6, (+best.win_rate - +mine.win_rate) * 10), 'Talents', `level ${tier}: ${esc(best.talent)} wins ${signed(+best.win_rate - +mine.win_rate)} more than your pick`); pts.push(`Level ${tier}: you took <b>${esc(mine.talent)}</b> (wins ${pct(+mine.win_rate)}). <b>${esc(best.talent)}</b> wins ${signed(+best.win_rate - +mine.win_rate)} more.`); }
     }

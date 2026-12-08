@@ -148,3 +148,19 @@ test('parsed ranked match: header, result and a summary card', () => {
   assert.match(text(r.cards[0]), /Dawnbreaker · pos 3 · Win in 29:44/);
   assert.match(text(r.cards[1]), /Summary/);
 });
+
+test('talents: no comparison when one option has no STRATZ stats (new talent)', () => {
+  const m = match('9039280243');
+  const P = guessPositions(m.players), me = m.players.find((p) => heroOf(p) === 'Lion');
+  const key = `Lion|${P[me.player_slot]}`;
+  const orig = T.talents.get(key);
+  // Level 15: keep the option Lion took, replace the other with a talent that has no stats
+  const taken = orig.filter((t) => t.tier === '15').find((t) => /Hex Cooldown/.test(t.talent));
+  T.talents.set(key, [...orig.filter((t) => t.tier !== '15'), taken,
+    { ...taken, talent: 'New talent', talent_id: '1999', games: '0', win_rate: '', pick_rate_in_tier: '' }]);
+  try {
+    const r = analyseMatch(m, me.player_slot, P, T, abil);
+    assert.equal(r.bad.filter((n) => n.cat === 'Talents' && /level 15/.test(n.text)).length, 0);
+    assert.match(text(r.cards.join('')), /Level 15: -2\.0s Hex Cooldown — no comparison, STRATZ has no stats yet/);
+  } finally { T.talents.set(key, orig); }
+});
