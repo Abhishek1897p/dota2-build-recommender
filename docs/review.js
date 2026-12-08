@@ -3,7 +3,7 @@
 // Uses helpers from index.html: $, esc, pct, signed, json, H, slugOf, parseCSV, rebuild, D, counterScores.
 (() => {
   const OD = 'https://api.opendota.com/api/';
-  const rv = { match: null, me: null, pos: {}, abil: null };
+  const rv = { match: null, me: null, pos: {}, abil: null, matches: new Map() };   // matches: id -> { m, pos } for every loaded match
 
   // View switch: "Draft builds" / "Match review"
   function show(view) {
@@ -18,31 +18,54 @@
 
   $('rvForm').addEventListener('submit', (ev) => { ev.preventDefault(); load($('rvId').value); });
 
+  // Load up to 10 matches at once (each is one OpenDota request from this browser), then show a match picker.
   async function load(raw) {
-    const id = (String(raw).match(/\d{6,}/) || [])[0];
+    const ids = [...new Set(String(raw).match(/\d{6,}/g) || [])].slice(0, 10);
+    $('rvPlayers').innerHTML = ''; $('rvResult').innerHTML = ''; $('rvMatches').innerHTML = '';
+    if (!ids.length) return msg('That does not look like a match ID. It is the long number on the match page.');
     if (!D.heroById) return msg('Still loading hero data. Try again in a moment.');
-    $('rvPlayers').innerHTML = ''; $('rvResult').innerHTML = '';
-    if (!id) return msg('That does not look like a match ID. It is the long number on the match page.');
-    msg('Loading match ' + id + ' from OpenDota…');
-    const r = await fetch(OD + 'matches/' + id).catch(() => null);
-    if (!r || r.status === 429) return msg('OpenDota is busy or limiting requests. Try again in a minute.');
-    const m = r.ok ? await r.json() : null;
-    if (!m || !m.players || m.players.length !== 10) return msg('OpenDota has no data for that match. Check the ID, or the match may be private or too new.');
-    if (!m.duration || m.players.some((p) => !p.hero_id)) return msg('OpenDota has not got the full details of this match yet (very new matches take a few minutes). Try again shortly.');
-    rv.match = m; rv.me = null; rv.pos = guessPositions(m.players);
-    history.replaceState(null, '', '#m=' + id);
-    const parsed = !!m.players[0].purchase_log;
-    msg(parsed ? '' : 'This match is not parsed yet, so only final items and totals are known. ');
-    if (!parsed) requestParse(id);
+    msg(`Loading ${ids.length} match${ids.length > 1 ? 'es' : ''} from OpenDota…`);
+    const notes = [];
+    await Promise.all(ids.filter((id) => !rv.matches.has(id) || rv.matches.get(id).unparsed).map(async (id) => {
+      const r = await fetch(OD + 'matches/' + id).catch(() => null);
+      if (!r || r.status === 429) return notes.push(`${id}: OpenDota is busy, try again in a minute.`);
+      const m = r.ok ? await r.json() : null;
+      if (!m || !m.players || m.players.length !== 10) return notes.push(`${id}: no data (wrong ID, private or too new).`);
+      if (!m.duration || m.players.some((p) => !p.hero_id)) return notes.push(`${id}: OpenDota does not have the full details yet. Try again shortly.`);
+      if (!m.players[0].purchase_log) notes.push(`${id}: not parsed yet, so only final items and totals. ` + await requestParse(id));
+      rv.matches.set(id, { m, pos: guessPositions(m.players), unparsed: !m.players[0].purchase_log });
+    }));
+    const ok = ids.filter((id) => rv.matches.has(id));
+    history.replaceState(null, '', '#m=' + ok.join(','));
+    msg(notes.join(' '));
+    if (!ok.length) return;
+    renderMatches(ok);
+    select(ok[0]);
+  }
+
+  // One chip per loaded match: date, result and score, so the user can switch between them.
+  function renderMatches(ids) {
+    if (ids.length < 2) return;
+    $('rvMatches').innerHTML = `<div class="card"><h2>Matches</h2><div class="rvmatch">${ids.map((id) => {
+      const m = rv.matches.get(id).m;
+      return `<button class="chip" data-match="${id}" aria-pressed="false">${id}<br><span class="muted">${new Date(m.start_time * 1000).toLocaleDateString()} · ${m.radiant_win ? 'Radiant' : 'Dire'} won ${m.radiant_score}–${m.dire_score} · ${mmss(m.duration)}</span></button>`;
+    }).join('')}</div></div>`;
+  }
+  function select(id) {
+    const x = rv.matches.get(id);
+    rv.match = x.m; rv.pos = x.pos; rv.me = null;     // positions stay per match, so fixes survive switching
+    document.querySelectorAll('[data-match]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.match === id));
+    $('rvResult').innerHTML = '';
     renderPlayers();
   }
+  document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-match]'); if (b) select(b.dataset.match); });
 
   // Ask OpenDota to parse the replay; it takes a few minutes.
   async function requestParse(id) {
     const r = await fetch(OD + 'request/' + id, { method: 'POST' }).catch(() => null);
-    $('rvMsg').append(r && r.ok
-      ? 'A replay parse was requested. Come back in 5–10 minutes and press Review again for item timings, skills and talents.'
-      : 'A replay parse could not be requested right now.');
+    return r && r.ok
+      ? 'A replay parse was requested; press Review again in 5–10 minutes for timings, skills and talents.'
+      : 'A replay parse could not be requested right now.';
   }
 
   // Positions: OpenDota's estimate if parsed; else lane + net worth (mid = 2, richer safe lane = 1, poorer = 5, richer off lane = 3, poorer = 4)
@@ -216,7 +239,7 @@
   }
 
   // Deep link: #m=<match id>
-  const deep = (location.hash.match(/^#m=(\d+)/) || [])[1];
+  const deep = (location.hash.match(/^#m=([\d,]+)/) || [])[1];
   if (deep) {
     show('review'); $('rvId').value = deep;
     const wait = () => (D.heroById ? load(deep) : setTimeout(wait, 200));   // hero names come from the page's own load()
