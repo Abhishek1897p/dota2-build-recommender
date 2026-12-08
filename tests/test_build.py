@@ -130,23 +130,18 @@ class BuildTests(unittest.TestCase):
         self.assertAlmostEqual(by["Art A"]["share_in_tier"], 1000 / 2010, places=3)
         self.assertEqual(out[0]["item"], "Art A")                        # best first within tier and kind
 
-    def test_neutral_tiers_from_stratz_constants(self):
-        fake = lambda q: {"constants": {"items": [{"id": 1, "stat": {"neutralItemTier": "TIER_3"}},
-                                                  {"id": 2, "stat": None}, {"id": 3, "stat": {"neutralItemTier": None}}]}}
+    def test_guides_retry_without_the_neutral_field(self):
+        sent = []
+        def fake(q):
+            sent.append(q)
+            if "neutral0Id" in q:
+                raise RuntimeError("STRATZ error: Cannot query field neutral0Id")
+            return {"heroStats": {}}
         with mock.patch.object(run.sources, "stratz", fake):
-            self.assertEqual(run.neutral_tiers(), {1: 3})
-        def broken(q):
-            raise RuntimeError("STRATZ error: no field")
-        with mock.patch.object(run.sources, "stratz", broken):
-            self.assertEqual(run.neutral_tiers(), {})
-
-    def test_neutral_failure_does_not_raise(self):
-        def broken(q):
-            raise RuntimeError("STRATZ error: Cannot query field itemNeutral")
-        failed = []
-        with mock.patch.object(run.sources, "stratz", broken):
-            self.assertEqual(run.hero_neutrals(1, [1], self.const, {}, 0, failed), [])
-        self.assertEqual(failed, [1])
+            self.assertEqual(run.sources.stratz_or_fallback("{ a neutral0Id }", "{ a }"), {"heroStats": {}})
+            with self.assertRaises(RuntimeError):
+                run.sources.stratz_or_fallback("{ a neutral0Id }", None)
+        self.assertEqual(sent[:2], ["{ a neutral0Id }", "{ a }"])
 
     def test_skills_use_only_the_heros_own_abilities(self):
         skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)

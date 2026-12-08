@@ -19,6 +19,7 @@ No network access here, so everything in this file is unit-tested offline.
 import gzip
 import json
 import os
+import re
 from collections import defaultdict
 
 import build
@@ -26,7 +27,8 @@ import build
 # matchPlayer = the guide hero's own player: its skill and talent order.
 GUIDE_FIELDS = ("guides { heroId matchPlayer { abilities { abilityId } } "
                 "match { id startDateTime players { heroId position isRadiant "
-                "isVictory item0Id item1Id item2Id item3Id item4Id item5Id } } }")
+                "isVictory item0Id item1Id item2Id item3Id item4Id item5Id neutral0Id } } }")
+GUIDE_FIELDS_NO_NEUTRAL = GUIDE_FIELDS.replace(" neutral0Id", "")   # fallback if STRATZ refuses the field
 MIN_GAMES = 30            # games with the item in that pairing before a row is shown
 SHRINK_GAMES = 50         # counter_score is multiplied by games / (games + 50)
 KEEP_DAYS = 45            # fallback window when the patch date is unknown
@@ -36,12 +38,14 @@ POSITIONS_PER_QUERY = 2   # STRATZ caps query complexity (3 positions with skill
 MIN_TALENT_GAMES = 15     # games per talent choice in a pairing before a row is shown
 
 
-def guide_queries(hero, positions):
+def guide_queries(hero, positions, neutral=True):
     """Requests for 10 recent guide matches per position (aliases g1..g5),
-    at most POSITIONS_PER_QUERY positions per request."""
+    at most POSITIONS_PER_QUERY positions per request.
+    neutral=False leaves out each player's neutral item."""
+    fields = GUIDE_FIELDS if neutral else GUIDE_FIELDS_NO_NEUTRAL
     queries = []
     for start in range(0, len(positions), POSITIONS_PER_QUERY):
-        parts = [f"g{p}: guide(heroId: {hero}, positionId: POSITION_{p}, take: 10) {{ {GUIDE_FIELDS} }}"
+        parts = [f"g{p}: guide(heroId: {hero}, positionId: POSITION_{p}, take: 10) {{ {fields} }}"
                  for p in positions[start:start + POSITIONS_PER_QUERY]]
         queries.append("{ heroStats { " + " ".join(parts) + " } }")
     return queries
@@ -74,7 +78,8 @@ def parse_guides(hero_stats):
                     **({"a": abilities} if abilities else {}),
                     "p": [[p["heroId"], build.POSITIONS[p["position"]], int(bool(p.get("isRadiant"))),
                            int(bool(p.get("isVictory"))),
-                           [p.get(f"item{i}Id") for i in range(6) if p.get(f"item{i}Id")]]
+                           [p.get(f"item{i}Id") for i in range(6) if p.get(f"item{i}Id")],
+                           p.get("neutral0Id") or 0]   # 6th field: neutral item (0 = none or not asked)
                           for p in players],
                 }
     return matches
@@ -90,6 +95,62 @@ def merge(stored, new):
             m = {**m, "g": sorted(set(old["g"]) | set(m.get("g") or []))}
         stored[mid] = m
     return stored
+
+
+# ---------- neutral items ----------
+
+def neutral_tiers(text):
+    """Valve's scripts/npc/neutral_items.txt -> {dotaconstants item key: tier}.
+    Only the items (artifacts) are mapped; enchantments repeat across tiers."""
+    tokens = re.findall(r'"((?:[^"\\]|\\.)*)"|([{}])', re.sub(r"//[^\n]*", "", text or ""))
+    stack, cur, key = [], {}, None
+    for word, brace in tokens:
+        if brace == "{":
+            new = {}
+            cur[key] = new
+            stack.append(cur)
+            cur, key = new, None
+        elif brace == "}":
+            cur = stack.pop() if stack else cur
+        elif key is None:
+            key = word
+        else:
+            cur[key], key = word, None
+    out = {}
+    tiers = ((cur.get("neutral_items") or {}).get("neutral_tiers") or {})
+    for tier, body in tiers.items():
+        if not str(tier).isdigit() or not isinstance(body, dict):
+            continue
+        for pool in (body.get("item_pools") or {}).values():
+            for item in ((pool or {}).get("items") or {}):
+                out[item[5:] if item.startswith("item_") else item] = int(tier)
+    return out
+
+
+def neutral_rows(matches, const, tiers):
+    """Neutral item rows per hero and position from stored guide matches.
+
+    tiers: {item key: tier} from neutral_tiers. The guide heroes themselves
+    are skipped (their games are always wins), like in the draft tables."""
+    by_id = {i: tiers[k] for i, k in const.item_key.items() if k in tiers}
+    counts = defaultdict(lambda: [0, 0])
+    for m in matches.values():
+        guides = guide_heroes(m)
+        if guides is None:
+            continue
+        for h, p, _side, win, _items, *rest in m["p"]:
+            neutral = rest[0] if rest else 0
+            if h in guides or neutral not in by_id:
+                continue
+            counts[(h, p, neutral)][0] += 1
+            counts[(h, p, neutral)][1] += win
+    per_pos = defaultdict(list)
+    for (h, p, item), (g, w) in counts.items():
+        per_pos[(h, p)].append({"itemId": item, "matchCount": g, "winCount": w})
+    rows = []
+    for (h, p), items in sorted(per_pos.items()):
+        rows += build.neutral_rows(h, p, items, const, by_id)
+    return rows
 
 
 # ---------- storage ----------
@@ -156,14 +217,14 @@ def count(matches, const):
         players, guides = m["p"], guide_heroes(m)
         if guides is None:
             continue
-        for h, p, side, win, items in players:
+        for h, p, side, win, items, *_ in players:
             if h in guides:
                 continue
             build_items = {i for i in items if i in const.build_item}
             bump(base, (h, p), win)
             for i in build_items:
                 bump(item, (h, p, i), win)
-            for e, q, other_side, _, _ in players:
+            for e, q, other_side, *_ in players:
                 if e == h:
                     continue
                 rel = "ally" if other_side == side else "enemy"
@@ -245,7 +306,7 @@ def choice_rows(matches, const):
             me = next((x for x in m["p"] if x[0] == h), None)
             if not me:
                 continue
-            _, p, side, _, _ = me
+            _, p, side, *_ = me
             skills = const.hero_skills.get(h, set())
             choices = {(f"talent {const.tier_of(h, a)}", a) for a in order if const.tier_of(h, a)}
             mf = max_first(order, skills)
@@ -257,7 +318,7 @@ def choice_rows(matches, const):
             for kind, c in choices:
                 usual[(h, p, kind, c)] += 1
                 usual_n[(h, p, kind)] += 1
-            for e, q, other_side, _, _ in m["p"]:
+            for e, q, other_side, *_ in m["p"]:
                 if e == h:
                     continue
                 rel = "ally" if other_side == side else "enemy"

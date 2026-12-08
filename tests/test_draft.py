@@ -14,7 +14,8 @@ import build  # noqa: E402
 import draft  # noqa: E402
 
 with open(os.path.join(HERE, "fixtures", "constants_sample.json"), encoding="utf-8") as f:
-    CONST = build.Constants(json.load(f))
+    RAW = json.load(f)
+CONST = build.Constants(RAW)
 
 BKB, BLINK = 116, 145        # build items in the fixture (BLINK stands in for Battle Fury)
 AM, AXE = 1, 2
@@ -53,7 +54,7 @@ class DraftTests(unittest.TestCase):
     def test_parse_keeps_positions_and_items(self):
         m = draft.parse_guides(guide_answer(99, [BKB, BLINK], AXE, True))[99]
         am = next(p for p in m["p"] if p[0] == AM)
-        self.assertEqual(am, [AM, 1, 1, 1, [BKB, BLINK]])
+        self.assertEqual(am, [AM, 1, 1, 1, [BKB, BLINK], 0])
         axe = next(p for p in m["p"] if p[0] == AXE)
         self.assertEqual(axe[:4], [AXE, 2, 0, 0])
 
@@ -162,3 +163,64 @@ class ChoiceTests(unittest.TestCase):
     def test_max_first(self):
         self.assertEqual(draft.max_first([1, 2, 1, 2, 1, 2, 1, 2], {1, 2}), 1)
         self.assertIsNone(draft.max_first([1, 2, 3], {1, 2, 3}))
+
+
+VALVE_NEUTRALS = '''"neutral_items"
+{
+	// comment
+	"neutral_tiers"
+	{
+		"1"
+		{
+			"start_time"	"0:00"
+			"item_pools"
+			{
+				"pool_a" { "options" "1" "items" { "item_art_a" "1" "item_art_b" "1" } }
+			}
+			"enhancements" { "global" { "item_enhancement_vast" "1" } }
+		}
+		"2"
+		{
+			"item_pools" { "pool_a" { "items" { "item_art_c" "1" } } }
+		}
+	}
+}'''
+
+
+class NeutralTests(unittest.TestCase):
+    def setUp(self):
+        raw = json.loads(json.dumps(RAW))
+        raw["item_ids"].update({"901": "art_a", "902": "art_b", "903": "art_c"})
+        for k in ("art_a", "art_b", "art_c"):
+            raw["items"][k] = {"dname": k.replace("_", " ").title(), "cost": 0}
+        self.const = build.Constants(raw)
+
+    def test_valve_tiers_map_items_not_enchantments(self):
+        self.assertEqual(draft.neutral_tiers(VALVE_NEUTRALS), {"art_a": 1, "art_b": 1, "art_c": 2})
+        self.assertEqual(draft.neutral_tiers(None), {})
+
+    def test_neutral_rows_skip_guide_heroes_and_old_matches(self):
+        tiers = draft.neutral_tiers(VALVE_NEUTRALS)
+        matches = {}
+        for n in range(80):
+            win_a = n % 4 != 0            # art_a wins 75%, art_b wins 25%
+            uses_a = n % 2 == 0
+            neutral = 901 if uses_a else 902
+            win = int(win_a if uses_a else not win_a)
+            matches[n] = {"t": 0, "g": [99],
+                          "p": [[AM, 1, 1, win, [], neutral], [99, 1, 0, 1, [], 903]]}   # hero 99 is the guide hero: skipped
+        matches[999] = {"t": 0, "p": [[AM, 1, 1, 1, [], 901]]}                          # stored before "g" was kept: skipped
+        rows = draft.neutral_rows(matches, self.const, tiers)
+        by = {r["item"]: r for r in rows}
+        self.assertEqual(set(by), {"Art A", "Art B"})
+        self.assertEqual((by["Art A"]["games"], by["Art A"]["tier"]), (40, 1))
+        self.assertGreater(by["Art A"]["lift_vs_tier"], 0)
+        self.assertLess(by["Art B"]["lift_vs_tier"], 0)
+
+    def test_old_five_field_players_still_count(self):
+        m = {1: {"t": 0, "g": [99], "p": [[AM, 1, 1, 1, [BKB]], [99, 1, 0, 1, []]]}}
+        self.assertEqual(draft.neutral_rows(m, self.const, {"art_a": 1}), [])
+
+    def test_guide_query_can_leave_out_the_neutral_field(self):
+        self.assertIn("neutral0Id", draft.guide_queries(1, [1])[0])
+        self.assertNotIn("neutral0Id", draft.guide_queries(1, [1], neutral=False)[0])

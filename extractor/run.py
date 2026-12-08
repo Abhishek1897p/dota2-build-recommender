@@ -65,44 +65,6 @@ def hero_query(hero, positions, bracket=None, boots=True):
     return "{ heroStats { " + " ".join(parts) + " } }"
 
 
-def neutral_query(hero, positions):
-    """Neutral items per position, sent on its own so a failure here never
-    costs the hero's build (aliases u1..u5)."""
-    parts = [f"u{p}: itemNeutral(heroId: {hero}, positionIds: [POSITION_{p}]) "
-             "{ itemId matchCount winCount equippedMatchCount equippedMatchWinCount }" for p in positions]
-    return "{ heroStats { " + " ".join(parts) + " } }"
-
-
-NEUTRAL_TIER_QUERY = "{ constants { items { id stat { neutralItemTier } } } }"
-
-
-def neutral_tiers():
-    """item id -> tier number from STRATZ constants ("TIER_2" -> 2); {} if it fails."""
-    try:
-        items = sources.stratz(NEUTRAL_TIER_QUERY)["constants"]["items"] or []
-    except (RuntimeError, KeyError, TypeError) as err:
-        print(f"  neutral tiers unavailable: {str(err)[:120]}")
-        return {}
-    out = {}
-    for it in items:
-        t = ((it or {}).get("stat") or {}).get("neutralItemTier")
-        if t and str(t).split("_")[-1].isdigit():
-            out[it["id"]] = int(str(t).split("_")[-1])
-    return out
-
-
-def hero_neutrals(hero, positions, const, tiers, wait, failed):
-    """Neutral item rows for one hero; on failure the hero goes in `failed`."""
-    time.sleep(wait)
-    try:
-        nd = sources.stratz(neutral_query(hero, positions))["heroStats"]
-        return [r for pos in positions for r in build.neutral_rows(hero, pos, nd.get(f"u{pos}") or [], const, tiers)]
-    except (RuntimeError, KeyError, TypeError) as err:
-        failed.append(hero)
-        print(f"  hero {hero} neutral items failed: {str(err)[:120]}")
-        return []
-
-
 BOOTS_SKIPPED = []   # heroes whose boots STRATZ refused (reported in last_run.json)
 
 
@@ -212,8 +174,6 @@ def main():
 
     heroes = sorted(h for h in totals if not only or h in only)
     tables = {name: [] for name in ("item", "skill", "talent", "matchup", "ally", "build", "neutral")}
-    tiers = neutral_tiers() if heroes else {}
-    neutral_failed = []
     tables["rule_counters"] = rules.rule_rows(raw_constants["heroes"], raw_constants["items"])
     failed, talent_gaps = {}, {}
     for n, hero in enumerate(heroes, start=1):
@@ -245,15 +205,12 @@ def main():
                              - {a for a in const.talent_tier if const.tier_of(hero, a)} - {0, 730, None})
                 talent_gaps[f"{const.hero_name.get(hero, hero)} {pos}"] = {"tiers": thin, "unknown_ids": ids[:12]}
             tables["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
-        # Stop asking for neutral items once the field has failed for 5 heroes and worked for none
-        if len(neutral_failed) < 5 or tables["neutral"]:
-            tables["neutral"] += hero_neutrals(hero, positions, const, tiers, wait, neutral_failed)
         if collect_guides:
             # Recent matches with all 10 players' positions and items (max 10 per position)
-            for query in draft.guide_queries(hero, positions):
+            for query, plain in zip(draft.guide_queries(hero, positions), draft.guide_queries(hero, positions, neutral=False)):
                 time.sleep(wait)
                 try:
-                    draft.merge(matches, draft.parse_guides(sources.stratz(query)["heroStats"]))
+                    draft.merge(matches, draft.parse_guides(sources.stratz_or_fallback(query, plain)["heroStats"]))
                 except RuntimeError as err:
                     guide_failed += 1
                     print(f"  guides for hero {hero} failed: {str(err)[:120]}")
@@ -281,9 +238,13 @@ def main():
         tables["item_vs_enemy"], tables["item_with_ally"] = draft.draft_rows(matches, const)
         tables["talent_vs_draft"], tables["skill_vs_draft"], tables["skill_order"] = draft.choice_rows(matches, const)
         tables["picks"] = draft.pick_list(matches, const)
+        tiers = draft.neutral_tiers(sources.get_text(sources.NEUTRAL_ITEMS_URL))
+        tables["neutral"] = draft.neutral_rows(matches, const, tiers) if tiers else []
         draft_info = {"guide_matches_stored": len(matches),
                       "guide_matches_new": max(len(matches) - stored_before, 0),
-                      "guide_heroes_failed": guide_failed}
+                      "guide_heroes_failed": guide_failed,
+                      "neutral_tiers_known": len(tiers),
+                      "guide_matches_with_neutral": sum(any(len(x) > 5 and x[5] for x in m["p"]) for m in matches.values())}
 
     # Rank-group builds: refresh one group this run, keep the others from state.
     bracket_info = {}
@@ -330,8 +291,6 @@ def main():
         # Boots come from a separate STRATZ field; 0 here means that field failed
         "boots_item_rows": sum(build.is_boots(r["item"]) for r in tables["item"]),
         "boots_skipped_heroes": sorted(set(BOOTS_SKIPPED)),
-        "neutral_tiers_known": len(tiers),
-        "neutral_failed_heroes": len(neutral_failed),
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

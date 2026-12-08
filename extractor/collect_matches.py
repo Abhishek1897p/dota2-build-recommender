@@ -33,10 +33,11 @@ def main():
     for hero in sorted({r["hero_id"] for r in hero_pos}):
         positions = [r["pos"] for r in hero_pos if r["hero_id"] == hero
                      and r["games"] >= run.MIN_POSITION_GAMES and r["position_share"] >= run.MIN_POSITION_SHARE]
-        for query in draft.guide_queries(hero, positions) if positions else []:
+        queries = zip(draft.guide_queries(hero, positions), draft.guide_queries(hero, positions, neutral=False)) if positions else []
+        for query, plain in queries:
             time.sleep(wait)
             try:
-                draft.merge(matches, draft.parse_guides(sources.stratz(query)["heroStats"]))
+                draft.merge(matches, draft.parse_guides(sources.stratz_or_fallback(query, plain)["heroStats"]))
             except RuntimeError as err:
                 failed += 1
                 print(f"  guides for hero {hero} failed: {str(err)[:120]}")
@@ -48,6 +49,9 @@ def main():
     run.write_csv(os.path.join(out_dir, "item_vs_enemy.csv"), vs_enemy)
     run.write_csv(os.path.join(out_dir, "item_with_ally.csv"), with_ally)
     run.write_csv(os.path.join(out_dir, "picks.csv"), draft.pick_list(matches, const))
+    tiers = draft.neutral_tiers(sources.get_text(sources.NEUTRAL_ITEMS_URL))
+    if tiers:   # keep the last published neutral.csv if Valve's file cannot be read
+        run.write_csv(os.path.join(out_dir, "neutral.csv"), draft.neutral_rows(matches, const, tiers))
     for name, rows in zip(("talent_vs_draft", "skill_vs_draft", "skill_order"), draft.choice_rows(matches, const)):
         run.write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
     hero_files.write(out_dir, run.BRACKETS)

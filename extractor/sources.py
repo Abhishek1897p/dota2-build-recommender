@@ -58,6 +58,33 @@ def _request_json(request, retries, wait):
     raise RuntimeError(scrub(f"Request failed: {last_error}"))
 
 
+NEUTRAL_ITEMS_URL = ("https://raw.githubusercontent.com/SteamDatabase/GameTracking-Dota2/master/"
+                     "game/dota/pak01_dir/scripts/npc/neutral_items.txt")
+
+
+def get_text(url, retries=3, wait=5.0):
+    """GET a public text file; None if it cannot be read."""
+    for attempt in range(retries):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except TRANSIENT_ERRORS as err:
+            print(f"  {url.rsplit('/', 1)[-1]}: {str(err)[:80]}")
+            time.sleep(wait * (attempt + 1))
+    return None
+
+
+def stratz_or_fallback(query, fallback):
+    """Run query; if STRATZ refuses it, run fallback instead (None = re-raise)."""
+    try:
+        return stratz(query)
+    except RuntimeError:
+        if fallback is None:
+            raise
+        return stratz(fallback)
+
+
 def get_json(url, retries=5, wait=5.0):
     """GET a public JSON file, backing off on 429/5xx."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
