@@ -14,6 +14,8 @@ MIN_ITEM_GAMES = 30
 MIN_ITEM_PICK_RATE = 0.02  # item bought in at least 2% of the hero's games at that position
 MIN_MATCHUP_GAMES = 50
 CORE_ITEMS = 6
+CORE_BOOTS_MIN_PICK = 0.25   # main boots bought in 25%+ of games always takes a core slot
+EARLY_BOOTS_MINUTE = 20   # boots bought by then count as the first boots
 BOOTS_UPGRADE_GAP = 10    # a second boots item (e.g. Travel) stays in the build only if bought 10+ min after the main one
 # Bought as finished items but too cheap or not "assembled" to pass the build-item rule below
 EXTRA_BUILD_ITEMS = {"aghanims_shard", "bottle", "moon_shard", "gem"}
@@ -242,8 +244,11 @@ def item_rows(hero, pos, purchases, base_games, base_wins, const, boots=()):
     item by purchase minute, so games are summed and the minute is averaged.
     """
     in_full = {r["itemId"] for r in purchases}
+    # itemBootPurchase "time" is total seconds over all its games, not a minute: turn it into the average minute
+    boots = [{**r, "time": (r.get("time") or 0) / r["matchCount"] / 60} for r in boots
+             if r["itemId"] not in in_full and r.get("matchCount")]
     games, wins, minute_sum = defaultdict(int), defaultdict(int), defaultdict(float)
-    for r in list(purchases) + [r for r in boots if r["itemId"] not in in_full]:
+    for r in list(purchases) + boots:
         item = r["itemId"]
         if r.get("instance", 0) != 0 or item not in const.build_item:
             continue
@@ -419,14 +424,21 @@ def split_rows(rows, parts):
     return [rows[i * size:(i + 1) * size] for i in range(parts)]
 
 
+def main_boots_row(items):
+    """The most-bought early boots (Travel at 26 min is an upgrade, not the first boots); None if no boots."""
+    boots = sorted((r for r in items if is_boots(r["item"])), key=lambda r: -r["pick_rate"])
+    early = [r for r in boots if r["avg_minute"] <= EARLY_BOOTS_MINUTE]
+    return early[0] if early else (boots[0] if boots else None)
+
+
 def one_boots(items):
     """Keep only the most-bought boots (plus a later upgrade such as Travel),
     so two alternative boots never both take a build slot."""
-    boots = sorted((r for r in items if is_boots(r["item"])), key=lambda r: -r["pick_rate"])
-    if not boots:
+    main = main_boots_row(items)
+    if not main:
         return items
-    main = boots[0]
-    drop = {id(r) for r in boots[1:] if r["avg_minute"] < main["avg_minute"] + BOOTS_UPGRADE_GAP}
+    boots = [r for r in items if is_boots(r["item"]) and r is not main]
+    drop = {id(r) for r in boots if r["avg_minute"] < main["avg_minute"] + BOOTS_UPGRADE_GAP}
     return [r for r in items if id(r) not in drop]
 
 
@@ -441,6 +453,10 @@ def build_summary_row(base, items, skills, talents, patch=""):
     top = sorted(items, key=lambda r: -r["pick_rate"])[:BUILD_ITEM_COLUMNS]
     top.sort(key=lambda r: r["avg_minute"])
     core = sorted(items, key=lambda r: -r["pick_rate"])[:CORE_ITEMS]
+    main_boots = main_boots_row(items)
+    # Boots always get a core slot when a real share of games buys them (they replace the least-bought core item)
+    if main_boots and main_boots["pick_rate"] >= CORE_BOOTS_MIN_PICK and main_boots not in core:
+        core = core[:CORE_ITEMS - 1] + [main_boots]
     core.sort(key=lambda r: r["avg_minute"])
     item_columns = {f"item_{n}": (f"{r['item']} ({r['avg_minute']:.0f}m)" if r else "")
                     for n, r in enumerate(top + [None] * (BUILD_ITEM_COLUMNS - len(top)), start=1)}

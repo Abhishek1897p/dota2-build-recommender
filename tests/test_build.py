@@ -67,14 +67,18 @@ class BuildTests(unittest.TestCase):
     def test_boots_come_from_their_own_list(self):
         const = self.boots_const()
         games = self.base[0]
-        boots = [{"itemId": 63, "instance": 0, "time": 9, "matchCount": int(games * 0.8), "winCount": int(games * 0.4)},
-                 {"itemId": 63, "instance": 1, "time": 30, "matchCount": 500, "winCount": 250},   # second purchase: ignored
-                 {"itemId": 50, "instance": 0, "time": 8, "matchCount": int(games * 0.1), "winCount": int(games * 0.05)},
-                 {"itemId": 48, "instance": 0, "time": 31, "matchCount": int(games * 0.55), "winCount": int(games * 0.3)},
-                 {"itemId": 145, "instance": 0, "time": 15, "matchCount": 999999, "winCount": 1}]   # also in full list: not counted twice
+        # STRATZ boots rows: "time" is total seconds over the item's games (real AM Treads: 507 s a game)
+        row = lambda item, inst, minute, share, wr: {"itemId": item, "instance": inst, "matchCount": int(games * share),
+                                                     "winCount": int(games * share * wr), "time": minute * 60 * int(games * share)}
+        boots = [row(63, 0, 9, 0.5, 0.5),
+                 row(63, 1, 30, 0.01, 0.5),      # second purchase: ignored
+                 row(50, 0, 8, 0.1, 0.5),        # other early boots: dropped from the build
+                 row(48, 0, 31, 0.55, 0.55),     # Travel: more bought than Treads, but late, so an upgrade
+                 row(145, 0, 15, 9.0, 0.0)]      # also in the full list: not counted twice
         items = build.item_rows(1, 1, STRATZ["items_1_1"], *self.base, const, boots=boots)
         by = {r["item"]: r for r in items}
-        self.assertEqual(by["Power Treads"]["games"], int(games * 0.8))
+        self.assertEqual(by["Power Treads"]["games"], int(games * 0.5))
+        self.assertAlmostEqual(by["Power Treads"]["avg_minute"], 9.0, places=1)
         self.assertEqual(by["Battle Fury"]["games"], 75510)
         row = build.build_summary_row(self.hero_pos[0], items, [], [])
         self.assertIn("Power Treads (9m)", row["core_items"])
