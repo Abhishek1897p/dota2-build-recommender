@@ -142,6 +142,23 @@
     return ['rad', 'dire'].flatMap((side) => [0, 1, 2, 3, 4].map((i) => [bx + (L[side] + L.step * i - left) * s, by, L.w * s, bh]));
   }
 
+  // A draft has 10 different heroes. Give each slot its best hero that no other slot
+  // claims with a higher score (greedy over all slot-hero scores, best first). A slot
+  // that had to take its 2nd-or-lower choice is marked "check".
+  function unique(found) {
+    const pairs = found.flatMap((f, i) => [...f.byHero].map(([hero, score]) => ({ i, hero, score })));
+    pairs.sort((a, b) => b.score - a.score);
+    const slotDone = new Set(), heroUsed = new Set();
+    for (const p of pairs) {
+      if (slotDone.has(p.i) || heroUsed.has(p.hero)) continue;
+      slotDone.add(p.i); heroUsed.add(p.hero);
+      const f = found[p.i];
+      if (p.hero !== f.hero) { f.hero = p.hero; f.score = p.score; f.sure = false; }
+      if (slotDone.size === found.length) break;
+    }
+    return found;
+  }
+
   async function detect(img, box) {
     await loadRefs();
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
@@ -149,7 +166,7 @@
     for (const [layout, L] of Object.entries(LAYOUTS)) {
       const boxes = box ? slotsInBox(L, box) : slots(W, H, L);
       if (boxes.some(([x, , w]) => x < 0 || x + w > W)) continue;
-      const found = boxes.map((bx) => ({ ...matchSlot(img, bx, box ? STEPS.loose : STEPS.exact), box: bx }));
+      const found = unique(boxes.map((bx) => ({ ...matchSlot(img, bx, box ? STEPS.loose : STEPS.exact), box: bx })));
       const total = found.reduce((t, f) => t + f.score, 0);
       if (!out || total > out.total) out = { layout, total, found };
     }
@@ -179,13 +196,12 @@
   }
 
   function show(img, res) {
-    const names = D.heroNames;
     const team = (k) => res.found.slice(k * 5, k * 5 + 5);
     const pos = [positions(team(0).map((f) => f.hero)), positions(team(1).map((f) => f.hero))];
     const meGuess = res.found.findIndex((f) => f.hero === state.you.hero);
     const row = (f, i) => `<div class="prow${f.sure ? '' : ' unsure'}">
       <img src="${thumb(img, f.box)}" alt="">
-      <select data-i="${i}" data-f="hero" aria-label="Hero ${i + 1}">${names.map((n) => `<option${n === f.hero ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <button type="button" class="phero" data-i="${i}" data-hero="${esc(f.hero)}" aria-label="Hero ${i + 1}: ${esc(f.hero)}, tap to change"><img src="${esc(heroImg(f.hero))}" alt=""><span>${esc(f.hero)}</span></button>
       <select data-i="${i}" data-f="pos" aria-label="Position">${['1', '2', '3', '4', '5'].map((p) => `<option${p === pos[i < 5 ? 0 : 1][i % 5] ? ' selected' : ''}>${p}</option>`).join('')}</select>
       <label class="me"><input type="radio" name="photoMe" value="${i}"${i === meGuess ? ' checked' : ''}> Me</label>
       ${f.sure ? '' : '<span class="chk">check</span>'}
@@ -194,7 +210,7 @@
       `<div class="pteam"><div class="label">Radiant (left)</div>${team(0).map((f, i) => row(f, i)).join('')}</div>` +
       `<div class="pteam"><div class="label">Dire (right)</div>${team(1).map((f, i) => row(f, i + 5)).join('')}</div>`;
     const unsure = res.found.filter((f) => !f.sure).length;
-    document.getElementById('photoMsg').textContent = (unsure ? `${unsure} hero${unsure > 1 ? 'es' : ''} marked “check” may be wrong (custom portraits are hard to read). ` : '') + 'Tap “Me” on your hero, fix positions if needed.';
+    document.getElementById('photoMsg').textContent = (unsure ? `${unsure} hero${unsure > 1 ? 'es' : ''} with an orange outline may be wrong (custom portraits are hard to read). ` : '') + 'Tap “Me” on your hero, fix positions if needed.';
     if (!dlg.open) dlg.showModal();
   }
 
@@ -249,23 +265,45 @@
     };
   }
 
+  // Hero buttons in the photo rows open the main page's grid picker.
+  function setHero(i, name) {
+    const b = dlg.querySelector(`.phero[data-i="${i}"]`);
+    if (!b) return;
+    b.dataset.hero = name;
+    b.setAttribute('aria-label', `Hero ${i + 1}: ${name}, tap to change`);
+    b.querySelector('img').src = heroImg(name);
+    b.querySelector('span').textContent = name;
+    const row = b.closest('.prow'); row.classList.remove('unsure'); row.querySelector('.chk')?.remove();
+  }
+  dlg.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.phero');
+    if (!b) return;
+    const i = +b.dataset.i;
+    const taken = new Set([...dlg.querySelectorAll('.phero')].filter((x) => x !== b).map((x) => x.dataset.hero));
+    openHeroPicker(b.dataset.hero, taken, (name) => setHero(i, name));
+  });
+
   async function markMe(img, res) {
-    let name = null;
-    try { name = await myHeroName(img); } catch { /* OCR unavailable offline: user marks Me */ }
+    // Your hero: from the PC helper if it is paired and in a game (exact), else read the name (OCR).
+    let name = (window.liveHero && window.liveHero()) || null;
+    if (!name) { try { name = await myHeroName(img); } catch { /* OCR unavailable offline: user marks Me */ } }
     if (!name || current !== res || !dlg.open) return;
     // your slot: where your hero scores best, preferring slots not already sure of another hero
     let at = -1, top = -9;
     res.found.forEach((f, i) => { const v = (f.byHero.get(name) ?? -2) + (f.sure && f.hero !== name ? -1 : 0); if (v > top) { top = v; at = i; } });
     if (at < 0) return;
-    const sel = dlg.querySelector(`select[data-i="${at}"][data-f="hero"]`);
-    if (sel) { sel.value = name; sel.closest('.prow').classList.remove('unsure'); sel.closest('.prow').querySelector('.chk')?.remove(); }
+    // if another row already shows this hero, swap the two so the draft stays unique
+    const other = [...dlg.querySelectorAll('.phero')].find((x) => x.dataset.hero === name && +x.dataset.i !== at);
+    const old = dlg.querySelector(`.phero[data-i="${at}"]`)?.dataset.hero;
+    if (other && old) setHero(+other.dataset.i, old);
+    setHero(at, name);
     const radio = dlg.querySelector(`input[name="photoMe"][value="${at}"]`); if (radio) radio.checked = true;
     const left = dlg.querySelectorAll('.prow.unsure').length;
-    document.getElementById('photoMsg').textContent = `Found you: ${name}. ` + (left ? `${left} hero${left > 1 ? 'es' : ''} marked “check” may be wrong. ` : '') + 'Fix positions if needed.';
+    document.getElementById('photoMsg').textContent = `Found you: ${name}. ` + (left ? `${left} hero${left > 1 ? 'es' : ''} with an orange outline may be wrong. ` : '') + 'Fix positions if needed.';
   }
 
   function apply() {
-    const pick = (i, f) => dlg.querySelector(`select[data-i="${i}"][data-f="${f}"]`).value;
+    const pick = (i, f) => (f === 'hero' ? dlg.querySelector(`.phero[data-i="${i}"]`).dataset.hero : dlg.querySelector(`select[data-i="${i}"][data-f="${f}"]`).value);
     const me = dlg.querySelector('input[name="photoMe"]:checked');
     if (!me) { document.getElementById('photoMsg').textContent = 'Tap “Me” on your hero first.'; return; }
     const m = +me.value, mine = m < 5 ? [0, 1, 2, 3, 4] : [5, 6, 7, 8, 9], theirs = m < 5 ? [5, 6, 7, 8, 9] : [0, 1, 2, 3, 4];

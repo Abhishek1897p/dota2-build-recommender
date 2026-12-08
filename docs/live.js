@@ -75,6 +75,12 @@
     if (ev.target.closest('[data-view="live"]')) { if (lv.code) { $('lvCode').value = lv.code; poll(); } }
   });
 
+  // For the photo reader: your hero from the helper, if it reported a game in the last 2 hours.
+  window.liveHero = () => {
+    const d = lv.last, s = d && d.state;
+    return s && s.hero && Date.now() - d.t < 2 * 3600 * 1000 ? D.heroByNpc[s.hero] || null : null;
+  };
+
   // Deep link from the helper's QR code: #live=<code>
   const deep = (location.hash.match(/^#live=([A-Za-z2-9]{8})/) || [])[1];
   if (deep) {

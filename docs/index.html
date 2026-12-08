@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .rvbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .rvbench div{padding:10px;border-radius:8px;background:#1b232c;font-size:12px}.rvbench strong{display:block;font:700 20px 'Space Grotesk',sans-serif}
 .photobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.phero{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:34px;padding:0 8px;background:#1b232c;color:var(--text);border:1px solid var(--line2);border-radius:6px;font:inherit;font-size:13px;cursor:pointer;text-align:left}.phero img{width:40px;height:23px;border-radius:3px;object-fit:cover}.phero span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow.unsure .phero{border-color:#f2a33a;box-shadow:0 0 0 1px #f2a33a inset}html.app .prow .chk{display:none}
 .pteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .prow img{width:64px;height:36px;border-radius:5px;object-fit:cover}
@@ -327,12 +328,20 @@ document.addEventListener('change', (ev) => {
 
 // Hero picker: a grid of portraits with search and attribute filter.
 let pickTarget = null, pickAttr = '';
+// Other code (the photo dialog) can open the same picker with its own callback:
+// openHeroPicker(currentHero, takenSet, (hero) => ...). pickCb is set only in that mode.
+let pickCb = null, pickTaken = new Set(), pickCurrent = '';
+window.openHeroPicker = (current, taken, cb) => {
+  pickCb = cb; pickTaken = taken; pickCurrent = current || ''; pickTarget = null;
+  $('pickSearch').value = ''; $('pickClear').hidden = true; renderPicker(); $('picker').showModal(); $('pickSearch').focus();
+};
+$('picker').addEventListener('close', () => { pickCb = null; $('pickClear').hidden = false; });
 const slotOf = (key) => { const [side, i] = key.split(':'); return side === 'you' ? state.you : (side === 'ally' ? state.allies : state.enemies)[+i]; };
 function renderPicker() {
   const q = $('pickSearch').value.trim().toLowerCase();
-  const taken = new Set([state.you, ...state.allies, ...state.enemies].map((x) => x.hero).filter(Boolean));
+  const taken = pickCb ? pickTaken : new Set([state.you, ...state.allies, ...state.enemies].map((x) => x.hero).filter(Boolean));
   $('pickGrid').innerHTML = D.heroNames.filter((n) => (!q || n.toLowerCase().includes(q)) && (!pickAttr || D.heroAttr[n] === pickAttr)).map((n) => {
-    const mine = slotOf(pickTarget).hero === n, dis = taken.has(n) && !mine;
+    const mine = pickCb ? n === pickCurrent : slotOf(pickTarget).hero === n, dis = taken.has(n) && !mine;
     return `<button class="hcell" data-hero="${esc(n)}"${dis ? ' disabled' : ''}>${heroImg(n) ? `<img src="${heroImg(n)}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`;
   }).join('') || '<p class="muted">No hero matches.</p>';
 }
@@ -340,6 +349,7 @@ document.addEventListener('click', (ev) => {
   const open = ev.target.closest('[data-pick]');
   if (open) { pickTarget = open.dataset.pick; $('pickSearch').value = ''; renderPicker(); $('picker').showModal(); $('pickSearch').focus(); return; }
   const cell = ev.target.closest('.hcell');
+  if (cell && !cell.disabled && pickCb) { const cb = pickCb; $('picker').close(); cb(cell.dataset.hero); return; }
   if (cell && !cell.disabled) { const slot = slotOf(pickTarget); slot.hero = cell.dataset.hero; slot.pos = D.mainPos[slot.hero] || slot.pos || ''; $('picker').close(); writeHash(); renderSlots(); refresh(); return; }
   const chip = ev.target.closest('.chip[data-attr]');
   if (chip) { pickAttr = chip.dataset.attr; document.querySelectorAll('.chip[data-attr]').forEach((c) => c.setAttribute('aria-pressed', c === chip)); renderPicker(); return; }
@@ -526,10 +536,10 @@ async function load() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
-<script src="photo.js"></script>
+<script src="photo.js?v=3"></script>
 <script src="review-core.js?v=4"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=1"></script>
-<script src="live.js?v=2"></script>
+<script src="live.js?v=3"></script>
 </body>
 </html>
