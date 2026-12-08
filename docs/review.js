@@ -34,11 +34,7 @@
     const parsed = !!m.players[0].purchase_log;
     msg(parsed ? '' : 'This match is not parsed yet, so only final items and totals are known. ');
     if (!parsed) requestParse(id);
-    const saved = localStorage.getItem('rvAccount');
-    const mine = m.players.find((p) => p.account_id && String(p.account_id) === saved);
-    if (mine) rv.me = mine.player_slot;
     renderPlayers();
-    if (rv.me !== null) analyse();
   }
 
   // Ask OpenDota to parse the replay; it takes a few minutes.
@@ -69,27 +65,29 @@
 
   function renderPlayers() {
     const m = rv.match;
-    const team = (side) => m.players.filter((p) => p.isRadiant === side).map((p) => `<div class="rvrow">
-      <input type="radio" name="rvMe" value="${p.player_slot}" ${rv.me === p.player_slot ? 'checked' : ''} aria-label="This is me: ${esc(heroOf(p))}">
+    const team = (side) => m.players.filter((p) => p.isRadiant === side).map((p) => `<div class="rvrow${rv.me === p.player_slot ? ' on' : ''}">
+      <button class="chip" data-rv="${p.player_slot}" aria-pressed="${rv.me === p.player_slot}" aria-label="Review ${esc(heroOf(p))}">Review</button>
       <img src="${esc(heroImg(heroOf(p)))}" alt="">
       <div class="nm">${esc(heroOf(p))}<small>${esc(p.personaname || 'Anonymous')} · ${p.kills}/${p.deaths}/${p.assists} · ${(p.net_worth || 0).toLocaleString()} NW</small></div>
       <select data-slot="${p.player_slot}" aria-label="Position of ${esc(heroOf(p))}">${[1, 2, 3, 4, 5].map((x) => `<option ${rv.pos[p.player_slot] === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`).join('');
-    $('rvPlayers').innerHTML = `<div class="card"><h2>Who were you? Check the positions</h2>
-      <p class="muted" style="margin:-6px 0 8px;font-size:13px">Pick yourself, and fix any position that looks wrong. Positions are a guess from lanes and net worth.</p>
+    $('rvPlayers').innerHTML = `<div class="card"><h2>Pick a player to review</h2>
+      <p class="muted" style="margin:-6px 0 8px;font-size:13px">Any of the 10 players. Fix any position that looks wrong first; positions are a guess from lanes and net worth.</p>
       <div class="rvteams"><div><b>Radiant${m.radiant_win ? ' · won' : ''}</b>${team(true)}</div><div><b>Dire${m.radiant_win ? '' : ' · won'}</b>${team(false)}</div></div>
-      <p style="margin:12px 0 0"><button class="chip" id="rvGo" aria-pressed="true">Review my game</button></p></div>`;
+      </div>`;
   }
 
+  // A position change re-runs the open review; "Review" on any row reviews that player.
   document.addEventListener('change', (ev) => {
-    if (ev.target.name === 'rvMe') rv.me = +ev.target.value;
-    if (ev.target.dataset && ev.target.dataset.slot) rv.pos[ev.target.dataset.slot] = +ev.target.value;
+    if (!ev.target.dataset || !ev.target.dataset.slot) return;
+    rv.pos[ev.target.dataset.slot] = +ev.target.value;
+    if (rv.me !== null) analyse();
   });
   document.addEventListener('click', (ev) => {
-    if (ev.target.id !== 'rvGo') return;
-    if (rv.me === null) return msg('Pick which player you were first.');
-    const me = rv.match.players.find((p) => p.player_slot === rv.me);
-    try { if (me.account_id) localStorage.setItem('rvAccount', me.account_id); } catch (e) { /* storage off */ }
-    analyse();
+    const b = ev.target.closest('[data-rv]');
+    if (!b) return;
+    rv.me = +b.dataset.rv;
+    document.querySelectorAll('[data-rv]').forEach((x) => { x.setAttribute('aria-pressed', x === b); x.closest('.rvrow').classList.toggle('on', x === b); });
+    analyse().then(() => $('rvResult').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
 
   // Load this site's per-hero files for all 10 heroes (all ranks).
@@ -139,7 +137,25 @@
         <p class="muted" style="font-size:13px;margin:10px 0 0">${low.length ? 'Weakest: ' + esc(low.join(', ')) + '. These are the first things to improve.' : 'No benchmark below the 30th percentile.'} Percentiles come from OpenDota and include every position.</p></div>`);
     }
 
-    // 2. Items: timings against the usual minute, missing core items, draft counters not bought
+    // 2. Laning, deaths and map work (parsed matches only)
+    if (me.lh_t) {
+      const pts = [], at10 = (p, k) => (p[k] && p[k][10] != null ? p[k][10] : null);
+      const foes = m.players.filter((p) => p.isRadiant !== me.isRadiant && p.lane === me.lane && p.lh_t);
+      const foe = foes.sort((a, b) => (at10(b, 'lh_t') || 0) - (at10(a, 'lh_t') || 0))[0];
+      if (at10(me, 'lh_t') !== null) pts.push(`Last hits / denies at 10 min: <b>${at10(me, 'lh_t')} / ${at10(me, 'dn_t') ?? 0}</b>${foe ? ` vs ${esc(heroOf(foe))} ${at10(foe, 'lh_t')} / ${at10(foe, 'dn_t') ?? 0}` : ''}.`);
+      if (me.lane_efficiency_pct != null) pts.push(`Lane efficiency: <b>${me.lane_efficiency_pct}%</b> of the gold a perfect lane gives by 10 min${me.lane_efficiency_pct < 50 && +pos <= 3 ? ' — low for a core' : ''}.`);
+      if (me.teamfight_participation != null) pts.push(`Fight participation: <b>${pct(me.teamfight_participation, 0)}</b> of your team's kills.`);
+      const killers = Object.entries(me.killed_by || {}).sort((a, b) => b[1] - a[1]);
+      if (killers.length) {
+        const early = (me.deaths_log || []).filter((d) => d.time < 600).length;
+        pts.push(`Deaths: <b>${me.deaths}</b>${early ? ` (${early} before 10 min)` : ''}. Killed most by ${killers.slice(0, 2).map(([k, n]) => `${esc(D.heroByNpc[k] || k.replace('npc_dota_', ''))} ×${n}`).join(', ')}.`);
+      }
+      if (+pos >= 4) pts.push(`Wards: <b>${me.obs_placed || 0}</b> observers, <b>${me.sen_placed || 0}</b> sentries · ${me.camps_stacked || 0} camps stacked.`);
+      if (me.buyback_count) pts.push(`Buybacks used: ${me.buyback_count}.`);
+      cards.push(`<div class="card"><h2>Laning and fights</h2>${pts.map((p) => `<div class="rvpoint">${p}</div>`).join('')}</div>`);
+    }
+
+    // 3. Items: timings against the usual minute, missing core items, draft counters not bought
     if (b) {
       const pts = [];
       const bought = new Map();
@@ -166,7 +182,7 @@
         ${me.purchase_log ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">Not parsed: timings unknown, only final items are compared.</p>'}</div>`);
     }
 
-    // 3. Skills and talents (parsed matches only)
+    // 4. Skills and talents (parsed matches only)
     if (b && me.ability_upgrades_arr) {
       const ab = await abilities(); const pts = [];
       const ups = me.ability_upgrades_arr.map((id) => ab[id] || { name: 'Ability ' + id, talent: false });
