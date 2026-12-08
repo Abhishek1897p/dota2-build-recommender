@@ -1,0 +1,65 @@
+name: Microsoft Store package
+
+# Manual: builds the helper .exe (with icon) and packs it as an MSIX for the
+# Microsoft Store, using the identity in store/identity.json. Download the
+# .msix from the run's artifacts and upload it in Partner Center. The Store
+# signs it, so Windows shows your name instead of "unknown publisher".
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version, 4 parts, last one 0 (e.g. 0.1.1.0)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Build the .exe with its icon
+        working-directory: helper
+        run: |
+          go test ./...
+          go install github.com/tc-hib/go-winres@v0.3.3
+          "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
+            --product-name "Dota 2 Build Recommender helper" --file-description "Dota 2 Build Recommender helper" \
+            --product-version "${{ inputs.version }}" --file-version "${{ inputs.version }}"
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-files
+          path: store/
+
+  msix:
+    needs: exe
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: store-files
+          path: store
+      - name: Fill in the identity and pack
+        shell: pwsh
+        run: |
+          $id = Get-Content store/identity.json | ConvertFrom-Json
+          if (-not $id.identity_name -or -not $id.publisher) { throw "Fill in store/identity.json from Partner Center first." }
+          $m = Get-Content store/AppxManifest.xml -Raw
+          $m = $m.Replace('__IDENTITY_NAME__', $id.identity_name).Replace('__PUBLISHER__', $id.publisher)
+          $m = $m.Replace('__PUBLISHER_DISPLAY__', $id.publisher_display).Replace('__DISPLAY_NAME__', $id.display_name).Replace('__VERSION__', '${{ inputs.version }}')
+          Set-Content store/AppxManifest.xml $m -Encoding utf8
+          Remove-Item store/identity.json
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $sdk.FullName pack /d store /p "Dota2BuildsHelper_${{ inputs.version }}.msix" /o
+          if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msix
+          path: "*.msix"

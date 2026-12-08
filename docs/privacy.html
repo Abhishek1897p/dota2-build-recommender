@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy – Dota 2 Build Recommender</title><link rel="icon" href="icon-192.png">
+<style>body{font:16px/1.55 system-ui,sans-serif;background:#0e1217;color:#e6e9ec;max-width:720px;margin:32px auto;padding:0 18px}h1{font-size:24px}h2{font-size:18px;margin-top:28px}a{color:#f2a541}code{background:#1b232c;padding:1px 5px;border-radius:4px}</style></head>
+<body>
+<h1>Privacy</h1>
+<p>Last updated: December 8, 2026. This covers the website, the Android app and the Windows helper of the Dota 2 Build Recommender. It is a free, non-commercial project with no accounts, no ads and no analytics.</p>
+
+<h2>Website and Android app</h2>
+<ul>
+<li>Draft builds use public, aggregated match statistics. Your draft stays in your browser (and in the page address, so you can share it).</li>
+<li>Photos and screenshots you use to fill the draft are read on your device only and never uploaded. Heroes you correct are remembered in your browser's local storage.</li>
+<li>Match review loads public match data from OpenDota for the match ids you enter. Nothing about you is stored.</li>
+<li>The Live tab stores your pairing code in your browser and reads your game state from the relay described below.</li>
+</ul>
+
+<h2>Windows helper</h2>
+<ul>
+<li>The helper reads Dota 2's Game State Integration data about your own hero only: hero, level, items, skills and talents, kills/deaths/assists, last hits, gold, the game clock and the match id. It never reads game memory and never sends keys or clicks to the game.</li>
+<li>It writes one configuration file into Dota 2's folder (<code>gamestate_integration_dota2builds.cfg</code>) and keeps its settings in your user folder. The "Remove from Dota" button deletes the configuration file.</li>
+<li>It sends the game state listed above to the relay so your phone can show it. It never sends your Steam name, Steam id or any other personal data.</li>
+<li>When a match ends, it asks OpenDota to parse that match id (the same public request anyone can make).</li>
+</ul>
+
+<h2>Relay</h2>
+<ul>
+<li>The relay (a Cloudflare Worker) stores only the latest game state for a random pairing code, plus a one-way hash of the helper's key. There is no name, email or account.</li>
+<li>The game state is erased 6 hours after the last update. The pairing itself is deleted after 30 days without use.</li>
+<li>Cloudflare processes requests to run the service, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</li>
+</ul>
+
+<h2>Third-party services</h2>
+<p>Game data comes from STRATZ and OpenDota, hero names and images from dotaconstants and Valve's image servers, and the site is hosted on GitHub Pages. These services receive your IP address when your browser or the helper connects to them.</p>
+
+<h2>Contact</h2>
+<p>Questions or deletion requests: open an issue at <a href="https://github.com/Abhishek1897p/dota2-build-recommender/issues">github.com/Abhishek1897p/dota2-build-recommender/issues</a>. Not affiliated with Valve.</p>
+</body></html>
