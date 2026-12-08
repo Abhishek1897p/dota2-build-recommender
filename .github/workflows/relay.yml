@@ -1,0 +1,76 @@
+name: Deploy live relay
+
+# Tests the relay, makes sure the account has a workers.dev subdomain, deploys
+# relay/ to Cloudflare Workers, then checks the live relay end to end.
+# Secrets: CLOUDFLARE_API_TOKEN (token "github-deploy-relay", expires 2027-12-08)
+# and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths: ["relay/**", ".github/workflows/relay.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WANT_SUBDOMAIN: abhishek-dota2      # used only if the account has no workers.dev subdomain yet
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Relay tests
+        run: node --test "tests/relay/*.test.js"
+
+      - name: Check secrets are set
+        run: |
+          [ -n "$CF_TOKEN" ] || { echo "::error::CLOUDFLARE_API_TOKEN secret is missing"; exit 1; }
+          [ -n "$CF_ACCOUNT" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID secret is missing"; exit 1; }
+          curl -sf -H "Authorization: Bearer $CF_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -e '.success' >/dev/null \
+            || { echo "::error::Cloudflare rejected the API token"; exit 1; }
+          echo "Token is valid"
+
+      - name: Make sure a workers.dev subdomain exists
+        id: sub
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/subdomain"
+          sub=$(curl -s -H "Authorization: Bearer $CF_TOKEN" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            echo "No subdomain yet: registering $WANT_SUBDOMAIN"
+            curl -s -X PUT -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+              --data "{\"subdomain\":\"$WANT_SUBDOMAIN\"}" "$api" | jq -e '.success' >/dev/null \
+              || { echo "::error::Could not register $WANT_SUBDOMAIN (taken?). Change WANT_SUBDOMAIN."; exit 1; }
+            sub=$WANT_SUBDOMAIN
+          fi
+          echo "subdomain=$sub" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: relay
+
+      - name: Check the live relay
+        run: |
+          base="https://dota2-live-relay.${{ steps.sub.outputs.subdomain }}.workers.dev"
+          for i in 1 2 3 4 5 6; do curl -sf "$base/" >/dev/null && break; sleep 10; done
+          pair=$(curl -sf -X POST "$base/pair")
+          code=$(echo "$pair" | jq -r .code); key=$(echo "$pair" | jq -r .key)
+          echo "::add-mask::$key"
+          curl -sf -X PUT -H "Authorization: Bearer $key" --data '{"check":true}' "$base/state/$code" >/dev/null
+          curl -sf "$base/state/$code" | jq -e '.state.check == true' >/dev/null
+          code2=$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer wrong" --data '{}' "$base/state/$code")
+          [ "$code2" = 403 ] || { echo "::error::wrong key was not refused ($code2)"; exit 1; }
+          echo "Relay live at $base" | tee -a "$GITHUB_STEP_SUMMARY"

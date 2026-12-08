@@ -1,0 +1,106 @@
+// Live relay: the PC helper posts a small game state, the phone reads it by pairing code.
+// One Durable Object per pairing code holds only the latest state and deletes itself
+// after 6 hours without updates. No accounts, no names, no Steam ids.
+//
+//   POST /pair             -> { code, key }      new pairing (helper, once)
+//   PUT  /state/<code>     body: state JSON      helper update; header "Authorization: Bearer <key>"
+//   GET  /state/<code>     -> { v, t, state }    phone read; 404 if unknown or expired
+//
+// The key is a random secret only the helper holds; the code is what the user types or scans.
+
+const ALLOWED_ORIGINS = ['https://abhishek1897p.github.io'];
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
+const CODE_LEN = 8;
+const TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_BODY = 16 * 1024;                                 // a state is ~1-3 KB
+
+function randomCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LEN));
+  return [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+}
+function randomKey() {
+  return [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function sha256(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function cors(req) {
+  const origin = req.headers.get('Origin');
+  return ALLOWED_ORIGINS.includes(origin)
+    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Vary': 'Origin' }
+    : {};
+}
+const json = (body, status, req) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+    if (url.pathname === '/' ) return json({ ok: true, service: 'dota2-live-relay' }, 200, req);
+
+    if (url.pathname === '/pair' && req.method === 'POST') {
+      for (let i = 0; i < 5; i++) {
+        const code = randomCode(), key = randomKey();
+        const stub = env.PAIRS.get(env.PAIRS.idFromName(code));
+        const r = await stub.fetch('https://do/init', { method: 'POST', body: JSON.stringify({ keyHash: await sha256(key) }) });
+        if (r.status === 201) return json({ code, key }, 201, req);
+      }
+      return json({ error: 'try again' }, 503, req);
+    }
+
+    const m = url.pathname.match(/^\/state\/([A-Z2-9]{8})$/);
+    if (!m) return json({ error: 'not found' }, 404, req);
+    const stub = env.PAIRS.get(env.PAIRS.idFromName(m[1]));
+    if (req.method === 'GET') return withCors(await stub.fetch('https://do/state'), req);
+    if (req.method === 'PUT') {
+      const len = +(req.headers.get('Content-Length') || 0);
+      if (len > MAX_BODY) return json({ error: 'too large' }, 413, req);
+      const body = await req.text();
+      if (body.length > MAX_BODY) return json({ error: 'too large' }, 413, req);
+      try { JSON.parse(body); } catch { return json({ error: 'bad json' }, 400, req); }
+      const key = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+      return stub.fetch('https://do/state', { method: 'PUT', body: JSON.stringify({ keyHash: await sha256(key), state: body }) });
+    }
+    return json({ error: 'method not allowed' }, 405, req);
+  },
+};
+
+async function withCors(res, req) {
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors(req))) h.set(k, v);
+  return new Response(res.body, { status: res.status, headers: h });
+}
+
+// One object per pairing code. Stores { keyHash, v, t, state } and deletes everything
+// TTL_MS after the last write (alarm).
+export class Pair {
+  constructor(ctx) { this.ctx = ctx; }
+
+  async fetch(req) {
+    const s = this.ctx.storage;
+    const url = new URL(req.url);
+    if (url.pathname === '/init') {
+      if (await s.get('keyHash')) return new Response('taken', { status: 409 });
+      const { keyHash } = await req.json();
+      await s.put({ keyHash, v: 0, t: Date.now(), state: null });
+      await s.setAlarm(Date.now() + TTL_MS);
+      return new Response('ok', { status: 201 });
+    }
+    const keyHash = await s.get('keyHash');
+    if (!keyHash) return Response.json({ error: 'unknown or expired code' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (req.method === 'GET') {
+      const [v, t, state] = [await s.get('v'), await s.get('t'), await s.get('state')];
+      return Response.json({ v, t, state: state ? JSON.parse(state) : null }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    const body = await req.json();
+    if (body.keyHash !== keyHash) return Response.json({ error: 'wrong key' }, { status: 403 });
+    const v = ((await s.get('v')) || 0) + 1;
+    await s.put({ v, t: Date.now(), state: body.state });
+    await s.setAlarm(Date.now() + TTL_MS);
+    return Response.json({ v });
+  }
+
+  async alarm() { await this.ctx.storage.deleteAll(); }
+}
