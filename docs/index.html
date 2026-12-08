@@ -73,6 +73,8 @@ td .why{color:#c3cad2}
 .ic{width:36px;height:26px;border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:8px;background:#222b35}
 .tier{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:6px 0;border-top:1px solid var(--line)}
 .tier>b{color:var(--gold2);align-self:center}
+.ntier{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}.ntier .lbl{font-size:13px}
+.nopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .topt{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2);font-size:13px}
 .topt.best{border-color:#2f6b57;background:#14231e}
 .topt .s{font-size:12px;color:var(--muted);margin-top:3px}
@@ -154,7 +156,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
  html.app .item{flex:0 0 84px;scroll-snap-align:start}
  html.app .row2{gap:14px}
  html.app table{font-size:12px}html.app .ic{width:28px;height:20px}
- html.app .tier{grid-template-columns:24px minmax(0,1fr);}
+ html.app .tier{grid-template-columns:24px minmax(0,1fr);} html.app .ntier{grid-template-columns:64px minmax(0,1fr)} html.app .nopts{grid-template-columns:1fr}
  html.app .tier .topt + .topt{grid-column:2}
  html.app .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
  html.app .hgrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
@@ -207,6 +209,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot without a lower win rate. Hover for why.</p>
     <div class="items" id="items"></div>
     <p class="muted" id="situational" style="margin:12px 0 0;font-size:13px"></p>
+  </section>
+
+  <section class="card" id="neutralCard" hidden>
+    <h2>Neutral items · when offered, take the higher one</h2>
+    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Win rate change against the other neutral items of the same tier for this hero and position, so late tiers are not favoured just because long games are won more.</p>
+    <div id="neutrals"></div>
   </section>
 
   <div class="row2">
@@ -390,6 +398,7 @@ function rebuild() {
   D.build = rowsOf('build');
   D.itemLift = new Map(rowsOf('item').map((r) => [`${r.hero}|${r.pos}|${r.item}`, +r.lift]));
   D.choiceDraft = index([...rowsOf('talent_vs_draft'), ...rowsOf('skill_vs_draft')], (r) => `${r.hero}|${r.pos}|${r.rel}|${r.pick}`);
+  D.neutral = index(rowsOf('neutral'), (r) => `${r.hero}|${r.pos}`);
   D.skillOrder = firstBy(rowsOf('skill_order'), (r) => `${r.hero}|${r.pos}`);
   D.talents = index(rowsOf('talent'), (r) => `${r.hero}|${r.pos}`);
   D.rules = index(rowsOf('rule_counters'), (r) => r.enemy_pick);
@@ -437,6 +446,17 @@ function renderAll() {
   $('kEarly').textContent = b ? (b.best_early_item || '–') : '–';
 
   $('situational').textContent = b && b.situational_items ? 'Situational: ' + b.situational_items : '';
+
+  // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
+  const neu = D.neutral.get(`${hero}|${pos}`) || [];
+  $('neutralCard').hidden = !neu.length;
+  const groups = new Map();
+  for (const r of neu) { const k = `${r.tier}|${r.kind}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  $('neutrals').innerHTML = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([k, rows]) => {
+    const [tier, kind] = k.split('|');
+    return `<div class="ntier"><div class="lbl"><b>${tier ? 'Tier ' + esc(tier) : 'Tier ?'}</b><div class="muted" style="font-size:12px">${kind === 'enchantment' ? 'Enchantments' : 'Items'}</div></div><div class="nopts">${rows.slice(0, 4).map((r, i) =>
+      `<div class="topt${i === 0 && +r.lift_vs_tier > 0 ? ' best' : ''}"><div>${esc(r.item)}</div><div class="s">wins ${pct(+r.win_rate)} · <span class="${+r.lift_vs_tier >= 0 ? 'up' : 'down'}">${signed(+r.lift_vs_tier)}</span> vs tier · taken ${pct(+r.share_in_tier, 0)} · ${esc(r.confidence)}</div></div>`).join('')}</div></div>`;
+  }).join('');
 
   // Skills and talents
   // Draft lift for skills/talents: sum over picks of (choice win rate - other choices), exact pick else "any"

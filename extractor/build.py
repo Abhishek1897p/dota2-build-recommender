@@ -27,13 +27,14 @@ class Constants:
     def __init__(self, raw):
         self.hero_name = {int(h["id"]): h["localized_name"] for h in raw["heroes"].values()}
 
-        self.item_name, self.build_item = {}, set()
+        self.item_name, self.item_key, self.build_item = {}, {}, set()
         for item_id, key in raw["item_ids"].items():
             info = raw["items"].get(key)
             if not str(item_id).isdigit() or not info:
                 continue
             item_id = int(item_id)
             self.item_name[item_id] = info.get("dname") or key
+            self.item_key[item_id] = key
             # Build items: assembled items plus expensive standalone ones
             # (Blink Dagger etc). Excludes consumables and cheap components.
             cost = info.get("cost") or 0
@@ -182,6 +183,48 @@ def hero_pos_rows(stats, const):
                      # starting point for the draft win chance (log-odds)
                      "base_log_odds": round(logit(r["winCount"] / games), 4)})
     return rows
+
+
+MIN_NEUTRAL_GAMES = 30
+
+
+def neutral_rows(hero, pos, rows, const, tiers=None):
+    """rows: heroStats.itemNeutral for one hero and position.
+    tiers: item id -> neutral tier (1-4), from STRATZ constants; may be empty.
+
+    Each item is compared with all neutral items of its tier and kind
+    (artifact or enchantment) for this hero and position, so the answer is
+    "which one to take when it is offered", not "late items win more".
+    Games are those where the item was equipped, when STRATZ has that.
+    """
+    tiers = tiers or {}
+    picked = []
+    for r in rows:
+        item = r.get("itemId")
+        name = const.item_name.get(item)
+        g = r.get("equippedMatchCount") or r.get("matchCount") or 0
+        w = r.get("equippedMatchWinCount") if r.get("equippedMatchCount") else r.get("winCount")
+        if not name or not g:
+            continue
+        kind = "enchantment" if const.item_key.get(item, "").startswith("enhancement") else "artifact"
+        picked.append((tiers.get(item, ""), kind, item, name, g, w or 0))
+    group = defaultdict(lambda: [0, 0])
+    for tier, kind, _, _, g, w in picked:
+        group[(tier, kind)][0] += g
+        group[(tier, kind)][1] += w
+    out = []
+    for tier, kind, item, name, g, w in picked:
+        gg, gw = group[(tier, kind)]
+        if g < MIN_NEUTRAL_GAMES:
+            continue
+        tier_wr = gw / gg
+        out.append({"hero_id": hero, "hero": const.hero_name.get(hero, hero), "pos": pos,
+                    "tier": tier, "kind": kind, "item_id": item, "item": name,
+                    "games": g, "win_rate": round(w / g, 4), "share_in_tier": round(g / gg, 4),
+                    "lift_vs_tier": round(smoothed(w, g, tier_wr) - tier_wr, 4),
+                    "confidence": confidence(w, g)})
+    out.sort(key=lambda r: (str(r["tier"]), r["kind"], -r["lift_vs_tier"]))
+    return out
 
 
 def is_boots(name):

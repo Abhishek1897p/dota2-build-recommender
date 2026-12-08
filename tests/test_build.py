@@ -102,6 +102,48 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertIn(7, run.BOOTS_SKIPPED)
 
+    def neutral_const(self):
+        raw = json.loads(json.dumps(CONST_RAW))
+        raw["item_ids"].update({"1": "art_a", "2": "art_b", "3": "art_c", "4": "enhancement_vast", "5": "enhancement_quickened"})
+        for k in ("art_a", "art_b", "art_c", "enhancement_vast", "enhancement_quickened"):
+            raw["items"][k] = {"dname": k.replace("_", " ").title(), "cost": 0}
+        return build.Constants(raw)
+
+    def test_neutral_items_compared_within_tier_and_kind(self):
+        rows = [{"itemId": 1, "matchCount": 2000, "winCount": 1000, "equippedMatchCount": 1000, "equippedMatchWinCount": 600},
+                {"itemId": 2, "matchCount": 1000, "winCount": 450},
+                {"itemId": 3, "matchCount": 10, "winCount": 9},          # too few games: hidden, still in the tier average
+                {"itemId": 4, "matchCount": 500, "winCount": 250},
+                {"itemId": 5, "matchCount": 500, "winCount": 300},
+                {"itemId": 999, "matchCount": 500, "winCount": 300}]     # unknown id: skipped
+        out = build.neutral_rows(1, 1, rows, self.neutral_const(), {1: 1, 2: 1, 3: 1, 4: 1, 5: 1})
+        by = {r["item"]: r for r in out}
+        self.assertEqual(set(by), {"Art A", "Art B", "Enhancement Vast", "Enhancement Quickened"})
+        self.assertEqual(by["Art A"]["games"], 1000)                     # equipped games when known
+        self.assertEqual(by["Enhancement Vast"]["kind"], "enchantment")
+        self.assertGreater(by["Art A"]["lift_vs_tier"], 0)
+        self.assertLess(by["Art B"]["lift_vs_tier"], 0)
+        self.assertAlmostEqual(by["Art A"]["share_in_tier"], 1000 / 2010, places=3)
+        self.assertEqual(out[0]["item"], "Art A")                        # best first within tier and kind
+
+    def test_neutral_tiers_from_stratz_constants(self):
+        fake = lambda q: {"constants": {"items": [{"id": 1, "stat": {"neutralItemTier": "TIER_3"}},
+                                                  {"id": 2, "stat": None}, {"id": 3, "stat": {"neutralItemTier": None}}]}}
+        with mock.patch.object(run.sources, "stratz", fake):
+            self.assertEqual(run.neutral_tiers(), {1: 3})
+        def broken(q):
+            raise RuntimeError("STRATZ error: no field")
+        with mock.patch.object(run.sources, "stratz", broken):
+            self.assertEqual(run.neutral_tiers(), {})
+
+    def test_neutral_failure_does_not_raise(self):
+        def broken(q):
+            raise RuntimeError("STRATZ error: Cannot query field itemNeutral")
+        failed = []
+        with mock.patch.object(run.sources, "stratz", broken):
+            self.assertEqual(run.hero_neutrals(1, [1], self.const, {}, 0, failed), [])
+        self.assertEqual(failed, [1])
+
     def test_skills_use_only_the_heros_own_abilities(self):
         skills = build.skill_rows(1, 1, STRATZ["max_1_1"], STRATZ["min_1_1"], self.const)
         names = [r["ability"] for r in skills]
