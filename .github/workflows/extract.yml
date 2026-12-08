@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write             # needed to push the data branch
+  actions: write              # lets the run start the portrait job when a new hero appears
 
 concurrency:
   group: extract
@@ -63,6 +64,28 @@ jobs:
           git add .
           git commit -q -m "Data update $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+
+      # A patch can add a hero; the photo reader needs its portrait. Compare
+      # dotaconstants' hero list with docs/heroes/index.json and start the
+      # portrait job if one is missing (it commits to main within minutes).
+      - name: Start portrait job if a hero is new
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          missing=$(python - <<'EOF'
+          import json, urllib.request
+          url = "https://raw.githubusercontent.com/odota/dotaconstants/master/build/heroes.json"
+          live = {int(h["id"]) for h in json.load(urllib.request.urlopen(url, timeout=30)).values()}
+          have = {h["id"] for h in json.load(open("docs/heroes/index.json", encoding="utf-8"))["heroes"]}
+          print(" ".join(map(str, sorted(live - have))))
+          EOF
+          )
+          if [ -n "$missing" ]; then
+            echo "New hero ids without portraits: $missing"
+            gh workflow run portraits.yml --repo "${{ github.repository }}" --ref main
+          else
+            echo "All heroes have portraits"
+          fi
 
       - name: Fail if some heroes failed (data is already published)
         # Up to MAX_FAILED heroes may fail and the rest is still published.
