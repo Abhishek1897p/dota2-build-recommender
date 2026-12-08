@@ -168,7 +168,8 @@
     for (const [k, l] of Object.entries(label)) {
       const v = bm[k]; if (!v || !Number.isFinite(v.pct)) continue;
       if (v.pct >= 0.7) note(good, v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: better than ${Math.round(v.pct * 100)}% of ${esc(hero)} games`);
-      if (v.pct < 0.3) note(bad, 1 - v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: only better than ${Math.round(v.pct * 100)}% of ${esc(hero)} games`);
+      const farmStat = k !== 'hero_damage_per_min' && k !== 'tower_damage';
+      if (v.pct < 0.3 && !(farmStat && +pos >= 4)) note(bad, 1 - v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: only better than ${Math.round(v.pct * 100)}% of ${esc(hero)} games`);
     }
     if (tiles.length) {
       const low = Object.entries(bm).filter(([k, v]) => k !== 'deaths_per_min' && Number.isFinite(v.pct) && v.pct < 0.3).map(([k]) => k.replace(/_/g, ' '));
@@ -237,7 +238,7 @@
       for (const n of core) {
         const u = usual.get(n), t = bought.get(n);
         if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) note(bad, 0.5, 'Items', `skipped ${esc(n)} (usual core)`); }
-        else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10), 'Timing', `${esc(n)} ${Math.round(t / 60 - u.avg_minute)} min late`);
+        else if (t !== null && t / 60 > +u.avg_minute + 3) note(bad, Math.min(1, (t / 60 - u.avg_minute) / 10) * ((D.itemCost[n] || 0) >= 1500 ? 1 : 0.4), 'Timing', `${esc(n)} ${Math.round(t / 60 - u.avg_minute)} min late`);
         else if (t !== null) onTime.push(n);
         if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) pts.push(`<b>${esc(n)}</b>: not bought. Usual for pos ${pos} at ${Math.round(u.avg_minute)} min (bought in ${pct(+u.pick_rate, 0)} of games).`); }
         else if (t !== null && t / 60 > +u.avg_minute + 3) pts.push(`<b>${esc(n)}</b>: ${Math.round(t / 60 - u.avg_minute)} min late (yours ${mmss(t)}, usual ${Math.round(u.avg_minute)}:00).`);
