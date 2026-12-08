@@ -23,6 +23,21 @@ def get(url):
         return r.read()
 
 
+SPRITE_TILE = (64, 36)   # one small sheet the page downloads for photo matching
+SPRITE_COLS = 16
+
+
+def write_sprite(index):
+    """All portraits on one sheet, in index order, row by row."""
+    w, h = SPRITE_TILE
+    rows = -(-len(index) // SPRITE_COLS)
+    sheet = Image.new("RGB", (w * SPRITE_COLS, h * rows))
+    for n, hero in enumerate(index):
+        img = Image.open(os.path.join(OUT, f"{hero['id']}.png")).convert("RGB").resize(SPRITE_TILE, Image.LANCZOS)
+        sheet.paste(img, ((n % SPRITE_COLS) * w, (n // SPRITE_COLS) * h))
+    sheet.save(os.path.join(OUT, "sprite.jpg"), "JPEG", quality=90)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     heroes = json.loads(get(CONST))
@@ -36,8 +51,9 @@ def main():
         if not os.path.exists(path) or open(path, "rb").read() != buf.getvalue():
             open(path, "wb").write(buf.getvalue())
         index.append({"id": h["id"], "name": h["localized_name"]})
+    write_sprite(index)
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
-        json.dump(index, f, separators=(",", ":"))
+        json.dump({"tile": SPRITE_TILE, "cols": SPRITE_COLS, "heroes": index}, f, separators=(",", ":"))
     print(f"{len(index)} heroes")
 
 

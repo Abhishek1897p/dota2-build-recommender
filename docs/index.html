@@ -90,6 +90,14 @@ footer{font-size:12px;color:var(--dim)}
 .slot .imgbtn{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
 dialog{width:min(960px,94vw);max-height:86vh;border:1px solid var(--line2);border-radius:14px;background:#11171d;color:var(--text);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+.photobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.pteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.prow img{width:64px;height:36px;border-radius:5px;object-fit:cover}
+.prow select{min-width:0;height:30px;background:#1b232c;color:var(--text);border:1px solid var(--line2);border-radius:6px}.prow select[data-f=hero]{flex:1}
+.prow .me{font-size:12px;white-space:nowrap}
+.prow .chk{font-size:11px;color:#f2a541;border:1px solid #6b5326;border-radius:6px;padding:1px 6px}
+.prow.unsure select[data-f=hero]{border-color:#a8792a}
 .dlg-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .dlg-top input{flex:1 1 220px;height:40px;border-radius:8px;border:1px solid var(--line2);background:#0f151b;color:var(--text);font:inherit;padding:0 12px}
 .chip{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#182028;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
@@ -154,6 +162,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </header>
 
 <main>
+  <div class="photobar"><button class="chip" id="photoBtn">📷 Fill from screenshot</button><span class="muted">or paste one (Ctrl+V). It stays on your device.</span><input type="file" id="photoFile" accept="image/*" hidden></div>
   <section class="draft" aria-label="Draft">
     <div class="team ours"><div class="label">Your team</div><div class="slots" id="ours"></div></div>
     <div class="vs">VS</div>
@@ -198,6 +207,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <footer>Stats powered by STRATZ · Not affiliated with Valve · Data from public matches of the last week, refreshed every 6 hours. <a href="https://github.com/Abhishek1897p/dota2-build-recommender">Source</a></footer>
 </main>
 
+<dialog id="photoDlg" aria-labelledby="photoTitle">
+  <h2 id="photoTitle" style="margin:0 0 6px;font-size:18px">Check the heroes</h2>
+  <p class="muted" id="photoMsg" style="margin:0 0 10px;font-size:13px"></p>
+  <div id="photoTeams" class="pteams"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="chip" id="photoCancel">Cancel</button><button class="chip" id="photoUse" aria-pressed="true">Use this draft</button></div>
+</dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div class="dlg-top">
     <h2 id="pickTitle" style="margin:0 8px 0 0">Pick a hero</h2>
@@ -281,7 +296,7 @@ document.addEventListener('change', (ev) => {
     if (v && !slot.pos) slot.pos = D.mainPos[v] || '';
   }
   slot[t.dataset.f] = v;
-  writeHash(); renderSlots(); renderAll();
+  writeHash(); renderSlots(); refresh();
 });
 
 
@@ -300,10 +315,10 @@ document.addEventListener('click', (ev) => {
   const open = ev.target.closest('[data-pick]');
   if (open) { pickTarget = open.dataset.pick; $('pickSearch').value = ''; renderPicker(); $('picker').showModal(); $('pickSearch').focus(); return; }
   const cell = ev.target.closest('.hcell');
-  if (cell && !cell.disabled) { const slot = slotOf(pickTarget); slot.hero = cell.dataset.hero; slot.pos = D.mainPos[slot.hero] || slot.pos || ''; $('picker').close(); writeHash(); renderSlots(); renderAll(); return; }
+  if (cell && !cell.disabled) { const slot = slotOf(pickTarget); slot.hero = cell.dataset.hero; slot.pos = D.mainPos[slot.hero] || slot.pos || ''; $('picker').close(); writeHash(); renderSlots(); refresh(); return; }
   const chip = ev.target.closest('.chip[data-attr]');
   if (chip) { pickAttr = chip.dataset.attr; document.querySelectorAll('.chip[data-attr]').forEach((c) => c.setAttribute('aria-pressed', c === chip)); renderPicker(); return; }
-  if (ev.target.id === 'pickClear') { const slot = slotOf(pickTarget); slot.hero = ''; slot.pos = ''; $('picker').close(); writeHash(); renderSlots(); renderAll(); }
+  if (ev.target.id === 'pickClear') { const slot = slotOf(pickTarget); slot.hero = ''; slot.pos = ''; $('picker').close(); writeHash(); renderSlots(); refresh(); }
   if (ev.target.id === 'pickClose') $('picker').close();
 });
 document.addEventListener('input', (ev) => { if (ev.target.id === 'pickSearch') renderPicker(); });
@@ -311,16 +326,47 @@ document.addEventListener('keydown', (ev) => {
   if (ev.target.id === 'pickSearch' && ev.key === 'Enter') { const first = $('pickGrid').querySelector('.hcell:not([disabled])'); if (first) first.click(); }
 });
 
-// Rank: per-rank builds load on demand; fall back to all ranks when missing.
+// Data is loaded per hero (out/hero/<slug>.json, plus <slug>_<rank>.json for a rank),
+// so the page only downloads the heroes in the draft.
 D.rankBuild = {}; D.rank = {};
+const H = new Map();   // "hero|rank" -> { table: rows }
+const slugOf = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+const picked = () => [...new Set([state.you, ...state.allies, ...state.enemies].map((s) => s.hero).filter(Boolean))];
+async function ensureData() {
+  const want = picked().flatMap((n) => [[n, ''], ...(state.rank ? [[n, state.rank]] : [])]).filter(([n, r]) => !H.has(n + '|' + r));
+  if (!want.length) return;
+  await Promise.all(want.map(async ([n, r]) => {
+    const j = await json(DATA + 'hero/' + slugOf(n) + (r ? '_' + r : '') + '.json') || {};
+    const t = {}; for (const [k, v] of Object.entries(j)) t[k] = parseCSV(v);
+    H.set(n + '|' + r, t);
+  }));
+  rebuild();
+}
+function rowsOf(table, rank = '') { const out = []; for (const [k, t] of H) if (k.slice(k.indexOf('|') + 1) === rank && t[table]) out.push(...t[table]); return out; }
+function rebuild() {
+  D.build = rowsOf('build');
+  D.itemLift = new Map(rowsOf('item').map((r) => [`${r.hero}|${r.pos}|${r.item}`, +r.lift]));
+  D.choiceDraft = index([...rowsOf('talent_vs_draft'), ...rowsOf('skill_vs_draft')], (r) => `${r.hero}|${r.pos}|${r.rel}|${r.pick}`);
+  D.skillOrder = firstBy(rowsOf('skill_order'), (r) => `${r.hero}|${r.pos}`);
+  D.talents = index(rowsOf('talent'), (r) => `${r.hero}|${r.pos}`);
+  D.rules = index(rowsOf('rule_counters'), (r) => r.enemy_pick);
+  D.vsEnemy = index(rowsOf('item_vs_enemy'), (r) => `${r.hero}|${r.pos}|${r.enemy_pick}`);
+  D.withAlly = index(rowsOf('item_with_ally'), (r) => `${r.hero}|${r.pos}|${r.ally_pick}`);
+  D.matchup = bothKeys(rowsOf('matchup'), 'enemy_pick'); D.ally = bothKeys(rowsOf('ally'), 'ally_pick');
+  for (const r of new Set([...H.keys()].map((k) => k.slice(k.indexOf('|') + 1)).filter(Boolean))) {
+    D.rankBuild[r] = rowsOf('build', r);
+    D.rank[r] = { talents: index(rowsOf('talent', r), (x) => `${x.hero}|${x.pos}`), matchup: bothKeys(rowsOf('matchup', r), 'enemy_pick'), ally: bothKeys(rowsOf('ally', r), 'ally_pick') };
+  }
+}
+let refreshing = 0;
+async function refresh() {
+  const n = ++refreshing;
+  await ensureData();
+  if (n === refreshing) { renderSlots(); renderAll(); }
+}
 async function setRank(r) {
   state.rank = r; $('rank').value = r;
-  if (r && !D.rankBuild[r]) {
-    const [bd, tl, mu, al] = await Promise.all(['build_', 'talent_', 'matchup_', 'ally_'].map((f) => csv(f + r).catch(() => [])));
-    D.rankBuild[r] = bd;
-    D.rank[r] = { talents: index(tl, (x) => `${x.hero}|${x.pos}`), matchup: bothKeys(mu, 'enemy_pick'), ally: bothKeys(al, 'ally_pick') };
-  }
-  writeHash(); renderAll();
+  writeHash(); await refresh();
 }
 document.addEventListener('change', (ev) => { if (ev.target.id === 'rank') setRank(ev.target.value); });
 
@@ -445,32 +491,23 @@ function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { con
 
 async function load() {
   readHash();
-  const [build, heroPos, rules, vsE, withA, talents, itemRows, talentDraft, skillDraft, skillOrder, run, heroes, items, ...parts] = await Promise.all([
-    csv('build'), csv('hero_pos'), csv('rule_counters'), csv('item_vs_enemy'), csv('item_with_ally'), csv('talent'), csv('item'), csv('talent_vs_draft'), csv('skill_vs_draft'), csv('skill_order'),
-    json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json'),
-    ...[1, 2, 3, 4].flatMap((n) => [csv('matchup_' + n), csv('ally_' + n)])
+  const [heroPos, run, heroes, items] = await Promise.all([
+    csv('hero_pos'), json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json')
   ]);
-  D.build = build;
-  D.itemLift = new Map(itemRows.map((r) => [`${r.hero}|${r.pos}|${r.item}`, +r.lift]));
-  D.choiceDraft = index([...talentDraft, ...skillDraft], (r) => `${r.hero}|${r.pos}|${r.rel}|${r.pick}`);
-  D.skillOrder = firstBy(skillOrder, (r) => `${r.hero}|${r.pos}`);
-  D.talents = index(talents, (r) => `${r.hero}|${r.pos}`);
   D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
+  D.posShare = {}; for (const r of heroPos) (D.posShare[r.hero] ??= {})[r.pos] = +r.position_share;
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
-  D.rules = index(rules, (r) => r.enemy_pick);
-  D.vsEnemy = index(vsE, (r) => `${r.hero}|${r.pos}|${r.enemy_pick}`);
-  D.withAlly = index(withA, (r) => `${r.hero}|${r.pos}|${r.ally_pick}`);
-  const mu = parts.filter((_, i) => i % 2 === 0).flat(), al = parts.filter((_, i) => i % 2 === 1).flat();
-  D.matchup = bothKeys(mu, 'enemy_pick'); D.ally = bothKeys(al, 'ally_pick');
   D.heroImg = {}; D.heroAttr = {}; for (const h of Object.values(heroes || {})) { D.heroImg[h.localized_name] = h.img; D.heroAttr[h.localized_name] = h.primary_attr; }
   D.itemImg = {}; D.itemCost = {}; for (const it of Object.values(items || {})) if (it.dname) { if (it.img) D.itemImg[it.dname] = it.img; D.itemCost[it.dname] = +it.cost || 0; }
-  $('patch').textContent = run?.patch || build[0]?.patch || '?';
+  rebuild();
+  $('patch').textContent = run?.patch || '?';
   $('updated').textContent = run ? 'Updated ' + new Date(run.run_utc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Update time unknown';
   renderSlots();
-  if (state.rank) await setRank(state.rank); else renderAll();
+  if (state.rank) await setRank(state.rank); else await refresh();
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
+<script src="photo.js"></script>
 </body>
 </html>
