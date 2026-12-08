@@ -1,0 +1,5 @@
+{"v":1,"match_id":"9039280243","phase":"playing","clock":1500,"team":"dire","hero":"npc_dota_hero_lion","level":14,
+ "kda":[5,3,9],"lh":60,"dn":5,"gold":900,"gpm":330,"xpm":450,
+ "items":["blink","magic_wand","tranquil_boots","","",""],"backpack":["ward_sentry","",""],"neutral":"arcane_ring",
+ "abilities":{"lion_impale":4,"lion_voodoo":4,"lion_mana_drain":1,"lion_finger_of_death":2},"talents":[2,4],
+ "bought":{"blink":725,"magic_wand":300,"tranquil_boots":420,"ward_sentry":700}}

@@ -28,6 +28,8 @@ jobs:
         run: node --test "tests/review/*.test.js"
       - name: Relay tests
         run: node --test "tests/relay/*.test.js"
+      - name: Live tab tests
+        run: node --test "tests/live/*.test.js"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"

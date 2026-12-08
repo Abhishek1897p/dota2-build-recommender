@@ -1,0 +1,53 @@
+// Tests for docs/live-core.js with a helper state (same shape as helper/state.go State)
+// and the frozen site data from tests/review/data. Run: node --test "tests/live/*.test.js"
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ctx = vm.createContext({ console });
+for (const f of ['shared.js', 'review-core.js', 'live-core.js']) {
+  const file = path.join(__dirname, '..', '..', 'docs', f);
+  vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });
+}
+const { reviewTables, liveAdvice, nextItemText, defaultPos, parseCSV } = ctx;
+const DATA = path.join(__dirname, '..', 'review', 'data');
+const consts = JSON.parse(fs.readFileSync(path.join(DATA, 'constants.json'), 'utf8'));
+const files = fs.readdirSync(DATA).filter((f) => f !== 'constants.json').map((f) => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')));
+const rowsOf = (t) => files.flatMap((x) => (x[t] ? parseCSV(x[t]) : []));
+const T = { ...reviewTables(rowsOf), heroByNpc: {}, itemByKey: {}, posShare: { Lion: { 4: 0.3, 5: 0.6 } } };
+for (const h of Object.values(consts.heroes)) T.heroByNpc[h.name] = h.localized_name;
+for (const [k, it] of Object.entries(consts.items)) T.itemByKey[k] = it.dname;
+const state = JSON.parse(fs.readFileSync(path.join(__dirname, 'state_lion.json'), 'utf8'));
+
+test('default position is the hero\'s most played one', () => {
+  assert.equal(defaultPos('Lion', T), '5');
+  assert.equal(defaultPos('Nobody', T), '1');
+});
+
+test('core items: bought ones are done with their time, the next one is the first not bought', () => {
+  const a = liveAdvice(state, T, '4');
+  assert.equal(a.hero, 'Lion');
+  assert.ok(a.coreKnown);
+  const blink = a.core.find((c) => c.item === 'Blink Dagger');
+  assert.equal(blink.state, 'done');
+  assert.equal(blink.at, 725);
+  assert.ok(a.next && a.next.state !== 'done');
+  assert.equal(a.core.findIndex((c) => c.state !== 'done'), a.core.indexOf(a.next));
+});
+
+test('late, due and later follow the clock against the position average', () => {
+  const a = liveAdvice(state, T, '4');
+  for (const c of a.core.filter((x) => x.state !== 'done' && x.avg !== null)) {
+    const m = state.clock / 60;
+    const want = m > c.avg + 3 ? 'late' : m >= c.avg - 3 ? 'due' : 'later';
+    assert.equal(c.state, want, `${c.item}: avg ${c.avg}, clock ${m}`);
+  }
+});
+
+test('the next-item line names the position and its average', () => {
+  const a = liveAdvice(state, T, '4');
+  assert.match(nextItemText(a), /^Next core item: .+ pos 4 players finish it around \d+ min/);
+  assert.equal(nextItemText(liveAdvice({ ...state, hero: '' }, T, '4')), 'Waiting for your hero…');
+});

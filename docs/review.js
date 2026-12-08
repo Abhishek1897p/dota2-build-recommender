@@ -7,11 +7,12 @@
   const rv = { match: null, me: null, pos: {}, abil: null, matches: new Map() };   // matches: id -> { m, pos } for every loaded match
 
   // View switch: "Draft builds" / "Match review"
+  // View switch for the header chips: Draft builds / Match review / Live
   function show(view) {
-    $('buildView').hidden = view !== 'build';
-    $('reviewView').hidden = view !== 'review';
+    for (const v of ['build', 'review', 'live']) if ($(v + 'View')) $(v + 'View').hidden = v !== view;
     document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
   }
+  window.showView = show;
   document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-view]'); if (b) show(b.dataset.view); });
 
   const msg = (t) => { $('rvMsg').textContent = t; };
@@ -74,6 +75,16 @@
       ? 'A replay parse was requested; press Review again in 5–10 minutes for timings, skills and talents.'
       : 'A replay parse could not be requested right now.';
   }
+
+  window.loadHeroData = (names) => loadHeroes(names);   // the Live tab uses the same per-hero loading
+
+  // Used by the Live tab when a game ends: open the review with that hero selected.
+  window.reviewMatchFor = async (id, hero) => {
+    show('review'); $('rvId').value = id;
+    await load(id);
+    const p = rv.match && rv.match.players.find((x) => heroOf(x) === hero);
+    if (p) { rv.me = p.player_slot; renderPlayers(); await analyse(); }
+  };
 
   // guessPositions() is in review-core.js
 

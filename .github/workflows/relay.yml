@@ -9,6 +9,11 @@ on:
     branches: [main]
     paths: ["relay/**", ".github/workflows/relay.yml"]
   workflow_dispatch:
+    inputs:
+      demo:
+        description: "Also make a demo pairing filled with tests/live/state_lion.json (for testing the Live tab)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,3 +79,12 @@ jobs:
           code2=$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer wrong" --data '{}' "$base/state/$code")
           [ "$code2" = 403 ] || { echo "::error::wrong key was not refused ($code2)"; exit 1; }
           echo "Relay live at $base" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Demo pairing for the Live tab
+        if: inputs.demo
+        run: |
+          base="https://dota2-live-relay.${{ steps.sub.outputs.subdomain }}.workers.dev"
+          pair=$(curl -sf -X POST "$base/pair"); code=$(echo "$pair" | jq -r .code); key=$(echo "$pair" | jq -r .key)
+          echo "::add-mask::$key"
+          curl -sf -X PUT -H "Authorization: Bearer $key" --data @tests/live/state_lion.json "$base/state/$code" >/dev/null
+          echo "Demo pairing code: $code (game state erased after 6 hours)" | tee -a "$GITHUB_STEP_SUMMARY"
