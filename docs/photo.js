@@ -46,6 +46,8 @@
       const a = [x + BOX[0] * tw, y + BOX[1] * th, (BOX[2] - BOX[0]) * tw, (BOX[3] - BOX[1]) * th];
       return { name: h.name, color: feat(sheet, ...a, false), gray: feat(sheet, ...a, true) };
     });
+    // Portraits the user corrected before (custom skins), kept only on this device.
+    for (const l of learned()) refs.push({ name: l.hero, color: Float32Array.from(l.c), gray: Float32Array.from(l.g) });
     return refs;
   }
 
@@ -66,9 +68,68 @@
       const f = feat(img, x0 + (cx0 + dx - hw) * w, y0 + (cy0 + dy - hh) * h, 2 * hw * w, 2 * hh * h, gray);
       refs.forEach((r, k) => { const v = gray ? r.gray : r.color; let s = 0; for (let i = 0; i < f.length; i++) s += f[i] * v[i]; if (s > best[k]) best[k] = s; });
     }
-    let a = 0, b = 1; if (best[b] > best[a]) [a, b] = [b, a];
-    for (let k = 2; k < best.length; k++) { if (best[k] > best[a]) { b = a; a = k; } else if (best[k] > best[b]) b = k; }
-    return { hero: refs[a].name, score: best[a], sure: best[a] >= SURE && best[a] - best[b] >= GAP };
+    const byHero = new Map();
+    refs.forEach((r, k) => { if (best[k] > (byHero.get(r.name) ?? -2)) byHero.set(r.name, best[k]); });
+    const ranked = [...byHero].sort((a, b) => b[1] - a[1]);
+    const [[hero, score], [, second]] = ranked;
+    // features of the plain centre crop, saved if the user corrects this slot
+    const a = [x0 + BOX[0] * w, y0 + BOX[1] * h, (BOX[2] - BOX[0]) * w, (BOX[3] - BOX[1]) * h];
+    return { hero, score, sure: score >= SURE && score - second >= GAP, byHero, c: feat(img, ...a, false), g: feat(img, ...a, true) };
+  }
+
+  // --- Learned portraits (custom skins): stored in this browser only ---
+  const LEARN_KEY = 'photoLearned', LEARN_MAX = 80;
+  function learned() { try { return JSON.parse(localStorage.getItem(LEARN_KEY)) || []; } catch { return []; } }
+  function learn(items) {
+    if (!items.length) return;
+    const round = (v) => Array.from(v, (x) => Math.round(x * 1000) / 1000);
+    const list = [...items.map((f) => ({ hero: f.hero, c: round(f.c), g: round(f.g) })), ...learned()].slice(0, LEARN_MAX);
+    try { localStorage.setItem(LEARN_KEY, JSON.stringify(list)); } catch { /* storage full or blocked: skip */ }
+    refs = null;   // rebuild with the new portraits next time
+  }
+
+  // --- Your own hero's name (text is the same whatever skin you use) ---
+  // Read with Tesseract.js, which runs in this browser (its files come from jsdelivr).
+  let ocrWorker = null;
+  async function ocr() {
+    if (ocrWorker) return ocrWorker;
+    if (!window.Tesseract) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    ocrWorker = await Tesseract.createWorker('eng');
+    await ocrWorker.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ-' " });
+    return ocrWorker;
+  }
+  function textCrop(img, x, y, w, h, scale) {
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(w * scale), height: Math.round(h * scale) });
+    const g = c.getContext('2d'); g.filter = 'grayscale(1) invert(1)'; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+  const norm = (t) => t.toUpperCase().replace(/[^A-Z]/g, '');
+  function closest(text) {
+    const t = norm(text); if (t.length < 3) return null;
+    let best = null;
+    for (const name of new Set(refs.map((r) => r.name))) {
+      const n = norm(name);
+      const d = t.includes(n) ? 0 : lev(t, n) - Math.max(0, t.length - n.length);
+      const score = 1 - d / n.length;
+      if (!best || score > best.score) best = { name, score };
+    }
+    return best && best.score >= 0.75 ? best.name : null;
+  }
+  function lev(a, b) {
+    const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+    return d[b.length];
+  }
+  async function myHeroName(img) {
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, s = H / 1440, c = W / 2;
+    const w = await ocr();
+    const regions = [
+      textCrop(img, 300 * s, 205 * s, 800 * s, 70 * s, 1),           // strategy: "ENTERING BATTLE AS <HERO>"
+      textCrop(img, c - 560 * s, 1218 * s, 180 * s, 32 * s, 3),     // in game: name above your portrait
+    ];
+    for (const r of regions) { const hit = closest((await w.recognize(r)).data.text); if (hit) return hit; }
+    return null;
   }
 
   async function detect(img) {
@@ -137,9 +198,25 @@
       current = await detect(img);
       if (!current) { document.getElementById('photoMsg').textContent = 'Could not find the hero bar. Use a full, uncropped screenshot (Steam: F12).'; return; }
       show(img, current);
+      markMe(img, current);
     } catch (e) {
       document.getElementById('photoMsg').textContent = 'Could not read this picture. Try a PNG or JPG screenshot.';
     } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function markMe(img, res) {
+    let name = null;
+    try { name = await myHeroName(img); } catch { /* OCR unavailable offline: user marks Me */ }
+    if (!name || current !== res || !dlg.open) return;
+    // your slot: where your hero scores best, preferring slots not already sure of another hero
+    let at = -1, top = -9;
+    res.found.forEach((f, i) => { const v = (f.byHero.get(name) ?? -2) + (f.sure && f.hero !== name ? -1 : 0); if (v > top) { top = v; at = i; } });
+    if (at < 0) return;
+    const sel = dlg.querySelector(`select[data-i="${at}"][data-f="hero"]`);
+    if (sel) { sel.value = name; sel.closest('.prow').classList.remove('unsure'); sel.closest('.prow').querySelector('.chk')?.remove(); }
+    const radio = dlg.querySelector(`input[name="photoMe"][value="${at}"]`); if (radio) radio.checked = true;
+    const left = dlg.querySelectorAll('.prow.unsure').length;
+    document.getElementById('photoMsg').textContent = `Found you: ${name}. ` + (left ? `${left} hero${left > 1 ? 'es' : ''} marked “check” may be wrong. ` : '') + 'Fix positions if needed.';
   }
 
   function apply() {
@@ -150,6 +227,8 @@
     state.you = { hero: pick(m, 'hero'), pos: pick(m, 'pos') };
     state.allies = mine.filter((i) => i !== m).map((i) => ({ hero: pick(i, 'hero'), pos: pick(i, 'pos') }));
     state.enemies = theirs.map((i) => ({ hero: pick(i, 'hero'), pos: pick(i, 'pos') }));
+    // remember portraits the user had to fix, so this skin is known next time
+    learn(current.found.map((f, i) => ({ ...f, hero: pick(i, 'hero') })).filter((f, i) => f.hero !== current.found[i].hero || !current.found[i].sure));
     dlg.close(); writeHash(); renderSlots(); refresh();
   }
 
