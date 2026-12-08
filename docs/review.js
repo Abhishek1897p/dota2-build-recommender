@@ -125,6 +125,7 @@
 
     cards.push(`<div class="card"><h2>${esc(hero)} · pos ${pos} · ${won ? 'Win' : 'Loss'} in ${mmss(m.duration)}</h2>
       <p style="margin:0">${me.kills}/${me.deaths}/${me.assists} · ${me.gold_per_min} GPM · ${me.xp_per_min} XPM · ${me.last_hits} last hits</p>
+      ${m.game_mode === 23 ? '<p class="muted" style="font-size:13px">Turbo match: this site\u2019s data is from normal matchmaking, so timings and farm will look very different.</p>' : ''}
       ${b ? '' : `<p class="muted" style="font-size:13px">No build data for ${esc(hero)} at pos ${pos} this week, so only the benchmarks below apply.</p>`}</div>`);
 
     // 1. Benchmarks: OpenDota's percentile against other games on this hero
@@ -146,13 +147,13 @@
       const core = (b.core_items || '').split(' > ').map((s) => s.replace(/ \(\d+m\)$/, '')).filter((n) => usual.has(n));
       for (const n of core) {
         const u = usual.get(n), t = bought.get(n);
-        if (!bought.has(n)) { if (m.duration / 60 > +u.avg_minute + 5) pts.push(`<b>${esc(n)}</b>: not bought. Usual for pos ${pos} at ${Math.round(u.avg_minute)} min (bought in ${pct(+u.pick_rate, 0)} of games).`); }
+        if (!bought.has(n)) { if (+u.pick_rate >= 0.3 && m.duration / 60 > +u.avg_minute + 5) pts.push(`<b>${esc(n)}</b>: not bought. Usual for pos ${pos} at ${Math.round(u.avg_minute)} min (bought in ${pct(+u.pick_rate, 0)} of games).`); }
         else if (t !== null && t / 60 > +u.avg_minute + 3) pts.push(`<b>${esc(n)}</b>: ${Math.round(t / 60 - u.avg_minute)} min late (yours ${mmss(t)}, usual ${Math.round(u.avg_minute)}:00).`);
         else if (t !== null) pts.push(`<b>${esc(n)}</b>: on time or early (${mmss(t)}, usual ${Math.round(u.avg_minute)}:00). Good.`);
       }
       const odd = [...bought.keys()].filter((n) => usual.has(n) && +usual.get(n).lift < -0.02 && (D.itemCost[n] || 0) >= 2000);
       for (const n of odd) pts.push(`<b>${esc(n)}</b>: wins ${signed(+usual.get(n).lift)} less than usual for ${esc(hero)} pos ${pos}. Check if this game needed it.`);
-      const counters = counterScores(hero, pos, allies, enemies, b).slice(0, 5);
+      const counters = counterScores(hero, pos, allies, enemies, b).slice(0, 3);
       const missed = counters.filter(([it]) => !bought.has(it));
       const hit = counters.filter(([it]) => bought.has(it));
       if (hit.length) pts.push(`Counter items you bought: ${hit.map(([it]) => '<b>' + esc(it) + '</b>').join(', ')}.`);
@@ -174,6 +175,11 @@
         const want = so.order.split(' > ');
         const same = order.filter((n, i) => want[i] === n).length;
         pts.push(`First 10 levels: ${same}/10 match the most common order in won games.<br><span class="muted">Yours: ${esc(order.join(' › '))}<br>Usual: ${esc(want.join(' › '))}</span>`);
+      } else if (b.skill_priority) {
+        // No full order for this position: compare which ability was maxed first
+        const n = {}, first = order.concat(ups.filter((u) => !u.talent).slice(10).map((u) => u.name)).find((x) => (n[x] = (n[x] || 0) + 1) === 4);
+        const usualFirst = b.skill_priority.split(' > ')[0].replace(/ \(max \d+\)$/, '');
+        pts.push(first === usualFirst ? `You maxed <b>${esc(first)}</b> first, like most players. Good.` : `You maxed <b>${esc(first || '–')}</b> first. Most players max <b>${esc(usualFirst)}</b> first.<br><span class="muted">Your first 10: ${esc(order.join(' › '))}</span>`);
       }
       const tal = D.talents.get(`${hero}|${pos}`) || [];
       const picked = new Set(ups.filter((u) => u.talent).map((u) => u.name));
@@ -182,7 +188,7 @@
         const mine = opts.find((o) => picked.has(o.talent));
         const best = opts.reduce((x, y) => (+y.win_rate > +x.win_rate ? y : x));
         if (!mine) pts.push(`Level ${tier}: no talent taken, or it did not match this week’s data.`);
-        else if (mine === best || opts.length < 2) pts.push(`Level ${tier}: <b>${esc(mine.talent)}</b> — the better-winning option. Good.`);
+        else if (mine === best || opts.length < 2 || +best.win_rate - +mine.win_rate < 0.01) pts.push(`Level ${tier}: <b>${esc(mine.talent)}</b> — fine, no option wins clearly more.`);
         else pts.push(`Level ${tier}: you took <b>${esc(mine.talent)}</b> (wins ${pct(+mine.win_rate)}). <b>${esc(best.talent)}</b> wins ${signed(+best.win_rate - +mine.win_rate)} more.`);
       }
       cards.push(`<div class="card"><h2>Skills and talents</h2>${pts.map((p) => `<div class="rvpoint">${p}</div>`).join('')}</div>`);
