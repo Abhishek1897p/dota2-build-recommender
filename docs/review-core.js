@@ -205,10 +205,11 @@ function analyseMatch(m, mySlot, P, T, abil) {
     cards.push(`<div class="card"><h2>Skills and talents</h2>${pts.map((p) => `<div class="rvpoint">${p}</div>`).join('')}</div>`);
   }
 
-  const list = (xs, empty) => xs.sort((x, y) => y.w - x.w).slice(0, 5).map((x) => `<div class="rvpoint"><b>${x.cat}</b> — ${x.text}</div>`).join('') || `<p class="muted" style="font-size:13px">${empty}</p>`;
+  // Every point that applies, most important first (no cap)
+  const list = (xs, empty) => xs.sort((x, y) => y.w - x.w).map((x) => `<div class="rvpoint"><b>${x.cat}</b> — ${x.text}</div>`).join('') || `<p class="muted" style="font-size:13px">${empty}</p>`;
   cards.splice(1, 0, `<div class="card"><h2>Summary</h2><div class="rvteams">
-    <div><b class="up">What went well</b>${list(good, 'Nothing stood out.')}</div>
-    <div><b class="down">What to improve</b>${list(bad, 'Nothing big to fix.')}</div></div>
+    <div><b class="up">What went well${good.length ? ` (${good.length})` : ''}</b>${list(good, 'Nothing stood out.')}</div>
+    <div><b class="down">What to improve${bad.length ? ` (${bad.length})` : ''}</b>${list(bad, 'Nothing big to fix.')}</div></div>
     ${me.lh_t ? '' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Laning, fights and timing points need a parsed replay.</p>'}</div>`);
   cards.push('<p class="muted" style="font-size:12px;margin:0">Comparisons use this site’s current data for all ranks. A different patch or rank can explain some differences.</p>');
   return { hero, pos, cards, good, bad };

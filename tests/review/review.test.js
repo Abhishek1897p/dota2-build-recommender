@@ -164,3 +164,12 @@ test('talents: no comparison when one option has no STRATZ stats (new talent)', 
     assert.match(text(r.cards.join('')), /Level 15: -2\.0s Hex Cooldown — no comparison, STRATZ has no stats yet/);
   } finally { T.talents.set(key, orig); }
 });
+
+test('summary shows every point that applies, with counts', () => {
+  for (const [m, p, , r] of everyone()) {
+    const card = text(r.cards[1]);
+    for (const n of [...r.good, ...r.bad]) assert.ok(card.includes(text(n.text)), `${m.match_id} ${heroOf(p)}: missing "${n.text}"`);
+    if (r.good.length) assert.match(card, new RegExp(`What went well \\(${r.good.length}\\)`));
+    if (r.bad.length) assert.match(card, new RegExp(`What to improve \\(${r.bad.length}\\)`));
+  }
+});
