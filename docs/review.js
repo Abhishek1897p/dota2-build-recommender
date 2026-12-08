@@ -95,7 +95,12 @@
   // A position change re-runs the open review; "Review" on any row reviews that player.
   document.addEventListener('change', (ev) => {
     if (!ev.target.dataset || !ev.target.dataset.slot) return;
-    rv.pos[ev.target.dataset.slot] = +ev.target.value;
+    // Keep 1-5 unique per team: the teammate who had the chosen position takes the old one (a swap)
+    const slot = +ev.target.dataset.slot, to = +ev.target.value, from = rv.pos[slot];
+    const side = rv.match.players.find((p) => p.player_slot === slot).isRadiant;
+    const mate = rv.match.players.find((p) => p.isRadiant === side && p.player_slot !== slot && rv.pos[p.player_slot] === to);
+    rv.pos[slot] = to;
+    if (mate) { rv.pos[mate.player_slot] = from; const sel = document.querySelector(`select[data-slot="${mate.player_slot}"]`); if (sel) sel.value = String(from); }
     if (rv.me !== null) analyse();
   });
   document.addEventListener('click', (ev) => {

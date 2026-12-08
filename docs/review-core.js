@@ -67,18 +67,18 @@ function analyseMatch(m, mySlot, P, T, abil) {
   // 1. Benchmarks: OpenDota's percentile against other games on this hero
   const bm = me.benchmarks || {};
   const tiles = [['gold_per_min', 'Gold per min'], ['xp_per_min', 'XP per min'], ['last_hits_per_min', 'Last hits per min'], ['hero_damage_per_min', 'Hero damage per min'], ['tower_damage', 'Tower damage']]
-    .filter(([k]) => bm[k] && Number.isFinite(bm[k].pct)).map(([k, label]) => `<div><strong>${Math.round(bm[k].pct * 100)}%</strong>${label}<br><span class="muted">${Math.round(bm[k].raw).toLocaleString()} · better than ${Math.round(bm[k].pct * 100)}% of ${esc(hero)} games</span></div>`);
+    .filter(([k]) => bm[k] && Number.isFinite(bm[k].pct)).map(([k, label]) => `<div><strong>${Math.round(bm[k].pct * 100)}%</strong>${label}<br><span class="muted">${Math.round(bm[k].raw).toLocaleString()} · better than ${Math.round(bm[k].pct * 100)}% of recent ${esc(hero)} games</span></div>`);
   const label = { gold_per_min: 'gold per min', xp_per_min: 'XP per min', last_hits_per_min: 'last hits', hero_damage_per_min: 'hero damage', tower_damage: 'tower damage' };
   for (const [k, l] of Object.entries(label)) {
     const v = bm[k]; if (!v || !Number.isFinite(v.pct)) continue;
-    if (v.pct >= 0.7) note(good, v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: better than ${Math.round(v.pct * 100)}% of ${esc(hero)} games`);
+    if (v.pct >= 0.7) note(good, v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: better than ${Math.round(v.pct * 100)}% of recent ${esc(hero)} games by all players`);
     const farmStat = k !== 'hero_damage_per_min' && k !== 'tower_damage';
-    if (v.pct < 0.3 && !(farmStat && +pos >= 4)) note(bad, 1 - v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: only better than ${Math.round(v.pct * 100)}% of ${esc(hero)} games`);
+    if (v.pct < 0.3 && !(farmStat && +pos >= 4)) note(bad, 1 - v.pct, k === 'hero_damage_per_min' || k === 'tower_damage' ? 'Impact' : 'Farm', `${l}: only better than ${Math.round(v.pct * 100)}% of recent ${esc(hero)} games by all players`);
   }
   if (tiles.length) {
     const low = Object.entries(bm).filter(([k, v]) => k !== 'deaths_per_min' && Number.isFinite(v.pct) && v.pct < 0.3).map(([k]) => k.replace(/_/g, ' '));
     cards.push(`<div class="card"><h2>Farm and impact</h2><div class="rvbench">${tiles.join('')}</div>
-      <p class="muted" style="font-size:13px;margin:10px 0 0">${low.length ? 'Weakest: ' + esc(low.join(', ')) + '. These are the first things to improve.' : 'No benchmark below the 30th percentile.'} Percentiles come from OpenDota and include every position.</p></div>`);
+      <p class="muted" style="font-size:13px;margin:10px 0 0">${low.length ? 'Weakest: ' + esc(low.join(', ')) + '. These are the first things to improve.' : 'No benchmark below the 30th percentile.'} Percentiles come from OpenDota: this player against recent games of this hero by all players, all ranks and all positions, not against their own past games.</p></div>`);
   }
 
   const dpm = me.deaths / Math.max(1, m.duration / 600);   // deaths per 10 min
