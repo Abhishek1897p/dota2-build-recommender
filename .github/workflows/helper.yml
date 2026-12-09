@@ -22,9 +22,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
+          cache: false   # standard library only: no go.sum to cache
       - name: Vet and test
         working-directory: helper
         run: |
@@ -42,9 +43,10 @@ jobs:
       attestations: write    # store it
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
+          cache: false   # standard library only: no go.sum to cache
       - name: Embed the app icon in the .exe
         working-directory: helper
         run: |
@@ -64,7 +66,7 @@ jobs:
             -o ../dist/Dota2BuildsHelper.exe .
           cd ../dist && sha256sum Dota2BuildsHelper.exe > Dota2BuildsHelper.exe.sha256 && cat Dota2BuildsHelper.exe.sha256
       - name: Attest where the .exe came from
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/Dota2BuildsHelper.exe
       - name: Publish release
@@ -86,7 +88,7 @@ jobs:
           EOF
           gh release create "helper-v$VERSION" dist/Dota2BuildsHelper.exe dist/Dota2BuildsHelper.exe.sha256 \
             --title "PC helper $VERSION" --notes-file notes.md --target "$GITHUB_SHA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: helper
           path: dist/

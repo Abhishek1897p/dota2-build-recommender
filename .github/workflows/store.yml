@@ -20,9 +20,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.24"
+          cache: false   # standard library only: no go.sum to cache
       - name: Build the .exe with its icon
         working-directory: helper
         run: |
@@ -32,7 +33,7 @@ jobs:
             --product-name "Itemancer helper" --file-description "Itemancer helper for Dota 2" \
             --product-version "${{ inputs.version }}" --file-version "${{ inputs.version }}"
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: store-files
           path: store/
@@ -42,7 +43,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: store-files
           path: store
@@ -59,7 +60,7 @@ jobs:
           $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
           & $sdk.FullName pack /d store /p "Dota2BuildsHelper_${{ inputs.version }}.msix" /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: msix
           path: "*.msix"
