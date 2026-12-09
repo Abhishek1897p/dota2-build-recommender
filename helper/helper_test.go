@@ -227,8 +227,12 @@ func TestStatusPageShowsCodeAndLaunchOptionHint(t *testing.T) {
 		h.routes().ServeHTTP(w, req)
 		return w.Body.String()
 	}
-	if !strings.Contains(get(), "-gamestateintegration") {
+	first := get()
+	if !strings.Contains(first, "-gamestateintegration") {
 		t.Fatal("no launch option hint before any update")
+	}
+	if !strings.Contains(first, `href="`+siteURL+`" target="_blank"`) {
+		t.Fatal("no Open Itemancer link before pairing")
 	}
 	h.cfg.Code = "ABCD2345"
 	b, _ := os.ReadFile("testdata/gsi_playing.json")
@@ -236,5 +240,9 @@ func TestStatusPageShowsCodeAndLaunchOptionHint(t *testing.T) {
 	page := get()
 	if !strings.Contains(page, "ABCD2345") || !strings.Contains(page, "#live=ABCD2345") {
 		t.Fatal("pairing code or phone link missing")
+	}
+	// The button opens the site in this browser, paired, in the normal (not phone) layout
+	if !strings.Contains(page, `href="`+siteURL+`#live=ABCD2345" target="_blank"`) {
+		t.Fatal("Open Itemancer link is not paired")
 	}
 }

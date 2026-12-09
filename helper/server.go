@@ -177,6 +177,7 @@ type status struct {
 	CfgWritten bool   `json:"cfg_written"`
 	Code       string `json:"code"`
 	PhoneLink  string `json:"phone_link"`
+	PCLink     string `json:"pc_link"` // the site in this PC's browser (normal layout), paired when there is a code
 	LastGSI    string `json:"last_gsi"`
 	LastSend   string `json:"last_send"`
 	SendErr    string `json:"send_error,omitempty"`
@@ -197,8 +198,10 @@ func (h *Helper) status() status {
 	defer h.mu.Unlock()
 	s := status{DotaPath: h.dota, DotaErr: h.dotaErr, CfgWritten: h.dota != "", Code: h.cfg.Code,
 		LastGSI: ago(h.lastGSI), LastSend: ago(h.lastSend), SendErr: h.sendErr}
+	s.PCLink = siteURL
 	if s.Code != "" {
 		s.PhoneLink = siteURL + "?src=app#live=" + s.Code
+		s.PCLink = siteURL + "#live=" + s.Code
 	}
 	if h.last != nil {
 		s.Phase, s.Hero, s.MatchID = h.last.Phase, strings.TrimPrefix(h.last.Hero, "npc_dota_hero_"), h.last.MatchID
@@ -246,6 +249,7 @@ var page = template.Must(template.New("p").Parse(`<!doctype html><html><head><me
 .card{background:#1b232c;border-radius:10px;padding:16px 18px;margin:14px 0}h1{font-size:20px}h2{font-size:16px;margin:0 0 8px}
 .code{font:700 34px ui-monospace,monospace;letter-spacing:4px}.ok{color:#7fe0b8}.bad{color:#f3a99c}.muted{color:#9aa4ad;font-size:13px}
 code{background:#0f151b;padding:2px 6px;border-radius:4px}button{background:#2a3540;color:#e6e9ec;border:1px solid #3a4652;border-radius:6px;padding:6px 12px;cursor:pointer}
+a.btn{display:inline-block;background:#3a2f12;color:#f2d38a;border:1px solid #6b5a2f;border-radius:6px;padding:7px 14px;text-decoration:none;font-weight:600}
 #qr{background:#fff;padding:8px;display:inline-block;border-radius:6px;margin-top:8px}</style></head><body>
 <h1><img src="/icon.png" width="28" height="28" alt="" style="vertical-align:-6px;border-radius:6px;margin-right:8px">Itemancer helper</h1>
 <div class="card"><h2>1. Dota 2</h2>
@@ -255,7 +259,8 @@ code{background:#0f151b;padding:2px 6px;border-radius:4px}button{background:#2a3
 {{if eq .S.LastGSI "never"}}<p class="bad">Nothing received from Dota yet.</p>
 <p>Add the launch option once: Steam → Library → right-click Dota 2 → Properties → General → Launch options → add <code>-gamestateintegration</code>. Then restart Dota.</p>
 {{else}}<p class="ok">Last update from Dota: {{.S.LastGSI}}</p><p>Phase: {{.S.Phase}} {{if .S.Hero}}· Hero: {{.S.Hero}}{{end}} {{if .S.MatchID}}· Match {{.S.MatchID}}{{end}}</p>{{end}}</div>
-<div class="card"><h2>3. Phone</h2>
+<div class="card"><h2>3. Phone or this PC</h2>
+<p><a class="btn" href="{{.S.PCLink}}" target="_blank" rel="noopener">Open Itemancer in this browser</a>{{if .S.Code}} <span class="muted">opens the Live tab already paired</span>{{end}}</p>
 {{if .S.Code}}<p>Pairing code</p><div class="code">{{.S.Code}}</div>
 <p class="muted">In the app or site: Live → enter the code, or scan this QR with your phone camera.</p><div id="qr"></div>
 <p class="muted">Last sent to the phone: {{.S.LastSend}}{{if .S.SendErr}} · <span class="bad">{{.S.SendErr}}</span>{{end}}</p>
