@@ -30,6 +30,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .conf-High{background:#16302a;border-color:#2f6b57;color:#7fe0b8}
 .conf-Medium{background:#2d2614;border-color:#6b5a2f;color:#f2d38a}
 .conf-Low,.conf-No{background:#2e1b1b;border-color:#6b2f2f;color:#f3a99c}
+.cpill{font-size:12px;font-weight:500;padding:2px 9px;margin-left:10px;vertical-align:2px;white-space:nowrap}
+.conf-Rules{background:#1a222b;border-color:var(--line2);color:var(--muted)}
 main{max-width:1440px;margin:0 auto;padding:20px 28px 28px;display:flex;flex-direction:column;gap:20px}
 .draft{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
 .team{flex:1 1 520px;padding:14px;border-radius:12px}
@@ -173,7 +175,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="pills">
     <span class="pill">Patch <b id="patch">…</b></span>
     <span class="pill" id="updated">Loading data…</span>
-    <span class="pill" id="buildConf">Build confidence: …</span>
     <label class="rank">Your rank
       <select id="rank"><option value="">Any rank</option><option value="herald_guardian">Herald – Guardian</option><option value="crusader_archon">Crusader – Archon</option><option value="legend_ancient">Legend – Ancient</option><option value="divine_immortal">Divine – Immortal</option></select>
     </label>
@@ -205,7 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </section>
 
   <section class="card">
-    <h2>Recommended build · in buy order</h2>
+    <h2>Recommended build · in buy order<span class="pill cpill" id="confBuild" hidden></span></h2>
     <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot without a lower win rate. Hover for why.</p>
     <p id="starting" style="margin:0 0 12px;font-size:14px" hidden></p>
     <div class="items" id="items"></div>
@@ -213,19 +214,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </section>
 
   <section class="card" id="neutralCard" hidden>
-    <h2>Neutral items · when offered, take the higher one</h2>
+    <h2>Neutral items · when offered, take the higher one<span class="pill cpill" id="confNeutral" hidden></span></h2>
     <p class="muted" style="margin:-6px 0 12px;font-size:12px">Win rate change against the other neutral items of the same tier for this hero and position, so late tiers are not favoured just because long games are won more.</p>
     <div id="neutrals"></div>
   </section>
 
   <div class="row2">
     <section class="card">
-      <h2>Counters for this draft</h2>
+      <h2>Counters for this draft<span class="pill cpill" id="confCounters" hidden></span></h2>
       <table><thead><tr><th>Item</th><th>Why</th><th style="text-align:right">Score</th></tr></thead><tbody id="counters"></tbody></table>
       <p class="muted" style="font-size:12px;margin:10px 0 0">Score = enemy role rules + extra win rate seen with this item against these picks.</p>
     </section>
     <section class="card">
-      <h2>Skills and talents</h2>
+      <h2>Skills and talents<span class="pill cpill" id="confSkills" hidden></span></h2>
       <div class="muted" style="font-size:12px">Skill priority</div>
       <div id="skills" style="margin:4px 0 14px;line-height:1.5"></div>
       <div class="muted" style="font-size:12px">Talents</div>
@@ -282,7 +283,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="hgrid" id="pickGrid"></div>
 </dialog>
 
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 const DATA = 'https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/';
 const CONST = 'https://raw.githubusercontent.com/odota/dotaconstants/master/build/';
@@ -427,6 +428,16 @@ const logistic = (x) => 1 / (1 + Math.exp(-x));
 const conf = (c) => c || 'No data';
 
 
+// Confidence badge on a card title: the weakest confidence among what the card shows.
+const CONF_RANK = { Low: 0, Medium: 1, High: 2 };
+const weakest = (list) => list.filter((c) => c in CONF_RANK).sort((x, y) => CONF_RANK[x] - CONF_RANK[y])[0] || null;
+function setConf(id, level, label) {
+  const el = $(id), lv = (level || '').split(' ')[0];
+  el.hidden = !level;
+  el.className = 'pill cpill conf-' + (lv in CONF_RANK ? lv : 'Rules');
+  el.textContent = label || (lv in CONF_RANK ? 'Confidence: ' + level : level || '');
+}
+
 function renderAll() {
   const { hero, pos } = state.you;
   const all = D.build.find((r) => r.hero === hero && r.pos === pos);
@@ -437,8 +448,7 @@ function renderAll() {
   const allies = state.allies.filter((s) => s.hero), enemies = state.enemies.filter((s) => s.hero);
   $('status').textContent = state.rank && all && !rb ? `No ${rankName} data for ${hero} pos ${pos} yet. Showing all ranks.` : b ? '' : (hero ? `No build data for ${hero} at pos ${pos || '?'} this week. Try another position.` : 'Pick your hero to start.');
 
-  $('buildConf').className = 'pill conf-' + (b ? b.build_confidence.split(' ')[0] : 'No');
-  $('buildConf').textContent = 'Build confidence: ' + (b ? b.build_confidence : '–');
+  setConf('confBuild', b && b.build_confidence);
   $('kWrLabel').textContent = b ? `Win rate (pos ${pos})` : 'Win rate';
   $('kWr').textContent = b ? pct(+b.win_rate) : '–';
   $('kWrN').textContent = b ? `${(+b.games).toLocaleString()} games this week${rb ? ' · ' + rankName : ''}` : '';
@@ -453,6 +463,7 @@ function renderAll() {
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
   const neu = D.neutral.get(`${hero}|${pos}`) || [];
   $('neutralCard').hidden = !neu.length;
+  { const firsts = new Map(); for (const r of neu) if (!firsts.has(`${r.tier}|${r.kind}`)) firsts.set(`${r.tier}|${r.kind}`, r.confidence); setConf('confNeutral', weakest([...firsts.values()])); }
   const groups = new Map();
   for (const r of neu) { const k = `${r.tier}|${r.kind}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
   $('neutrals').innerHTML = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([k, rows]) => {
@@ -478,6 +489,7 @@ function renderAll() {
   // Talents: both options per tier; lift = win rate minus the other option's
   const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
   const tiers = [...new Set(tal.map((t) => t.tier))].sort((x, y) => y - x);
+  setConf('confSkills', weakest(tiers.map((t) => tal.filter((x) => x.tier === t && +x.games > 0).sort((x, y) => +y.games - +x.games)[0]?.confidence)));
   $('talents').innerHTML = tiers.length ? tiers.map((tier) => {
     // games 0 = a talent STRATZ has no stats for yet (new this patch); then the other option's share is blank too
     const opts = tal.filter((t) => t.tier === tier).sort((x, y) => +y.games - +x.games).slice(0, 2);
@@ -511,6 +523,7 @@ function renderAll() {
 
   // Counters: role rules for each enemy + data from matches with these picks
   const top = counterScores(hero, pos, allies, enemies, b);
+  { const rows = top.flatMap(([, s]) => s.conf || []); setConf('confCounters', top.length ? (rows.length ? weakest(rows) : 'Role rules') : null); }
   $('counters').innerHTML = top.length ? top.map(([item, s]) => {
     const why = [...s.why].sort((a, b) => b[1].size - a[1].size).map(([r, who]) => `${r}: ${[...who].join(', ')}`);
     if (s.data > 0) why.push(`wins ${pct(s.data)} more often in these matchups`);
