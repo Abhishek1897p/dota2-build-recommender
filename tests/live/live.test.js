@@ -61,3 +61,19 @@ test('any boots fill a boots core item', () => {
   const withPhase = liveAdvice({ ...state, items: ['phase_boots'], bought: { phase_boots: 400 } }, T2, '4');
   assert.deepEqual([withPhase.core[0].item, withPhase.core[0].state, withPhase.core[0].at], ['Phase Boots', 'done', 400]);
 });
+
+test('a core item not bought is dropped after its time window (10 -> 15, 20 -> 30, 30 -> 45 min)', () => {
+  assert.deepEqual([3, 10, 12, 20, 23, 30, 33].map((m) => vm.runInContext('showUntil', ctx)(m)), [15, 15, 30, 30, 45, 45, 60]);
+  const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
+  const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, core_items: 'Magic Wand (4m) > Glimmer Cape (22m)' } : r)),
+    itemRows: [...T.itemRows.filter((r) => !(r.hero === 'Lion' && r.pos === '4' && ['Magic Wand', 'Glimmer Cape'].includes(r.item))),
+      { hero: 'Lion', pos: '4', item: 'Magic Wand', avg_minute: '4' }, { hero: 'Lion', pos: '4', item: 'Glimmer Cape', avg_minute: '22' }] };
+  const at = (min) => liveAdvice({ ...state, clock: min * 60, items: [], backpack: [], bought: {} }, T2, '4');
+  assert.equal(at(14).core[0].state, 'late');                       // Wand (4 min): still shown at 14 min
+  assert.equal(at(16).core[0].state, 'dropped');                    // gone after 15 min
+  assert.equal(at(16).next.item, 'Glimmer Cape');
+  assert.equal(at(46).next, null);                                  // Glimmer (22 min) gone after 45
+  assert.equal(nextItemText(at(46)), 'No more core items to suggest at this point of the game.');
+  const bought = liveAdvice({ ...state, clock: 50 * 60, items: ['magic_wand'], bought: { magic_wand: 200 } }, T2, '4');
+  assert.equal(bought.core[0].state, 'done');                       // bought items always stay
+});

@@ -48,7 +48,7 @@
     const a = liveAdvice(s, T, lv.pos[hero]);
     const item = (k) => { const n = D.itemByKey[k] || k; return `<div class="it"><img src="${esc(itemImg(n))}" alt="">${esc(n)}${s.bought && s.bought[k] != null ? `<br>${mmss(s.bought[k])}` : ''}</div>`; };
     const posChips = [1, 2, 3, 4, 5].map((x) => `<button class="chip" data-lvpos="${x}" aria-pressed="${String(x) === a.pos}">${x}</button>`).join('');
-    const core = a.core.map((c) => `<div class="rvpoint ${c.state}"><b>${esc(c.item)}</b> — ${c.state === 'done'
+    const core = a.core.filter((c) => c.state !== 'dropped').map((c) => `<div class="rvpoint ${c.state}"><b>${esc(c.item)}</b> — ${c.state === 'done'
       ? `bought${c.at != null ? ' at ' + mmss(c.at) : ''}${c.avg != null && c.at != null ? ` (pos ${a.pos} average ${Math.round(c.avg)} min)` : ''}`
       : c.avg != null ? `pos ${a.pos} average ${Math.round(c.avg)} min${c.state === 'late' ? ' · past that' : c.state === 'due' ? ' · about now' : ''}` : 'no timing data'}</div>`).join('');
     $('lvGame').innerHTML = `<div class="card">
