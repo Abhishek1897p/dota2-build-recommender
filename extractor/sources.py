@@ -79,8 +79,8 @@ def stratz_or_fallback(query, fallback):
     """Run query; if STRATZ refuses it, run fallback instead (None = re-raise)."""
     try:
         return stratz(query)
-    except RuntimeError:
-        if fallback is None:
+    except RuntimeError as err:
+        if fallback is None or not str(err).startswith("STRATZ error"):   # rate limits and network errors: no retry
             raise
         return stratz(fallback)
 

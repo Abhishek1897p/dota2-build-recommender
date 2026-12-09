@@ -80,7 +80,9 @@ def hero_data(hero, positions, bracket=None):
         try:
             data = sources.stratz(hero_query(hero, positions, bracket, boots=boots, starting=starting))["heroStats"]
         except RuntimeError as err:
-            if n == len(tries) - 1:
+            # Only a refused query ("STRATZ error: ...") is worth retrying with fewer fields;
+            # a rate limit or network failure would fail again and only double the requests.
+            if n == len(tries) - 1 or not str(err).startswith("STRATZ error"):
                 raise
             print(f"  hero {hero}{' ' + bracket if bracket else ''}: retrying with fewer fields ({str(err)[:80]})")
             continue

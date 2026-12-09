@@ -122,6 +122,19 @@ class BuildTests(unittest.TestCase):
         self.assertIn(8, run.STARTING_SKIPPED)
         self.assertNotIn(8, run.BOOTS_SKIPPED)
 
+    def test_rate_limit_is_not_retried_with_fewer_fields(self):
+        calls = []
+        def fake(query):
+            calls.append(query)
+            raise RuntimeError("Request failed: HTTP 429: API rate limit exceeded")
+        with mock.patch.object(run.sources, "stratz", fake):
+            with self.assertRaises(RuntimeError):
+                run.hero_data(9, [1])
+            with self.assertRaises(RuntimeError):
+                run.sources.stratz_or_fallback("{ a }", "{ b }")
+        self.assertEqual(len(calls), 2)          # one try each, no fallback
+        self.assertNotIn(9, run.BOOTS_SKIPPED)
+
     def test_starting_items(self):
         raw = json.loads(json.dumps(CONST_RAW))
         raw["item_ids"].update({"44": "tango", "16": "branches", "11": "quelling_blade", "42": "ward_observer"})
