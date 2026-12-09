@@ -77,6 +77,7 @@
   const STEPS = {   // how far to look around each slot: a screenshot lines up, a photo doesn't
     exact: { dx: [-0.04, 0, 0.04], dy: [-0.04, 0, 0.04], z: [0.94, 1, 1.06] },
     loose: { dx: [-0.16, -0.08, 0, 0.08, 0.16], dy: [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36], z: [0.85, 1, 1.15] },
+    rank: { dx: [0], dy: [-0.2, 0, 0.2], z: [1] },   // quick look, to compare guessed bar positions
   };
   function matchSlot(img, [x0, y0, w, h], steps = STEPS.exact) {
     const gray = saturation(img, x0, y0, w, h) < 0.12;   // dead heroes are shown in grey
@@ -175,17 +176,42 @@
     return found;
   }
 
+  // Photo of a monitor: guess the bar from the health bars under the portraits (photo-bar.js),
+  // then keep the Radiant and Dire rows whose portraits look most like heroes.
+  function fromHealthBars(img, W, H) {
+    if (typeof heroBarGuesses !== 'function') return null;
+    const cw = Math.min(2000, W), k = W / cw;
+    const c = Object.assign(document.createElement('canvas'), { width: cw, height: Math.round(H / k) });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const guesses = heroBarGuesses(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    // Portrait slots narrower than 2% of the photo are unit health bars on the map, not the hero bar
+    const ok = (bs) => bs[0][2] >= 0.02 * W && bs.every(([x, y, w, h]) => x >= 0 && y >= 0 && x + w <= W && y + h <= H);
+    const scored = (list) => list.map((b) => b.map((v) => v.map((n) => n * k))).filter(ok)
+      .map((bs) => ({ bs, s: bs.reduce((t, bx) => t + matchSlot(img, bx, STEPS.rank).score, 0) }));
+    // Radiant and Dire are picked together: same slot size (within 40%) and about the same height
+    let best = null;
+    for (const r of scored(guesses.rad)) for (const d of scored(guesses.dire)) {
+      const ratio = d.bs[0][2] / r.bs[0][2];
+      if (ratio < 0.7 || ratio > 1.4 || Math.abs(d.bs[0][1] - r.bs[4][1]) > 1.5 * r.bs[0][2] || d.bs[0][0] < r.bs[4][0]) continue;
+      if (!best || r.s + d.s > best.s) best = { s: r.s + d.s, boxes: [...r.bs, ...d.bs] };
+    }
+    return best && best.boxes;
+  }
+
   async function detect(img, box) {
     await loadRefs();
     const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
     let out = null;
-    for (const [layout, L] of Object.entries(LAYOUTS)) {
-      const boxes = box ? slotsInBox(L, box) : slots(W, H, L);
-      if (boxes.some(([x, , w]) => x < 0 || x + w > W)) continue;
-      const found = unique(boxes.map((bx) => ({ ...matchSlot(img, bx, box ? STEPS.loose : STEPS.exact), box: bx })));
+    const tryBoxes = (layout, boxes, steps) => {
+      if (!boxes || boxes.some(([x, , w]) => x < 0 || x + w > W)) return;
+      const found = unique(boxes.map((bx) => ({ ...matchSlot(img, bx, steps), box: bx })));
       const total = found.reduce((t, f) => t + f.score, 0);
       if (!out || total > out.total) out = { layout, total, found };
-    }
+    };
+    for (const [layout, L] of Object.entries(LAYOUTS)) tryBoxes(layout, box ? slotsInBox(L, box) : slots(W, H, L), box ? STEPS.loose : STEPS.exact);
+    // A screenshot lines up with the layout; a photo usually doesn't (score below 0.6 a hero)
+    if (!box && (!out || out.total / 10 < 0.6)) tryBoxes('photo', fromHealthBars(img, W, H), STEPS.loose);
     return out;
   }
 
@@ -227,6 +253,10 @@
       `<div class="pteam"><div class="label">Dire (right)</div>${team(1).map((f, i) => row(f, i + 5)).join('')}</div>`;
     const unsure = res.found.filter((f) => !f.sure).length;
     document.getElementById('photoMsg').textContent = (unsure ? `${unsure} hero${unsure > 1 ? 'es' : ''} with an orange outline may be wrong (custom portraits are hard to read). ` : '') + 'Tap “Me” on your hero, fix positions if needed.' + (unsure >= 4 ? ' Many unsure: see “Tips for a good photo” under the photo buttons.' : '');
+    // Many unsure (a hard photo): offer to drag a box around the bar instead of fixing each hero
+    const mark = document.getElementById('photoMark');
+    mark.hidden = unsure < 4;
+    mark.onclick = () => { mark.hidden = true; markBar(img); };
     if (!dlg.open) dlg.showModal();
   }
 
@@ -270,6 +300,7 @@
     });
     c.addEventListener('pointerup', () => { start = null; readBtn.hidden = !(box && box[2] > 20 && box[3] > 5); });
     const teams = document.getElementById('photoTeams'); teams.innerHTML = ''; teams.append(c); draw();
+    document.getElementById('photoMark').hidden = true;
     msg('Couldn’t find the hero bar by itself. Drag a box around the 10 hero pictures at the top (first hero to last hero), then tap “Read this bar”.');
     useBtn.hidden = true; readBtn.hidden = true;
     readBtn.onclick = async () => {

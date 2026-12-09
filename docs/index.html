@@ -270,7 +270,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <h2 id="photoTitle" style="margin:0 0 6px;font-size:18px">Check the heroes</h2>
   <p class="muted" id="photoMsg" style="margin:0 0 10px;font-size:13px"></p>
   <div id="photoTeams" class="pteams"></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="chip" id="photoCancel">Cancel</button><button class="chip" id="photoRead" aria-pressed="true" hidden>Read this bar</button><button class="chip" id="photoUse" aria-pressed="true">Use this draft</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="chip" id="photoCancel">Cancel</button><button class="chip" id="photoMark" hidden>Mark the bar myself</button><button class="chip" id="photoRead" aria-pressed="true" hidden>Read this bar</button><button class="chip" id="photoUse" aria-pressed="true">Use this draft</button></div>
 </dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
   <div class="dlg-top">
@@ -569,7 +569,8 @@ async function load() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 load().catch((e) => { $('status').textContent = 'Could not load the data. Refresh to try again. (' + e.message + ')'; });
 </script>
-<script src="photo.js?v=4"></script>
+<script src="photo-bar.js?v=1"></script>
+<script src="photo.js?v=5"></script>
 <script src="review-core.js?v=6"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=2"></script>

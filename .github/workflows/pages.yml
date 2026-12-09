@@ -30,6 +30,8 @@ jobs:
         run: node --test "tests/relay/*.test.js"
       - name: Live tab tests
         run: node --test "tests/live/*.test.js"
+      - name: Photo bar finder tests (phone photos of a monitor)
+        run: node --test "tests/photo/*.test.js"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
