@@ -73,24 +73,33 @@ func TestBoughtTimeIsKeptFromTheFirstSighting(t *testing.T) {
 func TestShouldSendOnlyOnRealChangesOrOncePerMinute(t *testing.T) {
 	p := samplePayload(t)
 	a := toState(&p, nil)
-	if !shouldSend(nil, a) {
+	long := 2 * time.Minute // the last send was long ago
+	if !shouldSend(nil, a, 0) {
 		t.Fatal("first state must be sent")
 	}
 	p.Map.ClockTime += 20
 	p.Player.Gold += 150
 	b := toState(&p, &a)
-	if shouldSend(&a, b) {
+	if shouldSend(&a, b, long) {
 		t.Fatal("clock and gold alone must not trigger a send")
 	}
 	p.Map.ClockTime += 45
 	c := toState(&p, &b)
-	if !shouldSend(&a, c) {
+	if !shouldSend(&a, c, long) {
 		t.Fatal("refresh once a minute while playing")
 	}
 	p.Items["slot3"] = map[string]any{"name": "item_glimmer_cape"}
 	d := toState(&p, &b)
-	if !shouldSend(&b, d) {
+	if !shouldSend(&b, d, long) {
 		t.Fatal("a new item must be sent")
+	}
+	if shouldSend(&b, d, 20*time.Second) {
+		t.Fatal("a new item within a minute of the last send must wait")
+	}
+	e := d
+	e.Phase = "postgame"
+	if !shouldSend(&d, e, time.Second) {
+		t.Fatal("a phase change (game end) must go at once")
 	}
 }
 

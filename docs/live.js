@@ -4,7 +4,6 @@
 // writeHash, refresh, showView, loadHeroData, reviewMatchFor.
 (() => {
   const RELAY = 'https://dota2-live-relay.dota2-live.workers.dev';
-  const ACTIVE = new Set(['picking', 'strategy', 'loading', 'pregame', 'playing']);
   const lv = { code: null, timer: null, last: null, pos: {}, loadedHero: '' };
   try { lv.code = localStorage.getItem('liveCode'); lv.pos = JSON.parse(localStorage.getItem('livePos') || '{}'); } catch (e) { /* storage off */ }
 
@@ -20,7 +19,7 @@
   }
   $('lvForm').addEventListener('submit', (ev) => { ev.preventDefault(); connect($('lvCode').value); });
 
-  // Poll every 15 s during a game, once a minute otherwise, never while the page is hidden.
+  // Poll once a minute, never while the page is hidden.
   function schedule(ms) { clearTimeout(lv.timer); if (!document.hidden && lv.code) lv.timer = setTimeout(poll, ms); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && lv.code && !$('liveView').hidden) poll(); else clearTimeout(lv.timer); });
 
@@ -34,7 +33,7 @@
     lv.last = data;
     msg(data.state ? `Connected · updated ${Math.max(0, Math.round((Date.now() - data.t) / 1000))} s ago` : 'Connected. Waiting for a game: start Dota with the helper running.');
     await render();
-    schedule(data.state && ACTIVE.has(data.state.phase) ? 15000 : 60000);
+    schedule(60000);   // once a minute (the helper also sends at most once a minute)
   }
 
   const PHASE = { picking: 'Picking heroes', strategy: 'Strategy time', loading: 'Loading', pregame: 'Before the horn', playing: 'In game', postgame: 'Game over', none: 'Not in a game' };

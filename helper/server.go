@@ -129,7 +129,7 @@ func (h *Helper) sender(stop <-chan struct{}) {
 
 func (h *Helper) sendOnce() {
 	h.mu.Lock()
-	if h.last == nil || !shouldSend(h.sent, *h.last) {
+	if h.last == nil || !shouldSend(h.sent, *h.last, time.Since(h.lastSend)) {
 		h.mu.Unlock()
 		return
 	}

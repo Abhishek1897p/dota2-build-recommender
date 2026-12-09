@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // GSI payload: only the parts we read. While you play, Dota sends data about
@@ -168,11 +169,19 @@ func (s State) key() string {
 	return string(b)
 }
 
-// shouldSend: a real change, or a refresh once a minute while the game runs
-// (so gold and last hits on the phone stay roughly current).
-func shouldSend(prev *State, next State) bool {
-	if prev == nil {
+// minSendGap: the helper sends to the relay at most once a minute (the phone checks once a minute too).
+const minSendGap = 60 * time.Second
+
+// shouldSend: the first state and a change of game phase go at once. Otherwise at most once
+// per minSendGap: when something real changed (items, level, KDA...), or as a refresh while the
+// game runs so gold and last hits on the phone stay roughly current. A change that has to wait
+// is sent by the 15-second timer once the gap is over.
+func shouldSend(prev *State, next State, sinceLast time.Duration) bool {
+	if prev == nil || prev.Phase != next.Phase {
 		return true
+	}
+	if sinceLast < minSendGap {
+		return false
 	}
 	if prev.key() != next.key() {
 		return true
