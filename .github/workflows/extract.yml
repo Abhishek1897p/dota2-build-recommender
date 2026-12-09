@@ -19,7 +19,31 @@ concurrency:
   cancel-in-progress: false   # never run two at once (STRATZ allows 2 IPs per 15 min)
 
 jobs:
+  # GitHub's schedule is only a backup for the Cloudflare timer (relay/wrangler.toml).
+  # A scheduled run stops here if the timer already started this workflow in the last 300 min.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/extract.yml/runs?event=workflow_dispatch&per_page=1" --jq '.workflow_runs[0].created_at // ""')
+            if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt $(( 300 * 60 )) ]; then
+              echo "The timer started this workflow at $last: skipping the backup run."
+              run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   extract:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
