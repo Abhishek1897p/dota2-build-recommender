@@ -46,9 +46,10 @@ def stats_query(bracket=None):
     return f"{{ heroStats {{ stats(groupByPosition: true{b}) {{ heroId position matchCount winCount }} }} }}"
 
 
-def hero_query(hero, positions, bracket=None, boots=True):
-    """One request per hero: items, boots and skills for each position it is
-    played in, plus matchups. Each field gets an alias (i1, b1, x1, n1, ... mu).
+def hero_query(hero, positions, bracket=None, boots=True, starting=True):
+    """One request per hero: items, boots, starting items and skills for each
+    position it is played in, plus matchups. Each field gets an alias
+    (i1, b1, s1, x1, n1, ... mu).
     With a rank bracket every field is limited to that rank group."""
     b = f", bracketBasicIds: [{bracket}]" if bracket else ""
     parts = []
@@ -57,6 +58,7 @@ def hero_query(hero, positions, bracket=None, boots=True):
         parts += [
             f"i{pos}: itemFullPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}",
             *([f"b{pos}: itemBootPurchase(heroId: {hero}, {p}) {{ itemId instance time matchCount winCount }}"] if boots else []),
+            *([f"s{pos}: itemStartingPurchase(heroId: {hero}, {p}) {{ itemId instance wasGiven matchCount winCount }}"] if starting else []),
             f"x{pos}: abilityMaxLevel(heroId: {hero}, {p}) {{ abilityId level matchCount }}",
             f"n{pos}: abilityMinLevel(heroId: {hero}, {p}) {{ abilityId level matchCount winCount }}",
         ]
@@ -65,18 +67,27 @@ def hero_query(hero, positions, bracket=None, boots=True):
     return "{ heroStats { " + " ".join(parts) + " } }"
 
 
-BOOTS_SKIPPED = []   # heroes whose boots STRATZ refused (reported in last_run.json)
+BOOTS_SKIPPED = []
+STARTING_SKIPPED = []   # heroes whose starting items STRATZ refused   # heroes whose boots STRATZ refused (reported in last_run.json)
 
 
 def hero_data(hero, positions, bracket=None):
-    """heroStats for one hero. If STRATZ refuses the request with boots
-    (e.g. query too complex), retry once without them so builds still update."""
-    try:
-        return sources.stratz(hero_query(hero, positions, bracket))["heroStats"]
-    except RuntimeError as err:
-        print(f"  hero {hero}{' ' + bracket if bracket else ''}: retrying without boots ({str(err)[:80]})")
-        data = sources.stratz(hero_query(hero, positions, bracket, boots=False))["heroStats"]
-        BOOTS_SKIPPED.append(hero)
+    """heroStats for one hero. If STRATZ refuses the request (e.g. query too
+    complex), retry without starting items, then without boots too, so the
+    build still updates."""
+    tries = [(True, True), (True, False), (False, False)]
+    for n, (boots, starting) in enumerate(tries):
+        try:
+            data = sources.stratz(hero_query(hero, positions, bracket, boots=boots, starting=starting))["heroStats"]
+        except RuntimeError as err:
+            if n == len(tries) - 1:
+                raise
+            print(f"  hero {hero}{' ' + bracket if bracket else ''}: retrying with fewer fields ({str(err)[:80]})")
+            continue
+        if not starting:
+            STARTING_SKIPPED.append(hero)
+        if not boots:
+            BOOTS_SKIPPED.append(hero)
         return data
 
 
@@ -113,7 +124,8 @@ def bracket_tables(bracket, heroes, const, wait):
             talents = build.talent_rows(hero, pos, data.get(f"n{pos}") or [], const)
             t["skill"] += skills
             t["talent"] += talents
-            t["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
+            t["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch,
+                                                  starting=build.starting_items(data.get(f"s{pos}") or [], sb[0] if sb else 0, const)))
         g, w = totals[hero]
         for mu in data.get("mu") or []:
             vs, with_ = build.matchup_rows(hero, mu, w / g, const)
@@ -204,7 +216,8 @@ def main():
                              - const.hero_skills.get(hero, set())
                              - {a for a in const.talent_tier if const.tier_of(hero, a)} - {0, 730, None})
                 talent_gaps[f"{const.hero_name.get(hero, hero)} {pos}"] = {"tiers": thin, "unknown_ids": ids[:12]}
-            tables["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch))
+            tables["build"].append(build.build_summary_row(b, items, skills, talents, const.current_patch,
+                                                  starting=build.starting_items(data.get(f"s{pos}") or [], sb[0] if sb else 0, const)))
         if collect_guides:
             # Recent matches with all 10 players' positions and items (max 10 per position)
             for query, plain in zip(draft.guide_queries(hero, positions), draft.guide_queries(hero, positions, neutral=False)):
@@ -291,6 +304,8 @@ def main():
         # Boots come from a separate STRATZ field; 0 here means that field failed
         "boots_item_rows": sum(build.is_boots(r["item"]) for r in tables["item"]),
         "boots_skipped_heroes": sorted(set(BOOTS_SKIPPED)),
+        "starting_skipped_heroes": sorted(set(STARTING_SKIPPED)),
+        "builds_with_starting_items": sum(bool(r.get("starting_items")) for r in tables["build"]),
     }
     with open(os.path.join(out_dir, "last_run.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

@@ -93,6 +93,8 @@ class BuildTests(unittest.TestCase):
     def test_hero_query_asks_for_boots_unless_told_not_to(self):
         self.assertIn("b1: itemBootPurchase(heroId: 1, positionIds: [POSITION_1])", run.hero_query(1, [1, 2]))
         self.assertNotIn("itemBootPurchase", run.hero_query(1, [1, 2], boots=False))
+        self.assertIn("s2: itemStartingPurchase(heroId: 1, positionIds: [POSITION_2])", run.hero_query(1, [1, 2]))
+        self.assertNotIn("itemStartingPurchase", run.hero_query(1, [1, 2], starting=False))
 
     def test_hero_data_retries_without_boots(self):
         calls = []
@@ -103,8 +105,40 @@ class BuildTests(unittest.TestCase):
             return {"heroStats": {"i1": []}}
         with mock.patch.object(run.sources, "stratz", fake):
             self.assertEqual(run.hero_data(7, [1]), {"i1": []})
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 3)            # with both, without starting items, without boots too
         self.assertIn(7, run.BOOTS_SKIPPED)
+
+    def test_hero_data_drops_only_starting_items_first(self):
+        calls = []
+        def fake(query):
+            calls.append(query)
+            if "itemStartingPurchase" in query:
+                raise RuntimeError("STRATZ error: Cannot query field itemStartingPurchase")
+            return {"heroStats": {"b1": []}}
+        with mock.patch.object(run.sources, "stratz", fake):
+            run.hero_data(8, [1])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("itemBootPurchase", calls[1])
+        self.assertIn(8, run.STARTING_SKIPPED)
+        self.assertNotIn(8, run.BOOTS_SKIPPED)
+
+    def test_starting_items(self):
+        raw = json.loads(json.dumps(CONST_RAW))
+        raw["item_ids"].update({"44": "tango", "16": "branches", "11": "quelling_blade", "42": "ward_observer"})
+        raw["items"].update({"tango": {"dname": "Tango", "cost": 90, "qual": "consumable"},
+                             "branches": {"dname": "Iron Branch", "cost": 50},
+                             "quelling_blade": {"dname": "Quelling Blade", "cost": 100},
+                             "ward_observer": {"dname": "Observer Ward", "cost": 0, "qual": "consumable"}})
+        const = build.Constants(raw)
+        rows = [{"itemId": 44, "instance": 0, "matchCount": 950, "wasGiven": False},
+                {"itemId": 44, "instance": 0, "matchCount": 400, "wasGiven": True},    # given by a teammate: left out
+                {"itemId": 16, "instance": 0, "matchCount": 900}, {"itemId": 16, "instance": 1, "matchCount": 700},
+                {"itemId": 11, "instance": 0, "matchCount": 600},
+                {"itemId": 42, "instance": 0, "matchCount": 100}]                     # 10%: not shown
+        self.assertEqual(build.starting_items(rows, 1000, const), "Tango, Iron Branch x2, Quelling Blade")
+        self.assertEqual(build.starting_items(rows, 0, const), "")
+        row = build.build_summary_row(self.hero_pos[0], [], [], [], starting="Tango")
+        self.assertEqual(row["starting_items"], "Tango")
 
     def neutral_const(self):
         raw = json.loads(json.dumps(CONST_RAW))

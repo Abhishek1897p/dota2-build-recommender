@@ -424,6 +424,28 @@ def split_rows(rows, parts):
     return [rows[i * size:(i + 1) * size] for i in range(parts)]
 
 
+STARTING_MIN_SHARE = 0.3   # a starting item is shown if 30%+ of games start with it
+
+
+def starting_items(rows, base_games, const):
+    """'Tango, Iron Branch x2, Quelling Blade' from heroStats.itemStartingPurchase.
+
+    One row per copy (instance 0 = first copy). Items given by a teammate are
+    left out. The count shown is the average number of copies, rounded."""
+    if not base_games:
+        return ""
+    copies, first = defaultdict(float), defaultdict(float)
+    for r in rows:
+        item, g = r.get("itemId"), r.get("matchCount") or 0
+        if r.get("wasGiven") or item not in const.item_name or not g:
+            continue
+        copies[item] += g / base_games
+        if r.get("instance", 0) == 0:
+            first[item] += g / base_games
+    shown = sorted((i for i in first if first[i] >= STARTING_MIN_SHARE), key=lambda i: -first[i])
+    return ", ".join(const.item_name[i] + (f" x{round(copies[i])}" if round(copies[i]) > 1 else "") for i in shown)
+
+
 def main_boots_row(items):
     """The most-bought early boots (Travel at 26 min is an upgrade, not the first boots); None if no boots."""
     boots = sorted((r for r in items if is_boots(r["item"])), key=lambda r: -r["pick_rate"])
@@ -442,7 +464,7 @@ def one_boots(items):
     return [r for r in items if id(r) not in drop]
 
 
-def build_summary_row(base, items, skills, talents, patch=""):
+def build_summary_row(base, items, skills, talents, patch="", starting=""):
     """One readable row per hero and position: the recommended build.
 
     item_1 .. item_10: the 10 most-bought items, in the order they are
@@ -476,6 +498,7 @@ def build_summary_row(base, items, skills, talents, patch=""):
         "core_items": " > ".join(f"{r['item']} ({r['avg_minute']:.0f}m)" for r in core)
                       or "Not enough item data for this position",
         "has_item_data": bool(items),
+        "starting_items": starting,
         "situational_items": ", ".join(r["item"] for r in situational),
         **item_columns,
         "base_log_odds": base["base_log_odds"],

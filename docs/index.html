@@ -207,6 +207,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section class="card">
     <h2>Recommended build · in buy order</h2>
     <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot without a lower win rate. Hover for why.</p>
+    <p id="starting" style="margin:0 0 12px;font-size:14px" hidden></p>
     <div class="items" id="items"></div>
     <p class="muted" id="situational" style="margin:12px 0 0;font-size:13px"></p>
   </section>
@@ -430,7 +431,7 @@ function renderAll() {
   const { hero, pos } = state.you;
   const all = D.build.find((r) => r.hero === hero && r.pos === pos);
   const rb = state.rank ? (D.rankBuild[state.rank] || []).find((r) => r.hero === hero && r.pos === pos && r.item_1) : null;
-  const b = all && rb ? { ...all, ...rb, skill_priority: rb.skill_priority || all.skill_priority, talents: rb.talents || all.talents, base_log_odds: rb.base_log_odds || all.base_log_odds } : all;
+  const b = all && rb ? { ...all, ...rb, skill_priority: rb.skill_priority || all.skill_priority, starting_items: rb.starting_items || all.starting_items, talents: rb.talents || all.talents, base_log_odds: rb.base_log_odds || all.base_log_odds } : all;
   const R = state.rank && D.rank[state.rank];
   const rankName = $('rank').selectedOptions[0]?.text || '';
   const allies = state.allies.filter((s) => s.hero), enemies = state.enemies.filter((s) => s.hero);
@@ -446,6 +447,8 @@ function renderAll() {
   $('kEarly').textContent = b ? (b.best_early_item || '–') : '–';
 
   $('situational').textContent = b && b.situational_items ? 'Situational: ' + b.situational_items : '';
+  $('starting').hidden = !(b && b.starting_items);
+  $('starting').innerHTML = b && b.starting_items ? `<span class="muted">Start with:</span> <b>${esc(b.starting_items)}</b>` : '';
 
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
   const neu = D.neutral.get(`${hero}|${pos}`) || [];
