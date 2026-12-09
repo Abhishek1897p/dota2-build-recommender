@@ -37,7 +37,30 @@ function cors(req) {
 const json = (body, status, req) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
 
+// Timer: GitHub's own schedules are "best effort" and were skipped or hours late on busy days,
+// so Cloudflare's cron starts the data workflows (wrangler.toml [triggers]).
+// Needs the secret GH_DISPATCH_TOKEN: a fine-grained token for this repo with Actions read and write.
+const REPO = 'Abhishek1897p/dota2-build-recommender';
+export const CRON_WORKFLOWS = { '47 */2 * * *': 'collect.yml', '17 */6 * * *': 'extract.yml' };
+
+export async function startWorkflow(cron, env, fetchFn = fetch) {
+  const wf = CRON_WORKFLOWS[cron];
+  if (!wf) return 'unknown cron ' + cron;
+  if (!env.GH_DISPATCH_TOKEN) return 'GH_DISPATCH_TOKEN is not set';
+  const r = await fetchFn(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.GH_DISPATCH_TOKEN, Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'itemancer-relay-timer', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  return r.status === 204 ? 'started ' + wf : `GitHub answered ${r.status} for ${wf}`;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(startWorkflow(event.cron, env).then((m) => console.log(m)));
+  },
+
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });

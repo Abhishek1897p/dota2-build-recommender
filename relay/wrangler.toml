@@ -10,3 +10,8 @@ class_name = "Pair"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Pair"]
+
+# Starts the data workflows on time (GitHub's own schedules stay as a backup).
+# Must match CRON_WORKFLOWS in src/index.js. Times are UTC.
+[triggers]
+crons = ["47 */2 * * *", "17 */6 * * *"]
