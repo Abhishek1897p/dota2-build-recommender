@@ -244,21 +244,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="liveView" class="view" hidden aria-label="Live game">
     <div class="card" id="lvPair">
       <h2>Live game from your PC</h2>
-      <p class="muted" style="margin:-6px 0 12px;font-size:13px">Run the PC helper while you play. It shows a pairing code: enter it here once, or scan its QR code with this phone. Your hero, items and the next core item then update here during the game.</p>
-      <p class="muted" style="margin:-4px 0 12px;font-size:13px">Get the helper (Windows): <a href="https://github.com/Abhishek1897p/dota2-build-recommender/releases/latest" target="_blank" rel="noopener">download page</a> · add <code>-gamestateintegration</code> to Dota's launch options in Steam · run the helper before starting Dota. On the PC running it: <a href="http://127.0.0.1:3713/" target="_blank" rel="noopener">helper status page</a> (pairing code, Dota check, Stop helper).</p>
+      <p class="muted" style="margin:-6px 0 14px;font-size:13px">During a game your hero, items and next core item show here, updated about once a minute. Nothing to install.</p>
+      <p style="margin:0 0 8px;font-size:15px"><b>1. Set up Dota on your PC</b> <span class="muted" style="font-size:13px">once, about 2 minutes</span></p>
+      <button class="chip" id="lvCfgBtn" aria-pressed="true">Get the config file</button>
+      <ol id="lvCfgSteps" class="muted" style="font-size:13px;margin:10px 0 0;padding-left:20px">
+        <li>Put the downloaded file <code>gamestate_integration_itemancer.cfg</code> in Dota's <code>game\dota\cfg\gamestate_integration</code> folder. To find it: Steam → right-click Dota 2 → Manage → Browse local files → <code>game</code> → <code>dota</code> → <code>cfg</code>. Make the <code>gamestate_integration</code> folder if it is not there.</li>
+        <li>Steam → right-click Dota 2 → Properties → Launch options: add <code>-gamestateintegration</code>.</li>
+        <li>Restart Dota. <span id="lvCfgCodeLine" hidden>Your code is <b id="lvCfgCode"></b>: this page is already connected.</span></li>
+        <li>Keep the file to yourself: it holds the key for your code. Getting a new file makes a new code.</li>
+      </ol>
+      <p style="margin:18px 0 8px;font-size:15px"><b>2. Connect your phone</b> <span class="muted" style="font-size:13px">or any other browser: open this site and type the code from step 1</span></p>
       <form id="lvForm" class="rvform"><input id="lvCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Pairing code, e.g. ABCD2345" aria-label="Pairing code"><button class="chip" aria-pressed="true">Connect</button></form>
       <p id="lvMsg" class="muted" role="status" style="margin:10px 0 0;font-size:13px"></p>
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-        <p style="margin:0 0 8px;font-size:14px"><b>No download?</b> <span class="muted" style="font-size:13px">Dota can send to this page by itself with a small settings file. Nothing to install or keep running.</span></p>
-        <button class="chip" id="lvCfgBtn" aria-pressed="true">Get the config file</button>
-        <ol id="lvCfgSteps" class="muted" style="font-size:13px;margin:10px 0 0;padding-left:20px" hidden>
-          <li>Put the downloaded file <code>gamestate_integration_itemancer.cfg</code> in Dota's <code>game\dota\cfg\gamestate_integration</code> folder. To find it: Steam → right-click Dota 2 → Manage → Browse local files → <code>game</code> → <code>dota</code> → <code>cfg</code>. Make the <code>gamestate_integration</code> folder if it is not there.</li>
-          <li>Steam → right-click Dota 2 → Properties → Launch options: add <code>-gamestateintegration</code>.</li>
-          <li>Restart Dota. This page is already paired (code <b id="lvCfgCode"></b>) and updates about once a minute during a game.</li>
-          <li>Keep the file to yourself: it holds the key for your code. Getting a new file makes a new code.</li>
-        </ol>
-      </div>
       <p style="margin:14px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, when it is due and when you finish it; keeps the screen on during a game</span></p>
+      <details style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+        <summary style="cursor:pointer;font-size:14px">Prefer an app? Use the PC helper (Windows) instead</summary>
+        <p class="muted" style="margin:10px 0 0;font-size:13px">The helper sets Dota up for you and shows a pairing code and a QR code to scan with your phone. Use it instead of the config file, not both.</p>
+        <p class="muted" style="margin:8px 0 0;font-size:13px">Get the helper (Windows): <a href="https://github.com/Abhishek1897p/dota2-build-recommender/releases/latest" target="_blank" rel="noopener">download page</a> · add <code>-gamestateintegration</code> to Dota's launch options in Steam · run the helper before starting Dota. On the PC running it: <a href="http://127.0.0.1:3713/" target="_blank" rel="noopener">helper status page</a> (pairing code, Dota check, Stop helper).</p>
+      </details>
     </div>
     <div id="lvGame"></div>
   </section>
@@ -598,6 +601,6 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="review-core.js?v=6"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=4"></script>
-<script src="live.js?v=6"></script>
+<script src="live.js?v=7"></script>
 </body>
 </html>

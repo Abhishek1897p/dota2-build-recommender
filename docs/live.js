@@ -16,7 +16,7 @@
 
   function connect(code) {
     code = String(code || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
-    if (code.length !== 8) return msg('A pairing code has 8 letters and numbers, shown in the PC helper.');
+    if (code.length !== 8) return msg('A code has 8 letters and numbers: from step 1 (or the PC helper).');
     lv.code = code; save();
     $('lvCode').value = code;
     poll();
@@ -32,7 +32,7 @@
     Object.assign(document.createElement('a'), { href: url, download: 'gamestate_integration_itemancer.cfg' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     $('lvCfgCode').textContent = code;
-    $('lvCfgSteps').hidden = false;
+    $('lvCfgCodeLine').hidden = false;
     connect(code);
   });
 
@@ -68,7 +68,7 @@
     if (!lv.code || $('liveView').hidden) return;
     const r = await fetch(`${RELAY}/state/${lv.code}`, { cache: 'no-store' }).catch(() => null);
     if (!r) { msg('Cannot reach the relay. Check your connection.'); return schedule(60000); }
-    if (r.status === 404) { msg('This code is unknown or expired (unused for 30 days). Use the code the PC helper shows now.'); return; }
+    if (r.status === 404) { msg('This code is unknown or expired (unused for 30 days). Get a new config file in step 1, or use the code the PC helper shows now.'); return; }
     if (!r.ok) { msg('The relay is busy or over its daily free limit; it resets at 7 PM Toronto time.'); return schedule(60000); }
     const data = await r.json();
     lv.last = data;
