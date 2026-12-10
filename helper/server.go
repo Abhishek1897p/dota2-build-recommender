@@ -12,6 +12,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -41,13 +42,15 @@ type Helper struct {
 	pairFn   func(base string) (string, string, error)
 	putFn    func(base, code, key string, s State) error
 	parseFn  func(matchID string) error
+	exitFn   func() // stops the program (tests replace it)
 	minGap   time.Duration
 }
 
 func newHelper(cfg *Config, cfgFile string, port int) *Helper {
 	h := &Helper{cfg: cfg, cfgFile: cfgFile, port: port, relay: relayURL, csrf: randomHex(16),
 		parsed: map[string]bool{}, wake: make(chan struct{}, 1),
-		pairFn: pair, putFn: putState, parseFn: requestParse, minGap: 2 * time.Second}
+		pairFn: pair, putFn: putState, parseFn: requestParse, minGap: 2 * time.Second,
+		exitFn: func() { os.Exit(0) }}
 	if cfg.Relay != "" {
 		h.relay = cfg.Relay
 	}
@@ -226,12 +229,21 @@ func (h *Helper) handleAction(w http.ResponseWriter, r *http.Request) {
 		h.cfg.Code, h.cfg.Key = "", ""
 		saveConfig(h.cfgFile, h.cfg)
 		h.sent = nil
+	case "stop": // there is no window to close (built as a Windows app), so the page stops it
+		h.mu.Unlock()
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Itemancer helper stopped</title><body style="font-family:system-ui;background:#0f1419;color:#e6e6e6;padding:40px"><h1>Itemancer helper stopped</h1><p>You can close this tab. Start the helper again before your next game.</p></body>`)
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		go func() { time.Sleep(300 * time.Millisecond); h.exitFn() }()
+		return
 	case "remove": // take the helper out of Dota
 		if h.dota != "" {
 			if err := removeCfg(h.dota); err != nil {
 				h.dotaErr = err.Error()
 			} else {
-				h.dotaErr = "GSI config removed. Close this window; Dota will stop sending updates after a restart."
+				h.dotaErr = "GSI config removed. Click Stop helper; Dota will stop sending updates after a restart."
 			}
 		}
 	}
@@ -270,6 +282,7 @@ a.btn{display:inline-block;background:#3a2f12;color:#f2d38a;border:1px solid #6b
 <div class="card"><h2>Options</h2>
 <form method="post" action="/action" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="do" value="newcode"><button>New pairing code</button></form>
 <form method="post" action="/action" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="do" value="remove"><button>Remove from Dota</button></form>
+<form method="post" action="/action" style="display:inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="do" value="stop"><button>Stop helper</button></form>
 <p class="muted">The helper only reads what Dota's Game State Integration sends about your own hero. It never reads game memory or presses keys. Sent to the relay: hero, items, level, skills, KDA, gold and the match id. Never your name or Steam id.</p></div>
 </body></html>`))
 

@@ -32,7 +32,7 @@ jobs:
           "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
             --product-name "Itemancer helper" --file-description "Itemancer helper for Dota 2" \
             --product-version "${{ inputs.version }}" --file-version "${{ inputs.version }}"
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
       - uses: actions/upload-artifact@v7
         with:
           name: store-files

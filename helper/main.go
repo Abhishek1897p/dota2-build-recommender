@@ -8,7 +8,9 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 )
 
@@ -27,15 +29,40 @@ func openBrowser(url string) {
 	}
 }
 
+// startPage: what the browser opens when the helper starts. Paired and Dota found: the site's
+// Live tab, already paired. Otherwise the status page, which shows the code or what is wrong.
+func startPage(cfg *Config, dotaFound bool, statusURL string) string {
+	if cfg.Code != "" && dotaFound {
+		return siteURL + "#live=" + cfg.Code
+	}
+	return statusURL
+}
+
+// logToFile: the helper is built without a console window, so messages go to helper.log next
+// to config.json. The log starts over once it passes 1 MB.
+func logToFile(cfgFile string) {
+	path := filepath.Join(filepath.Dir(cfgFile), "helper.log")
+	if st, err := os.Stat(path); err == nil && st.Size() > 1<<20 {
+		os.Remove(path)
+	}
+	os.MkdirAll(filepath.Dir(path), 0o700)
+	if f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600); err == nil {
+		log.SetOutput(f)
+	}
+}
+
 func main() {
-	noBrowser := flag.Bool("no-browser", false, "do not open the status page")
+	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	flag.Parse()
-	log.SetFlags(log.Ltime)
+	log.SetFlags(log.Ldate | log.Ltime)
 
 	cfgFile := configFile()
+	logToFile(cfgFile)
+	status := fmt.Sprintf("http://127.0.0.1:%d/", port)
 	cfg, err := loadConfig(cfgFile)
 	if err != nil {
-		log.Fatalf("settings %s: %v", cfgFile, err)
+		log.Printf("settings %s: %v", cfgFile, err)
+		cfg = &Config{} // start fresh rather than stop with no window to explain why
 	}
 	h := newHelper(cfg, cfgFile, port)
 
@@ -58,13 +85,17 @@ func main() {
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
-		log.Fatalf("port %d is busy (is the helper already running?): %v", port, err)
+		// Most likely the helper is already running: show its page instead of failing silently
+		log.Printf("port %d is busy (helper already running?): %v", port, err)
+		if !*noBrowser {
+			openBrowser(status)
+		}
+		return
 	}
 	go h.sender(nil)
-	status := fmt.Sprintf("http://127.0.0.1:%d/", port)
-	fmt.Printf("Itemancer helper %s\nStatus page: %s\nKeep this window open while you play. Close it to stop.\n", version, status)
+	log.Printf("Itemancer helper %s started, status page %s", version, status)
 	if !*noBrowser {
-		openBrowser(status)
+		openBrowser(startPage(cfg, h.dota != "", status))
 	}
 	log.Fatal(http.Serve(ln, h.routes()))
 }

@@ -255,3 +255,47 @@ func TestStatusPageShowsCodeAndLaunchOptionHint(t *testing.T) {
 		t.Fatal("Open Itemancer link is not paired")
 	}
 }
+
+func TestStopButtonStopsTheHelper(t *testing.T) {
+	h, _, _ := testHelper(t)
+	stopped := make(chan bool, 1)
+	h.exitFn = func() { stopped <- true }
+	post := func(csrf string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/action", strings.NewReader(url.Values{"do": {"stop"}, "csrf": {csrf}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Host = "127.0.0.1:3713"
+		w := httptest.NewRecorder()
+		h.routes().ServeHTTP(w, req)
+		return w
+	}
+	if post("wrong").Code != 403 {
+		t.Fatal("stop ran without the page token")
+	}
+	select {
+	case <-stopped:
+		t.Fatal("stopped without the page token")
+	case <-time.After(500 * time.Millisecond):
+	}
+	w := post(h.csrf)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Itemancer helper stopped") {
+		t.Fatalf("stop page: %d %s", w.Code, w.Body.String())
+	}
+	select {
+	case <-stopped:
+	case <-time.After(2 * time.Second):
+		t.Fatal("helper did not stop")
+	}
+}
+
+func TestStartPage(t *testing.T) {
+	status := "http://127.0.0.1:3713/"
+	if got := startPage(&Config{}, true, status); got != status {
+		t.Fatalf("not paired: %s", got)
+	}
+	if got := startPage(&Config{Code: "ABCD2345"}, false, status); got != status {
+		t.Fatalf("paired but Dota not found must show the status page: %s", got)
+	}
+	if got := startPage(&Config{Code: "ABCD2345"}, true, status); got != siteURL+"#live=ABCD2345" {
+		t.Fatalf("paired: %s", got)
+	}
+}

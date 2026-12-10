@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p ../dist
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath \
-            -ldflags "-s -w -X main.version=$VERSION" \
+            -ldflags "-s -w -H=windowsgui -X main.version=$VERSION" \
             -o ../dist/Dota2BuildsHelper.exe .
           cd ../dist && sha256sum Dota2BuildsHelper.exe > Dota2BuildsHelper.exe.sha256 && cat Dota2BuildsHelper.exe.sha256
       - name: Attest where the .exe came from
