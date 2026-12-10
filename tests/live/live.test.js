@@ -77,3 +77,27 @@ test('a core item not bought is dropped after its time window (10 -> 15, 20 -> 3
   const bought = liveAdvice({ ...state, clock: 50 * 60, items: ['magic_wand'], bought: { magic_wand: 200 } }, T2, '4');
   assert.equal(bought.core[0].state, 'done');                       // bought items always stay
 });
+
+test('GSI config file points Dota at the relay once a minute with the key', () => {
+  const t = vm.runInContext('gsiConfigText', ctx)('https://relay.example', 'ABCD2345', 'k3y');
+  assert.match(t, /"uri"\s+"https:\/\/relay\.example\/gsi\/ABCD2345"/);
+  assert.match(t, /"throttle"\s+"60\.0"/);
+  assert.match(t, /"heartbeat"\s+"60\.0"/);
+  assert.match(t, /"token"\s+"k3y"/);
+  for (const k of ['map', 'player', 'hero', 'abilities', 'items']) assert.match(t, new RegExp(`"${k}"\\s+"1"`));
+});
+
+test('spoken tips: next item once, due once, done with timing, nothing outside a game', () => {
+  const inner = vm.runInContext('spokenTips', ctx), spokenTips = (...x) => [...inner(...x)];   // copy: arrays from the sandbox are another realm
+  const core = (states) => states.map(([item, state, avg, at]) => ({ item, state, avg, at: at ?? null }));
+  const adv = (phase, c) => ({ phase, core: c, next: c.find((x) => x.state !== 'done' && x.state !== 'dropped') || null });
+  const said = new Set();
+  const a1 = adv('playing', core([['Magic Wand', 'due', 4], ['Glimmer Cape', 'later', 18]]));
+  assert.deepEqual(spokenTips(null, a1, said), ['Next item: Magic Wand, usually at 4 minutes.', 'Magic Wand is due about now.']);
+  assert.deepEqual(spokenTips(a1, a1, said), []);                        // nothing new: silent
+  const a2 = adv('playing', core([['Magic Wand', 'done', 4, 360], ['Glimmer Cape', 'later', 18]]));
+  assert.deepEqual(spokenTips(a1, a2, said), ['Magic Wand done, 2 minutes behind usual.', 'Next item: Glimmer Cape, usually at 18 minutes.']);
+  const a3 = adv('playing', core([['Magic Wand', 'done', 4, 360], ['Glimmer Cape', 'late', 18]]));
+  assert.deepEqual(spokenTips(a2, a3, said), ['Glimmer Cape is getting late.']);
+  assert.deepEqual(spokenTips(null, adv('strategy', a1.core), new Set()), []);   // not in a game
+});

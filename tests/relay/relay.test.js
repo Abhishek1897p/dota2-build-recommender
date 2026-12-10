@@ -92,3 +92,38 @@ test('timer starts the right workflow with the token, and says what is missing',
   const toml = require('node:fs').readFileSync(path.join(__dirname, '..', '..', 'relay', 'wrangler.toml'), 'utf8');
   for (const c of Object.keys(mod.CRON_WORKFLOWS)) assert.ok(toml.includes(`"${c}"`), c);
 });
+
+test('GSI straight from Dota: trimmed like the helper, bought times kept, parse asked once', async () => {
+  const { call, objects } = await load();
+  const { code, key } = await (await call('POST', '/pair')).json();
+  const gsi = (clock, state, items, token = key) => call('POST', '/gsi/' + code, { body: JSON.stringify({
+    auth: { token }, provider: { name: 'Dota 2' },
+    map: { matchid: '7777', clock_time: clock, game_state: state },
+    player: { team_name: 'radiant', kills: 1, deaths: 0, assists: 2, last_hits: 30, denies: 4, gold: 600, gpm: 400, xpm: 450, steamid: '7656119', name: 'Someone' },
+    hero: { name: 'npc_dota_hero_lion', level: 6, talent_1: true },
+    abilities: { ability0: { name: 'lion_impale', level: 2 }, ability1: { name: 'special_bonus_unique_lion', level: 0 } },
+    items: { slot0: { name: 'item_magic_wand' }, slot1: { name: items }, slot6: { name: 'item_branches' }, neutral0: { name: 'empty' } },
+  }) });
+  assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty', 'wrong')).status, 403);
+  assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty')).status, 200);
+  assert.equal((await gsi(600, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'item_blink')).status, 200);
+  const { state } = await (await call('GET', '/state/' + code)).json();
+  assert.equal(state.hero, 'npc_dota_hero_lion');
+  assert.deepEqual(state.items, ['magic_wand', 'blink', '', '', '', '']);
+  assert.deepEqual(state.backpack, ['branches', '', '']);
+  assert.deepEqual(state.bought, { magic_wand: 300, branches: 300, blink: 600 });
+  assert.deepEqual(state.abilities, { lion_impale: 2 });
+  assert.deepEqual(state.kda, [1, 0, 2]);
+  assert.deepEqual(state.talents, [1]);
+  assert.ok(!JSON.stringify(state).includes('7656119') && !JSON.stringify(state).includes('Someone'), 'no Steam id or name stored');
+  // Game over: the Durable Object says to request a parse, once
+  const obj = [...objects.values()][0];
+  const end = async () => (await obj.fetch(new Request('https://do/gsi', { method: 'POST', body: JSON.stringify({ keyHash: await sha(key), payload: { map: { matchid: '7777', game_state: 'DOTA_GAMERULES_STATE_POST_GAME', clock_time: 1900 } } }) }))).json();
+  assert.equal((await end()).parse, '7777');
+  assert.equal((await end()).parse, null);
+});
+
+async function sha(text) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

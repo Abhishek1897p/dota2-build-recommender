@@ -7,8 +7,13 @@
 //   POST /pair             -> { code, key }      new pairing (helper, once)
 //   PUT  /state/<code>     body: state JSON      helper update; header "Authorization: Bearer <key>"
 //   GET  /state/<code>     -> { v, t, state }    phone read; 404 if unknown or expired
+//   POST /gsi/<code>       body: Dota's GSI payload, key in auth.token. For players without the
+//                          helper: the site gives them a GSI config file pointing here. The relay
+//                          trims the payload like the helper does and stores the same state.
 //
 // The key is a random secret only the helper holds; the code is what the user types or scans.
+
+import { toState } from './gsi.js';
 
 const ALLOWED_ORIGINS = ['https://abhishek1897p.github.io'];
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
@@ -16,6 +21,7 @@ const CODE_LEN = 8;
 const STATE_TTL_MS = 6 * 60 * 60 * 1000;          // game state kept this long after the last update
 const PAIR_TTL_MS = 30 * 24 * 60 * 60 * 1000;     // pairing kept this long without updates
 const MAX_BODY = 16 * 1024;                                 // a state is ~1-3 KB
+const MAX_GSI = 128 * 1024;                                 // a raw GSI payload is ~5-30 KB
 
 function randomCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(CODE_LEN));
@@ -31,7 +37,7 @@ async function sha256(text) {
 function cors(req) {
   const origin = req.headers.get('Origin');
   return ALLOWED_ORIGINS.includes(origin)
-    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Vary': 'Origin' }
+    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' }
     : {};
 }
 const json = (body, status, req) =>
@@ -61,7 +67,7 @@ export default {
     ctx.waitUntil(startWorkflow(event.cron, env).then((m) => console.log(m)));
   },
 
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     if (url.pathname === '/' ) return json({ ok: true, service: 'dota2-live-relay' }, 200, req);
@@ -74,6 +80,23 @@ export default {
         if (r.status === 201) return json({ code, key }, 201, req);
       }
       return json({ error: 'try again' }, 503, req);
+    }
+
+    const g = url.pathname.match(/^\/gsi\/([A-Z2-9]{8})$/);
+    if (g && req.method === 'POST') {
+      const body = await req.text();
+      if (body.length > MAX_GSI) return json({ error: 'too large' }, 413, req);
+      let payload;
+      try { payload = JSON.parse(body); } catch { return json({ error: 'bad json' }, 400, req); }
+      const key = String((payload.auth && payload.auth.token) || '');
+      delete payload.auth;
+      const stub = env.PAIRS.get(env.PAIRS.idFromName(g[1]));
+      const r = await stub.fetch('https://do/gsi', { method: 'POST', body: JSON.stringify({ keyHash: await sha256(key), payload }) });
+      if (r.status !== 200) return new Response(null, { status: r.status });
+      const { parse } = await r.json();
+      // Game over: ask OpenDota to parse the match (what the helper does), once per match
+      if (parse && ctx) ctx.waitUntil(fetch(`https://api.opendota.com/api/request/${parse}`, { method: 'POST' }).catch(() => {}));
+      return new Response(null, { status: 200 });
     }
 
     const m = url.pathname.match(/^\/state\/([A-Z2-9]{8})$/);
@@ -122,6 +145,19 @@ export class Pair {
     }
     const body = await req.json();
     if (body.keyHash !== keyHash) return Response.json({ error: 'wrong key' }, { status: 403 });
+    if (url.pathname === '/gsi') {   // raw GSI from Dota: trim it here, keeping "bought" times from last time
+      const prevText = await s.get('state');
+      const state = toState(body.payload, prevText ? JSON.parse(prevText) : null);
+      const v = ((await s.get('v')) || 0) + 1;
+      let parse = null;
+      if (state.phase === 'postgame' && state.match_id && (await s.get('parsed')) !== state.match_id) {
+        parse = state.match_id;
+        await s.put('parsed', parse);
+      }
+      await s.put({ v, t: Date.now(), state: JSON.stringify(state) });
+      await s.setAlarm(Date.now() + STATE_TTL_MS);
+      return Response.json({ v, parse });
+    }
     const v = ((await s.get('v')) || 0) + 1;
     await s.put({ v, t: Date.now(), state: body.state });
     await s.setAlarm(Date.now() + STATE_TTL_MS);

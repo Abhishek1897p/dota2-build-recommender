@@ -51,4 +51,54 @@ function nextItemText(a) {
     (n.state === 'late' ? ` (you are ${diff} min past that).` : n.state === 'due' ? ' (about now).' : '.');
 }
 
-if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil };
+// GSI config file for players without the PC helper: Dota sends straight to the relay,
+// at most once a minute (throttle) and at least once a minute while running (heartbeat).
+// The key goes in "auth"; the relay checks it against the pairing.
+function gsiConfigText(relay, code, key) {
+  return `"Itemancer"
+{
+	"uri"           "${relay}/gsi/${code}"
+	"timeout"       "5.0"
+	"buffer"        "1.0"
+	"throttle"      "60.0"
+	"heartbeat"     "60.0"
+	"data"
+	{
+		"provider"  "1"
+		"map"       "1"
+		"player"    "1"
+		"hero"      "1"
+		"abilities" "1"
+		"items"     "1"
+	}
+	"auth"
+	{
+		"token"     "${key}"
+	}
+}
+`;
+}
+
+// Spoken tips: what to say after an update, given the advice before (or null) and now.
+// said: a Set kept per match so each tip is said once. Returns lines to speak, in order.
+function spokenTips(prev, a, said) {
+  const out = [];
+  const once = (id, text) => { if (!said.has(id)) { said.add(id); out.push(text); } };
+  if (a.phase !== 'playing' && a.phase !== 'pregame') return out;
+  for (const c of a.core) {
+    const p = prev && prev.core.find((x) => x.item === c.item);
+    if (c.state === 'done' && p && p.state !== 'done') {
+      const diff = c.avg != null && c.at != null ? Math.round(c.at / 60 - c.avg) : null;
+      once('done:' + c.item, `${c.item} done${diff == null ? '' : diff < -1 ? `, ${-diff} minutes ahead of usual` : diff > 1 ? `, ${diff} minutes behind usual` : ', right on time'}.`);
+    }
+  }
+  const n = a.next;
+  if (n) {
+    once('next:' + n.item, `Next item: ${n.item}${n.avg != null ? `, usually at ${Math.round(n.avg)} minutes` : ''}.`);
+    if (n.state === 'due') once('due:' + n.item, `${n.item} is due about now.`);
+    if (n.state === 'late') once('late:' + n.item, `${n.item} is getting late.`);
+  }
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips };
