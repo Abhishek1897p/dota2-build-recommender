@@ -529,7 +529,7 @@ function renderAll() {
     return `<span class="sk" title="${esc(name)}">${key ? `<img src="${CDN}/apps/dota2/images/dota_react/abilities/${esc(key)}.png" alt="${esc(name)}">` : `<span class="nm">${esc(name)}</span>`}<span>${esc(label)}</span></span>`; };
   const prio = b ? b.skill_priority.split(' > ').filter(Boolean).map((x) => { const m = x.match(/^(.*) \(max (\d+)\)$/); return m ? sk(m[1], 'max ' + m[2]) : sk(x, ''); }) : [];
   $('skills').innerHTML = (prio.length ? `<div class="skrow">${prio.join('<span class="skarrow">›</span>')}</div>` : '–')
-    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels in won games (${(+so.games).toLocaleString()} games)</div><div class="skrow">${so.order.split(' > ').map((n, i) => sk(n, String(i + 1))).join('')}</div>` : '')
+    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels in won games</div><div class="skrow">${so.order.split(' > ').map((n, i) => sk(n, String(i + 1))).join('')}</div>` : '')
     + (enemies.length + allies.length ? `<div class="muted" style="font-size:12px;margin-top:8px">This draft</div><div>${maxFirst && maxFirst[1] > 0 ? `<div class="skrow" style="align-items:center">${sk(maxFirst[0].split('|')[1], 'max first')}<span style="font-size:13px">Winners max it first ${signed(maxFirst[1]).replace('+', '')} more often than usual against these heroes</span></div>` : maxFirst ? 'Winners max skills in the usual order against these heroes.' : 'Not enough games with these heroes yet.'}</div>` : '');
 
   // Talents: both options per tier; lift = win rate minus the other option's
