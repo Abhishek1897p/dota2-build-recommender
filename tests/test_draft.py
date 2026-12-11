@@ -211,7 +211,9 @@ class NeutralTests(unittest.TestCase):
                           "p": [[AM, 1, 1, win, [], neutral], [99, 1, 0, 1, [], 903]]}   # hero 99 is the guide hero: skipped
         matches[999] = {"t": 0, "p": [[AM, 1, 1, 1, [], 901]]}                          # stored before "g" was kept: skipped
         rows = draft.neutral_rows(matches, self.const, tiers)
-        by = {r["item"]: r for r in rows}
+        by = {r["item"]: r for r in rows if r["pos"] == 1}
+        pooled = {r["item"]: r for r in rows if r["pos"] == "any"}   # all positions together, same games here
+        self.assertEqual((pooled["Art A"]["games"], pooled["Art A"]["kind"]), (40, "artifact"))
         self.assertEqual(set(by), {"Art A", "Art B"})
         self.assertEqual((by["Art A"]["games"], by["Art A"]["tier"]), (40, 1))
         self.assertGreater(by["Art A"]["lift_vs_tier"], 0)

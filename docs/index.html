@@ -257,7 +257,7 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
     </section>
     <section class="card" id="neutralCard" hidden>
       <h2>Neutral items · take the top one offered<span class="pill cpill" id="confNeutral" hidden></span></h2>
-      <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier: one artifact (the ability) and one enchantment (the stats). Best first. Win rate change is against the other choices of the same tier for this hero. Hover a line for details.</p>
+      <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier: one artifact (the ability) and one enchantment (the stats). Best first. Win rate change is against the other choices of the same tier for this hero. Tiers without enough games for this position use all positions until they fill in. Hover a line for details.</p>
       <div id="neutrals"></div>
     </section>
   </div>
@@ -325,7 +325,7 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
   <div class="hgrid" id="pickGrid"></div>
 </dialog>
 
-<script src="shared.js?v=4"></script>
+<script src="shared.js?v=5"></script>
 <script>
 const DATA = 'https://raw.githubusercontent.com/itemancer/itemancer.github.io/data/out/';
 const CONST = 'https://raw.githubusercontent.com/odota/dotaconstants/master/build/';
@@ -506,8 +506,9 @@ function renderAll() {
     return `<span class="mini">${img ? `<img src="${esc(img)}" alt="">` : ''}<span>${esc(n)}${m[2] ? ' ×' + m[2] : ''}</span>${extra}</span>`; };
   const list = (s) => (s || '').split(', ').filter(Boolean);
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
-  // Artifacts per position (STRATZ guide matches) + enchantments per hero for all positions (OpenDota, pos "any")
-  const neu = [...(D.neutral.get(`${hero}|${pos}`) || []), ...(D.neutral.get(`${hero}|any`) || [])];
+  // For each tier and kind: this position's rows when it has any, else all positions together (pos "any").
+  // Artifacts come from STRATZ guide matches; enchantments only exist for all positions (OpenDota).
+  const neu = neutralFor(D.neutral, hero, pos);
   $('neutralCard').hidden = !neu.length;
   { const firsts = new Map(); for (const r of neu) if (!firsts.has(`${r.tier}|${r.kind}`)) firsts.set(`${r.tier}|${r.kind}`, r.confidence); setConf('confNeutral', weakest([...firsts.values()])); }
   // Neutral items: per tier, artifacts then enchantments, best first, each with a win-rate bar.
@@ -520,11 +521,11 @@ function renderAll() {
   const nimg = (r) => { const u = itemImg(r.item); return u ? `<img class="nic" src="${esc(u)}" alt="">` : '<span class="nic"></span>'; };
   const max = Math.max(0.01, ...neu.map((r) => Math.abs(+r.lift_vs_tier)));
   const line = (r, i) => `<tr title="${esc(tipOf(r))}"${i === 0 && +r.lift_vs_tier > 0 ? ' class="nbest"' : ''}><td>${nimg(r)}</td><td>${esc(r.item)}</td><td class="nbar"><span style="width:${Math.max(3, Math.round(Math.abs(+r.lift_vs_tier) / max * 100))}%" class="${+r.lift_vs_tier >= 0 ? 'bup' : 'bdn'}"></span></td><td class="num">${lift(r)}</td><td class="num muted">${pct(+r.share_in_tier, 0)}</td></tr>`;
-  const block = (name, rows) => `<tr class="nsub"><td colspan="5">${name}</td></tr>` + (rows.length
+  const block = (name, rows) => `<tr class="nsub"><td colspan="5">${name}${rows.length && rows[0].pos === 'any' ? ' <span class="muted">(all positions)</span>' : ''}</td></tr>` + (rows.length
     ? rows.slice().sort((x, y) => +y.lift_vs_tier - +x.lift_vs_tier).slice(0, 5).map(line).join('')
     : '<tr><td colspan="5" class="muted" style="font-size:12px">Not enough games yet</td></tr>');
   $('neutrals').innerHTML = `<table class="ntab"><thead><tr><th></th><th>Option</th><th>Win rate change</th><th></th><th class="num">Taken</th></tr></thead>${tiersSorted.map(([t, g]) =>
-    `<tbody><tr class="nhead"><td colspan="5"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? 'from ' + TIER_MIN[t] + ' min' : ''}</span></td></tr>${block('Artifact', g.artifact)}${block('Enchantment <span class="muted">(all positions)</span>', g.enchantment)}</tbody>`).join('')}</table>`;
+    `<tbody><tr class="nhead"><td colspan="5"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? 'from ' + TIER_MIN[t] + ' min' : ''}</span></td></tr>${block('Artifact', g.artifact)}${block('Enchantment', g.enchantment)}</tbody>`).join('')}</table>`;
 
   // Skills and talents
   // Draft lift for skills/talents: sum over picks of (choice win rate - other choices), exact pick else "any"
@@ -676,7 +677,7 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="photo.js?v=5"></script>
 <script src="review-core.js?v=7"></script>
 <script src="review.js?v=12"></script>
-<script src="live-core.js?v=8"></script>
+<script src="live-core.js?v=9"></script>
 <script src="live.js?v=11"></script>
 </body>
 </html>

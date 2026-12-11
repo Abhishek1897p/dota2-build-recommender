@@ -145,11 +145,21 @@ def neutral_rows(matches, const, tiers):
             counts[(h, p, neutral)][0] += 1
             counts[(h, p, neutral)][1] += win
     per_pos = defaultdict(list)
+    pooled = defaultdict(lambda: [0, 0])
     for (h, p, item), (g, w) in counts.items():
         per_pos[(h, p)].append({"itemId": item, "matchCount": g, "winCount": w})
+        pooled[(h, item)][0] += g
+        pooled[(h, item)][1] += w
     rows = []
     for (h, p), items in sorted(per_pos.items()):
         rows += build.neutral_rows(h, p, items, const, by_id)
+    # All positions together (pos "any"): the page uses these for a tier until the hero's own
+    # position has rows for it. Games that end holding a tier-1 or tier-4 artifact are few.
+    per_hero = defaultdict(list)
+    for (h, item), (g, w) in pooled.items():
+        per_hero[h].append({"itemId": item, "matchCount": g, "winCount": w})
+    for h, items in sorted(per_hero.items()):
+        rows += build.neutral_rows(h, "any", items, const, by_id)
     return rows
 
 

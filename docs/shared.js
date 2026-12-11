@@ -53,4 +53,13 @@ function lateItems(rows, hero, pos, exclude, n = 5) {
     .map((r) => ({ item: r.item, avg: +r.avg_minute, lift: +r.lift, pick: +r.pick_rate }));
 }
 
-if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss, isBoots, lateItems };
+// Neutral rows for a hero and position: for each tier and kind, the position's own rows when it has any,
+// else the hero's all-positions rows (pos "any"). Each tier switches over by itself as data comes in.
+function neutralFor(table, hero, pos) {
+  const own = table.get(`${hero}|${pos}`) || [], any = table.get(`${hero}|any`) || [];
+  const key = (r) => `${r.tier}|${r.kind === 'enchantment' ? 'e' : 'a'}`;
+  const ownKeys = new Set(own.map(key));
+  return [...own, ...any.filter((r) => !ownKeys.has(key(r)))];
+}
+
+if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss, isBoots, lateItems, neutralFor };

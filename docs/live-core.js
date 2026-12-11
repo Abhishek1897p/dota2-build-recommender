@@ -113,7 +113,7 @@ function neutralTip(s, T, hero, pos) {
   if (!T.neutral) return null;
   const min = (s.clock || 0) / 60;
   const tier = Math.max(...Object.entries(NEUTRAL_TIER_MIN).filter(([, m]) => min >= m).map(([t]) => +t), 1);
-  const rows = [...(T.neutral.get(`${hero}|${pos}`) || []), ...(T.neutral.get(`${hero}|any`) || [])].filter((r) => +r.tier === tier);
+  const rows = neutralFor(T.neutral, hero, pos).filter((r) => +r.tier === tier);
   const top = (kind) => rows.filter((r) => (r.kind === 'enchantment') === (kind === 'enchantment')).sort((a, b) => +b.lift_vs_tier - +a.lift_vs_tier)[0] || null;
   const arts = rows.filter((r) => r.kind !== 'enchantment' && +r.lift_vs_tier > 0).sort((a, b) => +b.lift_vs_tier - +a.lift_vs_tier);
   const art = top('artifact'), ench = top('enchantment');
