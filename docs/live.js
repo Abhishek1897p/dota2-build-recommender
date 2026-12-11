@@ -88,7 +88,10 @@
     if (!r.ok) { msg('The relay is busy or over its daily free limit; it resets at 7 PM Toronto time.'); return schedule(60000); }
     const data = await r.json();
     lv.last = data;
-    msg(data.state ? `Connected · updated ${Math.max(0, Math.round((Date.now() - data.t) / 1000))} s ago` : 'Connected. Waiting for a game: start Dota (with the helper running, or with the config file in place).');
+    const age = data.state ? Date.now() - data.t : null;
+    msg(!data.state ? 'Connected. Waiting for a game: start Dota (with the helper running, or with the config file in place).'
+      : isStale(data) ? `Connected. Waiting for your next game (last update ${ago(age)} ago).`
+      : `Connected · updated ${Math.max(0, Math.round(age / 1000))} s ago`);
     await render();
     schedule(60000);   // once a minute (the helper also sends at most once a minute)
   }
@@ -96,7 +99,12 @@
   const PHASE = { picking: 'Picking heroes', strategy: 'Strategy time', loading: 'Loading', pregame: 'Before the horn', playing: 'In game', postgame: 'Game over', none: 'Not in a game' };
 
   // The game is live if the relay heard from Dota in the last 2 hours.
-  const liveState = () => { const d = lv.last, s = d && d.state; return s && s.hero && Date.now() - d.t < 2 * 3600 * 1000 ? s : null; };
+  // Dota sends at least once a minute during a game. No update for 5 minutes means the game ended
+  // without a "game over" (left, or Dota closed) or a long pause: treat it as over. Game over stays 30 min.
+  const STALE_MS = 5 * 60 * 1000, POSTGAME_MS = 30 * 60 * 1000;
+  function isStale(d) { const s = d && d.state; return !s || Date.now() - d.t > (s.phase === 'postgame' ? POSTGAME_MS : STALE_MS); }
+  const ago = (ms) => (ms < 90 * 1000 ? Math.round(ms / 1000) + ' s' : ms < 90 * 60 * 1000 ? Math.round(ms / 60000) + ' min' : Math.round(ms / 3600000) + ' h');
+  const liveState = () => { const d = lv.last, s = d && d.state; return s && s.hero && !isStale(d) ? s : null; };
   const liveHeroName = (s) => (s && D.heroByNpc && D.heroByNpc[s.hero]) || '';
   // Position for advice: the Draft builds position when you look at the same hero, else the one picked on the Live tab
   const livePos = (hero) => (state.you.hero === hero && state.you.pos ? state.you.pos : lv.pos[hero]);
@@ -108,15 +116,17 @@
     if (hero && hero !== lv.loadedHero) { await loadHeroData([hero]); lv.loadedHero = hero; }
     const T = { ...D, ...reviewTables(rowsOf) };
     const a = liveAdvice(s, T, livePos(hero));
-    if (hero) speakTips(s, a);
+    const stale = isStale(lv.last);
+    if (hero && !stale) speakTips(s, a); else keepAwake(false);
     const item = (k) => { const n = D.itemByKey[k] || k; return `<div class="it"><img src="${esc(itemImg(n))}" alt="">${esc(n)}${s.bought && s.bought[k] != null ? `<br>${mmss(s.bought[k])}` : ''}</div>`; };
     // Live tab: only the game status, and the way to Draft builds (next items and spoken tips live there)
-    $('lvGame').innerHTML = `<div class="card">
-      <h2>${hero ? `<img src="${esc(heroImg(hero))}" alt="" style="width:56px;height:32px;border-radius:5px;vertical-align:middle;margin-right:8px">${esc(hero)}` : 'Waiting for your hero'}</h2>
-      <p style="margin:0">${esc(PHASE[s.phase] || s.phase)}${s.phase === 'playing' || s.phase === 'postgame' ? ` · ${mmss(s.clock)}` : ''}${s.level ? ` · level ${s.level}` : ''} · ${s.kda.join('/')} · ${s.lh}/${s.dn} last hits · ${s.gpm} GPM</p>
+    $('lvGame').innerHTML = `<div class="card"${stale ? ' style="opacity:.6"' : ''}>
+      <h2>${stale ? '<span class="muted" style="font-size:13px;font-weight:400">Last game · </span>' : ''}${hero ? `<img src="${esc(heroImg(hero))}" alt="" style="width:56px;height:32px;border-radius:5px;vertical-align:middle;margin-right:8px">${esc(hero)}` : 'Waiting for your hero'}</h2>
+      ${stale ? `<p class="muted" style="margin:0 0 6px;font-size:13px">No update for ${ago(Date.now() - lv.last.t)}: the game ended or Dota was closed. This clears when your next game starts.</p>` : ''}
+      <p style="margin:0">${esc(stale && s.phase === 'playing' ? 'Last seen in game' : PHASE[s.phase] || s.phase)}${s.phase === 'playing' || s.phase === 'postgame' ? ` · ${mmss(s.clock)}` : ''}${s.level ? ` · level ${s.level}` : ''} · ${s.kda.join('/')} · ${s.lh}/${s.dn} last hits · ${s.gpm} GPM</p>
       <div class="lvitems">${(s.items || []).filter(Boolean).map(item).join('')}${(s.backpack || []).filter(Boolean).map(item).join('')}</div>
       ${s.neutral || s.enchant ? `<p class="muted" style="margin:4px 0 0;font-size:13px">Neutral: ${esc(D.itemByKey[s.neutral] || s.neutral || 'none')}${s.enchant ? ' · enchantment: ' + esc(D.itemByKey[s.enchant] || s.enchant) : ' · enchantment: not reported by Dota'}</p>` : ''}
-      ${hero ? `<p style="margin:12px 0 0"><button class="chip" id="lvDraft" aria-pressed="true">Open ${esc(hero)} in Draft builds</button> <span class="muted" style="font-size:13px">next items and spoken tips are there</span></p>` : ''}
+      ${hero && !stale ? `<p style="margin:12px 0 0"><button class="chip" id="lvDraft" aria-pressed="true">Open ${esc(hero)} in Draft builds</button> <span class="muted" style="font-size:13px">next items and spoken tips are there</span></p>` : ''}
       </div>
       ${s.phase === 'postgame' && s.match_id ? `<div class="card"><h2>Game over</h2><p class="muted" style="font-size:13px">OpenDota was asked to parse this match; full timings usually appear in 5–10 minutes.</p>
         <button class="chip" id="lvReview" aria-pressed="true">Review match ${esc(s.match_id)}</button></div>` : ''}`;
