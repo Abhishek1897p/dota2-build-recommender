@@ -280,3 +280,15 @@ class EnchantTests(unittest.TestCase):
     def test_prune_drops_old_and_empty(self):
         store = {"a": {"t": 1000, "p": [[1, 1, 1]]}, "b": {"t": 10, "p": [[1, 1, 1]]}, "c": {"t": 1000, "p": []}}
         self.assertEqual(list(self.enchant.prune(store, 1000 + 86400, patch_start=500)), ["a"])
+
+
+class FinalInventoryTests(unittest.TestCase):
+    def test_held_share_per_hero_and_position(self):
+        class C:
+            build_item = {1, 2, 3}
+            hero_name = {7: "Earthshaker"}
+            item_name = {1: "Blink Dagger", 2: "Magic Wand", 3: "BKB"}
+        # 40 games: Blink held in all, Wand held in 4 (sold), BKB in 1 (below 5%), item 99 not a build item
+        matches = {i: {"p": [[7, 4, 1, 1, [1, 99] + ([2] if i < 4 else []) + ([3] if i == 0 else [])]]} for i in range(40)}
+        rows = draft.final_rows(matches, C)
+        self.assertEqual([(r["item"], r["held_share"], r["games"]) for r in rows], [("Blink Dagger", 1.0, 40), ("Magic Wand", 0.1, 40)])

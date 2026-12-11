@@ -26,6 +26,7 @@ function reviewTables(rowsOf) {
   return {
     build: rowsOf('build'),
     itemRows: rowsOf('item'),
+    finalRows: rowsOf('final'),   // end-of-game inventory: how often each item is still held
     skillOrder: firstBy(rowsOf('skill_order'), (r) => `${r.hero}|${r.pos}`),
     talents: index(rowsOf('talent'), (r) => `${r.hero}|${r.pos}`),
     rules: index(rowsOf('rule_counters'), (r) => r.enemy_pick),

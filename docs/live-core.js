@@ -63,7 +63,24 @@ function liveAdvice(s, T, pos) {
     return { item, avg, kind: k, at: null, state: st };
   });
   const next = core.find((c) => c.state !== 'done' && c.state !== 'dropped') || null;
-  return { hero, pos, clock: s.clock || 0, phase: s.phase || 'none', core, next, coreKnown: !!b };
+  // Only 6 main slots: when they are full and an item is still to come, name the held item players
+  // least often keep to the end of the game (sell it, or move it to the backpack)
+  const room = next ? makeRoom(s, T, hero, pos, next.item) : null;
+  return { hero, pos, clock: s.clock || 0, phase: s.phase || 'none', core, next, room, coreKnown: !!b };
+}
+
+// The main-slot item to sell or move to the backpack, or null while a slot is free.
+// held_share (final table): how often the item is still in the main slots at the end of the game.
+function makeRoom(s, T, hero, pos, coming) {
+  const main = (s.items || []).filter(Boolean);
+  if (main.length < 6) return null;
+  const name = (key) => T.itemByKey[key] || key;
+  const kept = new Map((T.finalRows || []).filter((r) => r.hero === hero && String(r.pos) === String(pos)).map((r) => [r.item, +r.held_share]));
+  const cost = (n) => (T.itemCost && T.itemCost[n]) || 0;
+  const options = main.map(name).filter((n) => n !== coming && n !== 'Town Portal Scroll');
+  options.sort((a, b) => (kept.get(a) || 0) - (kept.get(b) || 0) || cost(a) - cost(b));
+  const item = options[0];
+  return item ? { item, kept: kept.has(item) ? kept.get(item) : null } : null;
 }
 
 // One line for the top of the Live card.
@@ -74,7 +91,8 @@ function nextItemText(a) {
   if (n.avg === null) return `${label}: ${n.item}.`;
   const diff = Math.round(a.clock / 60 - n.avg);
   return `${label}: ${n.item} — pos ${a.pos} players finish it around ${Math.round(n.avg)} min` +
-    (n.state === 'late' ? ` (you are ${diff} min past that).` : n.state === 'due' ? ' (about now).' : '.');
+    (n.state === 'late' ? ` (you are ${diff} min past that).` : n.state === 'due' ? ' (about now).' : '.') +
+    (a.room ? ` Slots are full: sell ${a.room.item} or move it to the backpack.` : '');
 }
 
 // GSI config file for players without the PC helper: Dota sends straight to the relay,
@@ -123,8 +141,9 @@ function spokenTips(prev, a, said) {
     once('next:' + n.item, `Next item: ${n.item}${n.avg != null ? `, usually at ${Math.round(n.avg)} minutes` : ''}.`);
     if (n.state === 'due') once('due:' + n.item, `${n.item} is due about now.`);
     if (n.state === 'late') once('late:' + n.item, `${n.item} is getting late.`);
+    if (a.room) once('room:' + a.room.item, `Slots are full. Make room by selling ${a.room.item} or putting it in the backpack.`);
   }
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips };
+if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips, makeRoom };

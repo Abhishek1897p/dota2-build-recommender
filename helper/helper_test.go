@@ -70,6 +70,23 @@ func TestBoughtTimeIsKeptFromTheFirstSighting(t *testing.T) {
 	}
 }
 
+func TestUsedUpShardAndBlessingCountAsBought(t *testing.T) {
+	p := samplePayload(t)
+	p.Hero["aghanims_shard"] = true
+	p.Hero["aghanims_scepter"] = true // no Aghanim's Scepter in the slots: Blessing
+	s := toState(&p, nil)
+	if _, ok := s.Bought["aghanims_shard"]; !ok {
+		t.Fatalf("shard missing: %v", s.Bought)
+	}
+	if _, ok := s.Bought["ultimate_scepter_2"]; !ok {
+		t.Fatalf("blessing missing: %v", s.Bought)
+	}
+	p.Items["slot4"] = map[string]any{"name": "item_ultimate_scepter"}
+	if _, ok := toState(&p, nil).Bought["ultimate_scepter_2"]; ok {
+		t.Fatal("scepter in a slot is not a Blessing")
+	}
+}
+
 func TestShouldSendOnlyOnRealChangesOrOncePerMinute(t *testing.T) {
 	p := samplePayload(t)
 	a := toState(&p, nil)

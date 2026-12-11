@@ -50,6 +50,7 @@ def main():
     run.write_csv(os.path.join(out_dir, "item_vs_enemy.csv"), vs_enemy)
     run.write_csv(os.path.join(out_dir, "item_with_ally.csv"), with_ally)
     run.write_csv(os.path.join(out_dir, "picks.csv"), draft.pick_list(matches, const))
+    run.write_csv(os.path.join(out_dir, "final.csv"), draft.final_rows(matches, const))
     # Enchantments: sample recent parsed matches from OpenDota (STRATZ has no enchantment field)
     enchants = enchant.load(state_dir)
     enchant_new = enchant.collect(enchants, sources.get_json)

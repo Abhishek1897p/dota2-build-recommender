@@ -107,6 +107,21 @@ test('an item built into a bigger one you own counts as done', () => {
   }
 });
 
+test('slots full: the held item players least often keep is the one to make room with', () => {
+  const T2 = { ...T, itemCost: { 'Magic Wand': 450, 'Tranquil Boots': 925 },
+    finalRows: [{ hero: 'Lion', pos: '4', item: 'Blink Dagger', held_share: '0.9' }, { hero: 'Lion', pos: '4', item: 'Magic Wand', held_share: '0.2' }, { hero: 'Lion', pos: '4', item: 'Tranquil Boots', held_share: '0.6' }] };
+  const full = { ...state, items: ['blink', 'magic_wand', 'tranquil_boots', 'glimmer_cape', 'force_staff', 'ghost'] };
+  const a = liveAdvice(full, T2, '4');
+  if (a.next) {
+    assert.ok(a.room);
+    assert.notEqual(a.room.item, 'Blink Dagger');
+    assert.match(nextItemText(a), /Slots are full: sell .+ or move it to the backpack\./);
+  }
+  const m = vm.runInContext('makeRoom', ctx)(full, T2, 'Lion', '4', 'Aether Lens');
+  assert.equal(m.item, 'Glimmer Cape');   // not in the end-of-game list (0) beats Wand (0.2); cost breaks ties
+  assert.equal(vm.runInContext('makeRoom', ctx)(state, T2, 'Lion', '4', 'Aether Lens'), null);   // a slot is free
+});
+
 test('GSI config file points Dota at the relay once a minute with the key', () => {
   const t = vm.runInContext('gsiConfigText', ctx)('https://relay.example', 'ABCD2345', 'k3y');
   assert.match(t, /"uri"\s+"https:\/\/relay\.example\/gsi\/ABCD2345"/);

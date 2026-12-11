@@ -42,7 +42,12 @@ export function toState(p, prev) {
   // When each item first appeared (only in a running game, same match)
   const bought = prev && prev.match_id === s.match_id && prev.bought ? { ...prev.bought } : {};
   if (s.phase === 'playing' || s.phase === 'pregame') {
-    for (const n of [...s.items, ...s.backpack]) if (n && !(n in bought)) bought[n] = s.clock;
+    // Used-up items never sit in a slot: Aghanim's Shard is only hero.aghanims_shard, and a scepter
+    // buff with no Aghanim's Scepter in the slots is Aghanim's Blessing (same rule as helper/state.go)
+    const used = [];
+    if (hero && hero.aghanims_shard === true) used.push('aghanims_shard');
+    if (hero && hero.aghanims_scepter === true && ![...s.items, ...s.backpack].includes('ultimate_scepter')) used.push('ultimate_scepter_2');
+    for (const n of [...s.items, ...s.backpack, ...used]) if (n && !(n in bought)) bought[n] = s.clock;
   }
   if (Object.keys(bought).length) s.bought = bought;
   return s;

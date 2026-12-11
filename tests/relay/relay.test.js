@@ -96,22 +96,24 @@ test('timer starts the right workflow with the token, and says what is missing',
 test('GSI straight from Dota: trimmed like the helper, bought times kept, parse asked once', async () => {
   const { call, objects } = await load();
   const { code, key } = await (await call('POST', '/pair')).json();
-  const gsi = (clock, state, items, token = key) => call('POST', '/gsi/' + code, { body: JSON.stringify({
+  const gsi = (clock, state, items, token = key, heroExtra = {}) => call('POST', '/gsi/' + code, { body: JSON.stringify({
     auth: { token }, provider: { name: 'Dota 2' },
     map: { matchid: '7777', clock_time: clock, game_state: state },
     player: { team_name: 'radiant', kills: 1, deaths: 0, assists: 2, last_hits: 30, denies: 4, gold: 600, gpm: 400, xpm: 450, steamid: '7656119', name: 'Someone' },
-    hero: { name: 'npc_dota_hero_lion', level: 6, talent_1: true },
+    hero: { name: 'npc_dota_hero_lion', level: 6, talent_1: true, ...heroExtra },
     abilities: { ability0: { name: 'lion_impale', level: 2 }, ability1: { name: 'special_bonus_unique_lion', level: 0 } },
     items: { slot0: { name: 'item_magic_wand' }, slot1: { name: items }, slot6: { name: 'item_branches' }, neutral0: { name: 'empty' } },
   }) });
   assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty', 'wrong')).status, 403);
   assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty')).status, 200);
   assert.equal((await gsi(600, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'item_blink')).status, 200);
+  // Aghanim's Shard is used up on purchase: it shows only as hero.aghanims_shard
+  assert.equal((await gsi(700, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'item_blink', key, { aghanims_shard: true })).status, 200);
   const { state } = await (await call('GET', '/state/' + code)).json();
   assert.equal(state.hero, 'npc_dota_hero_lion');
   assert.deepEqual(state.items, ['magic_wand', 'blink', '', '', '', '']);
   assert.deepEqual(state.backpack, ['branches', '', '']);
-  assert.deepEqual(state.bought, { magic_wand: 300, branches: 300, blink: 600 });
+  assert.deepEqual(state.bought, { magic_wand: 300, branches: 300, blink: 600, aghanims_shard: 700 });
   assert.deepEqual(state.abilities, { lion_impale: 2 });
   assert.deepEqual(state.kda, [1, 0, 2]);
   assert.deepEqual(state.talents, [1]);

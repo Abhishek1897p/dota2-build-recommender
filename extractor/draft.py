@@ -261,6 +261,33 @@ def draft_rows(matches, const):
     return out["enemy"], out["ally"]
 
 
+MIN_FINAL_GAMES = 30
+MIN_FINAL_SHARE = 0.05
+
+
+def final_rows(matches, const):
+    """End-of-game inventory per hero and position: how often each build item is still in one of
+    the 6 main slots when the game ends (stored items are the final item0-5). Items bought by many
+    but rarely held at the end are the ones players sell or move to the backpack to make room.
+    Every player counts here, guide heroes too: this is about inventory shape, not win rate."""
+    games = defaultdict(int)
+    held = defaultdict(int)
+    for m in matches.values():
+        for h, p, _side, _win, items, *_ in m["p"]:
+            games[(h, p)] += 1
+            for i in {i for i in items if i in const.build_item}:
+                held[(h, p, i)] += 1
+    rows = []
+    for (h, p, i), n in held.items():
+        g = games[(h, p)]
+        if g < MIN_FINAL_GAMES or n / g < MIN_FINAL_SHARE:
+            continue
+        rows.append({"hero_id": h, "hero": const.hero_name.get(h, h), "pos": p,
+                     "item_id": i, "item": const.item_name.get(i, i), "games": g, "held_share": round(n / g, 4)})
+    rows.sort(key=lambda r: (r["hero"], r["pos"], -r["held_share"]))
+    return rows
+
+
 def pick_list(matches, const):
     """Every 'Hero (pos)' and 'Hero (any)' label seen, for the dashboard dropdowns."""
     seen = set()

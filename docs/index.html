@@ -223,6 +223,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="items" id="items"></div>
     <p id="situational" style="margin:12px 0 0;font-size:14px" hidden></p>
     <p id="late" style="margin:8px 0 0;font-size:14px" hidden></p>
+    <p id="endInv" style="margin:8px 0 0;font-size:14px" hidden></p>
+    <p class="muted" style="margin:10px 0 0;font-size:12px">Only 6 items fit in the main slots (plus 3 in the backpack, the neutral slot and the TP slot). Items marked <b>usually sold</b> are still in the main slots at the end in under 1 of 4 games: players sell them or move them to the backpack to make room for later items.</p>
   </section>
 
   <section class="card" id="neutralCard" hidden>
@@ -427,6 +429,7 @@ function rebuild() {
   D.itemLift = new Map(rowsOf('item').map((r) => [`${r.hero}|${r.pos}|${r.item}`, +r.lift]));
   D.choiceDraft = index([...rowsOf('talent_vs_draft'), ...rowsOf('skill_vs_draft')], (r) => `${r.hero}|${r.pos}|${r.rel}|${r.pick}`);
   D.neutral = index(rowsOf('neutral'), (r) => `${r.hero}|${r.pos}`);
+  D.final = index(rowsOf('final'), (r) => `${r.hero}|${r.pos}`);
   D.skillOrder = firstBy(rowsOf('skill_order'), (r) => `${r.hero}|${r.pos}`);
   D.talents = index(rowsOf('talent'), (r) => `${r.hero}|${r.pos}`);
   D.rules = index(rowsOf('rule_counters'), (r) => r.enemy_pick);
@@ -495,6 +498,9 @@ function renderAll() {
   { const shown = new Set(Array.from({ length: 10 }, (_, i) => ((b && b['item_' + (i + 1)]) || '').replace(/ \(\d+m\)$/, '')));
     const late = b ? lateItems(rowsOf('item'), hero, pos, shown) : [];
     $('late').hidden = !late.length;
+    const fin = (D.final.get(`${hero}|${pos}`) || []).slice(0, 6);
+    $('endInv').hidden = !fin.length;
+    $('endInv').innerHTML = fin.length ? `<span class="muted" style="margin-right:6px" title="Most common items still in the 6 main slots when the game ends (${(+fin[0].games).toLocaleString()} games)">End of game, 6 slots:</span>${fin.map((r) => mini(r.item, `<span class="s">held ${pct(+r.held_share, 0)}</span>`)).join('')}` : '';
     $('late').innerHTML = late.length ? `<span class="muted" style="margin-right:6px" title="Bought after 30 minutes. Late items look better than they are, because long games that get there are often already decided.">Later in the game:</span>${late.map((x) => mini(x.item, `<span class="s">${Math.round(x.avg)} min · bought ${pct(x.pick, 0)}</span>`)).join('')}` : ''; }
 
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
@@ -599,7 +605,9 @@ function renderAll() {
     if (!x) return '<div class="item"><div class="ph"></div><div class="mn">–</div></div>';
     const img = itemImg(x.name), sw = swaps.get(i);
     const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why + (sw.adv === null ? '' : '. Win rate change vs ' + x.name + ': ' + signed(sw.adv) + ' (lift of this item minus lift of ' + x.name + ' for this hero and position)'))}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span><span class="adv up">${signed(sw.adv)} win rate</span></div>` : '';
-    return `<div class="item">${img ? `<img src="${img}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${or}</div>`;
+    const kept = (D.final.get(`${hero}|${pos}`) || []), held = kept.length ? (kept.find((r) => r.item === x.name)?.held_share ?? 0) : null;
+    const sold = held !== null && +held < 0.25 ? `<div class="mn" title="Still in the main slots at the end of ${pct(+held, 0)} of games">usually sold</div>` : '';
+    return `<div class="item">${img ? `<img src="${img}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${sold}${or}</div>`;
   }).join('') : '';
 }
 
@@ -628,9 +636,9 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 </script>
 <script src="photo-bar.js?v=1"></script>
 <script src="photo.js?v=5"></script>
-<script src="review-core.js?v=6"></script>
+<script src="review-core.js?v=7"></script>
 <script src="review.js?v=12"></script>
-<script src="live-core.js?v=5"></script>
+<script src="live-core.js?v=6"></script>
 <script src="live.js?v=9"></script>
 </body>
 </html>

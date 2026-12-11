@@ -148,7 +148,7 @@ func toState(p *gsiPayload, prev *State) State {
 		}
 	}
 	if s.Phase == "playing" || s.Phase == "pregame" {
-		for _, n := range append(append([]string{}, s.Items...), s.Backpack...) {
+		for _, n := range append(append(append([]string{}, s.Items...), s.Backpack...), consumed(p.Hero, s)...) {
 			if _, seen := s.Bought[n]; n != "" && !seen {
 				s.Bought[n] = s.Clock
 			}
@@ -158,6 +158,25 @@ func toState(p *gsiPayload, prev *State) State {
 		s.Bought = nil
 	}
 	return s
+}
+
+// consumed: items used up on the hero that never sit in a slot. Aghanim's Shard shows only as
+// hero.aghanims_shard; a scepter buff with no Aghanim's Scepter in the slots is Aghanim's Blessing.
+func consumed(hero map[string]any, s State) []string {
+	var out []string
+	if b, _ := hero["aghanims_shard"].(bool); b {
+		out = append(out, "aghanims_shard")
+	}
+	if b, _ := hero["aghanims_scepter"].(bool); b {
+		held := false
+		for _, n := range append(append([]string{}, s.Items...), s.Backpack...) {
+			held = held || n == "ultimate_scepter"
+		}
+		if !held {
+			out = append(out, "ultimate_scepter_2")
+		}
+	}
+	return out
 }
 
 // key is everything that should trigger a send; it leaves out what changes every
