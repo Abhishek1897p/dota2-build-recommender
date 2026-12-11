@@ -84,6 +84,10 @@ td .why{color:#c3cad2}
 .nbar{width:30%}.nbar span{display:block;height:8px;border-radius:4px}.bup{background:#3fae7d}.bdn{background:#c9604f}
 .npicks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.npick{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2)}
 .nbig{display:flex;gap:8px;align-items:center;font-size:13px}.nbig .s{font-size:12px}.nothers{font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nother{display:inline-flex;gap:3px;align-items:center;opacity:.8}
+.nrows{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.nrh{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px}
+.nrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:6px;row-gap:2px;align-items:center;font-size:12px;padding:3px 0}.nrow.on .nn{font-weight:600}.nrow .nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nline{grid-column:2/4;height:4px;background:#222b35;border-radius:2px;overflow:hidden}.nline span{display:block;height:4px;border-radius:2px}
+.ntier4{padding:10px 0;border-top:1px solid var(--line)}.nth{font-size:13px;margin-bottom:6px}.ntier4 .npicks{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .ntier{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}.ntier .lbl{font-size:13px}
 .nopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .topt{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2);font-size:13px}
@@ -513,7 +517,7 @@ function renderAll() {
   const neu = [...(D.neutral.get(`${hero}|${pos}`) || []), ...(D.neutral.get(`${hero}|any`) || [])];
   $('neutralCard').hidden = !neu.length;
   { const firsts = new Map(); for (const r of neu) if (!firsts.has(`${r.tier}|${r.kind}`)) firsts.set(`${r.tier}|${r.kind}`, r.confidence); setConf('confNeutral', weakest([...firsts.values()])); }
-  // Neutral layouts to compare: ?nv=1 chips, ?nv=2 table, ?nv=3 best pick; anything else = the cards.
+  // Neutral layouts to compare: ?nv=1 chips, ?nv=2 table, ?nv=3 best pick, ?nv=4 best pick + bars; anything else = the cards.
   // ?nvdemo=1 adds sample enchantment numbers (marked) so the look can be judged before real data exists.
   const NV = new URLSearchParams(location.search).get('nv') || '';
   const TIER_MIN = { 1: 0, 2: 15, 3: 30, 4: 50 };
@@ -547,6 +551,13 @@ function renderAll() {
     const pickBox = (label, rows) => { const b = best(rows);
       return `<div class="npick"><div class="nk">${label}</div>${b ? `<div class="nbig" title="${esc(tipOf(b))}">${nimg(b, 'nic lg')}<div><b>${esc(b.item)}</b><div class="s">${lift(b)} vs others</div></div></div>` : `<div class="s muted" style="padding:6px 0">${rows.length ? 'No clear winner' : 'Not enough games yet'}</div>`}<div class="nothers">${rows.length ? 'Other options: ' + others(rows, b) : ''}</div></div>`; };
     html = tiersSorted.map(([t, g]) => `<div class="phase">${tierHead(t)}<div class="npicks">${pickBox('Artifact', g.artifact)}${pickBox('Enchantment', g.enchantment)}</div></div>`).join('');
+  } else if (NV === '4') {   // best pick on top, every option below it with a win-rate bar (3 + 2)
+    const max = Math.max(0.01, ...neuRows.map((r) => Math.abs(+r.lift_vs_tier)));
+    const best = (rows) => rows.find((r) => +r.lift_vs_tier > 0) || null;
+    const bar = (r, b) => `<div class="nrow${r === b ? ' on' : ''}" title="${esc(tipOf(r))}">${nimg(r, 'nic sm')}<span class="nn">${esc(r.item)}</span>${lift(r)}<span class="nline"><span style="width:${Math.max(4, Math.round(Math.abs(+r.lift_vs_tier) / max * 100))}%" class="${+r.lift_vs_tier >= 0 ? 'bup' : 'bdn'}"></span></span></div>`;
+    const box = (label, rows) => { const b = best(rows);
+      return `<div class="npick"><div class="nk">${label}</div>${b ? `<div class="nbig" title="${esc(tipOf(b))}">${nimg(b, 'nic lg')}<div><b>Take ${esc(b.item)}</b><div class="s">${lift(b)} vs the others</div></div></div>` : `<div class="s muted" style="padding:6px 0">${rows.length ? 'No clear winner' : 'Not enough games yet'}</div>`}${rows.length ? `<div class="nrows"><div class="nrh"><span>All options</span><span>win rate change</span></div>${rows.slice(0, 4).map((r) => bar(r, b)).join('')}</div>` : ''}</div>`; };
+    html = tiersSorted.map(([t, g]) => `<div class="ntier4"><div class="nth"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? 'from ' + TIER_MIN[t] + ' min' : ''}</span></div><div class="npicks">${box('Artifact', g.artifact)}${box('Enchantment', g.enchantment)}</div></div>`).join('');
   } else {
     html = tiersSorted.flatMap(([t, g]) => [['artifact', g.artifact], ['enchantment', g.enchantment]].filter(([, rows]) => rows.length).map(([kind, rows]) =>
       `<div class="ntier"><div class="lbl"><b>Tier ${esc(t)}</b><div class="muted" style="font-size:12px">${kind === 'enchantment' ? 'Enchantments<br>all positions' : 'Artifacts'}</div></div><div class="nopts">${rows.slice(0, 4).map((r, i) =>
