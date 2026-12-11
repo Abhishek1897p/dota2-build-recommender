@@ -324,3 +324,17 @@ func TestStartPage(t *testing.T) {
 		t.Fatalf("paired: %s", got)
 	}
 }
+
+func TestEnsureCodePairsOnceAtStart(t *testing.T) {
+	h, _, _ := testHelper(t)
+	calls := 0
+	h.pairFn = func(string) (string, string, error) { calls++; return "WXYZ2345", "k2", nil }
+	h.ensureCode()
+	h.ensureCode()
+	if h.cfg.Code != "WXYZ2345" || calls != 1 {
+		t.Fatalf("code %q after %d pair calls", h.cfg.Code, calls)
+	}
+	if got := startPage(h.cfg, true, "http://127.0.0.1:3713/"); got != siteURL+"#live=WXYZ2345" {
+		t.Fatalf("start page %q", got)
+	}
+}

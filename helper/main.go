@@ -29,9 +29,10 @@ func openBrowser(url string) {
 	}
 }
 
-// startPage: what the browser opens when the helper starts. Paired and Dota found: the site's
-// Live tab, already paired. Otherwise the status page, which shows the code or what is wrong.
+// startPage: what the browser opens when the helper starts.
 func startPage(cfg *Config, dotaFound bool, statusURL string) string {
+	// Normal case: the site's Live tab, already paired (it shows the same game details). The helper's
+	// own page opens only when something needs fixing: Dota not found, or pairing failed (offline).
 	if cfg.Code != "" && dotaFound {
 		return siteURL + "#live=" + cfg.Code
 	}
@@ -85,12 +86,15 @@ func main() {
 
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 	if err != nil {
-		// Most likely the helper is already running: show its page instead of failing silently
+		// Most likely the helper is already running: open the same page it would open
 		log.Printf("port %d is busy (helper already running?): %v", port, err)
 		if !*noBrowser {
-			openBrowser(status)
+			openBrowser(startPage(cfg, h.dota != "", status))
 		}
 		return
+	}
+	if h.dota != "" {
+		h.ensureCode() // pair now, so the first start can open the site already paired
 	}
 	go h.sender(nil)
 	log.Printf("Itemancer helper %s started, status page %s", version, status)

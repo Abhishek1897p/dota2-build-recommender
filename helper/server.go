@@ -130,6 +130,23 @@ func (h *Helper) sender(stop <-chan struct{}) {
 	}
 }
 
+// ensureCode pairs with the relay now if there is no code yet, so the helper can open the site's
+// Live tab already paired on the very first start (before Dota has sent anything).
+func (h *Helper) ensureCode() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.cfg.Code != "" {
+		return
+	}
+	code, key, err := h.pairFn(h.relay)
+	if err != nil {
+		h.sendErr = "pairing failed: " + err.Error()
+		return
+	}
+	h.cfg.Code, h.cfg.Key = code, key
+	saveConfig(h.cfgFile, h.cfg)
+}
+
 func (h *Helper) sendOnce() {
 	h.mu.Lock()
 	if h.last == nil || !shouldSend(h.sent, *h.last, time.Since(h.lastSend)) {
