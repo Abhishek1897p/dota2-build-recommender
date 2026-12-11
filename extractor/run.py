@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
 import draft  # noqa: E402
+import enchant  # noqa: E402
 import hero_files  # noqa: E402
 import rules  # noqa: E402
 import sources  # noqa: E402
@@ -253,8 +254,11 @@ def main():
         tables["item_vs_enemy"], tables["item_with_ally"] = draft.draft_rows(matches, const)
         tables["talent_vs_draft"], tables["skill_vs_draft"], tables["skill_order"] = draft.choice_rows(matches, const)
         tables["picks"] = draft.pick_list(matches, const)
-        tiers = draft.neutral_tiers(sources.get_text(sources.NEUTRAL_ITEMS_URL))
-        tables["neutral"] = draft.neutral_rows(matches, const, tiers) if tiers else []
+        neutral_text = sources.get_text(sources.NEUTRAL_ITEMS_URL)
+        tiers = draft.neutral_tiers(neutral_text)
+        # Enchantments come from OpenDota samples the collector stores (enchant.py); no fetching here
+        tables["neutral"] = ((draft.neutral_rows(matches, const, tiers) if tiers else [])
+                             + enchant.rows(enchant.load(state_dir), const, enchant.tier_starts(neutral_text)))
         draft_info = {"guide_matches_stored": len(matches),
                       "guide_matches_new": max(len(matches) - stored_before, 0),
                       "guide_heroes_failed": guide_failed,

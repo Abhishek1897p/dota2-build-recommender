@@ -224,3 +224,59 @@ class NeutralTests(unittest.TestCase):
     def test_guide_query_can_leave_out_the_neutral_field(self):
         self.assertIn("neutral0Id", draft.guide_queries(1, [1])[0])
         self.assertNotIn("neutral0Id", draft.guide_queries(1, [1], neutral=False)[0])
+
+
+class EnchantTests(unittest.TestCase):
+    """Enchantments from OpenDota parsed matches (extractor/enchant.py)."""
+
+    def setUp(self):
+        import enchant
+        self.enchant = enchant
+        self.const = build.Constants(CONST_RAW) if "CONST_RAW" in globals() else None
+
+    def test_tier_starts_and_tier_at(self):
+        text = '"neutral_tiers" { "1" { "start_time" "0:00" } "2" { "start_time" "15:00" } "3" { "start_time" "25:00" } }'
+        starts = self.enchant.tier_starts(text)
+        self.assertEqual(starts, {1: 0, 2: 15, 3: 25})
+        self.assertEqual(self.enchant.tier_at(14.9, starts), 1)
+        self.assertEqual(self.enchant.tier_at(30, starts), 3)
+
+    def test_compact_keeps_players_with_an_enchantment(self):
+        m = {"start_time": 100, "duration": 1800, "radiant_win": True,
+             "players": [{"hero_id": 1, "player_slot": 0, "item_neutral2": 1585},
+                         {"hero_id": 2, "player_slot": 128, "item_neutral2": 0}]}
+        self.assertEqual(self.enchant.compact(m), {"t": 100, "d": 1800, "rw": 1, "p": [[1, 1, 1585]]})
+
+    def test_rows_compare_within_hero_and_tier(self):
+        class C:
+            item_key = {1585: "enhancement_brawny", 1586: "enhancement_tough", 9: "blink"}
+            item_name = {1585: "Brawny", 1586: "Tough"}
+            hero_name = {1: "Anti-Mage"}
+        store = {}
+        for i in range(80):   # 40 Brawny games won 30, 40 Tough games won 10, all tier 2
+            store[str(i)] = {"t": 1, "d": 20 * 60, "rw": 1, "p": [[1, 1 if (i < 30 or 40 <= i < 50) else 0, 1585 if i < 40 else 1586]]}
+        rows = self.enchant.rows(store, C, {1: 0, 2: 15})
+        self.assertEqual([(r["item"], r["tier"], r["pos"], r["kind"]) for r in rows],
+                         [("Brawny", 2, "any", "enchantment"), ("Tough", 2, "any", "enchantment")])
+        self.assertGreater(rows[0]["lift_vs_tier"], 0)
+        self.assertLess(rows[1]["lift_vs_tier"], 0)
+
+    def test_collect_skips_known_and_survives_errors(self):
+        calls = []
+
+        def fake(url):
+            calls.append(url)
+            if url.endswith("parsedMatches"):
+                return [{"match_id": 1}, {"match_id": 2}, {"match_id": 3}]
+            if url.endswith("/2"):
+                raise RuntimeError("boom")
+            return {"start_time": 5, "duration": 60, "radiant_win": False,
+                    "players": [{"hero_id": 7, "player_slot": 130, "item_neutral2": 1585}]}
+        store = {"1": {"t": 1}}
+        self.assertEqual(self.enchant.collect(store, fake, wait=0), 1)
+        self.assertIn("3", store)
+        self.assertFalse(any(u.endswith("/1") for u in calls))
+
+    def test_prune_drops_old_and_empty(self):
+        store = {"a": {"t": 1000, "p": [[1, 1, 1]]}, "b": {"t": 10, "p": [[1, 1, 1]]}, "c": {"t": 1000, "p": []}}
+        self.assertEqual(list(self.enchant.prune(store, 1000 + 86400, patch_start=500)), ["a"])

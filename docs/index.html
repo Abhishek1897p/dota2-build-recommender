@@ -227,7 +227,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
   <section class="card" id="neutralCard" hidden>
     <h2>Neutral items · when offered, take the higher one<span class="pill cpill" id="confNeutral" hidden></span></h2>
-    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Win rate change against the other neutral items of the same tier for this hero and position, so late tiers are not favoured just because long games are won more.</p>
+    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier has two picks: an artifact (the ability) and an enchantment (the stats). Win rate change is against the other choices of the same tier for this hero, so late tiers are not favoured just because long games are won more. Enchantments show once enough games are sampled.</p>
     <div id="neutrals"></div>
   </section>
 
@@ -498,14 +498,15 @@ function renderAll() {
     $('late').innerHTML = late.length ? `<span class="muted" style="margin-right:6px" title="Bought after 30 minutes. Late items look better than they are, because long games that get there are often already decided.">Later in the game:</span>${late.map((x) => mini(x.item, `<span class="s">${Math.round(x.avg)} min · bought ${pct(x.pick, 0)}</span>`)).join('')}` : ''; }
 
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
-  const neu = D.neutral.get(`${hero}|${pos}`) || [];
+  // Artifacts per position (STRATZ guide matches) + enchantments per hero for all positions (OpenDota, pos "any")
+  const neu = [...(D.neutral.get(`${hero}|${pos}`) || []), ...(D.neutral.get(`${hero}|any`) || [])];
   $('neutralCard').hidden = !neu.length;
   { const firsts = new Map(); for (const r of neu) if (!firsts.has(`${r.tier}|${r.kind}`)) firsts.set(`${r.tier}|${r.kind}`, r.confidence); setConf('confNeutral', weakest([...firsts.values()])); }
   const groups = new Map();
   for (const r of neu) { const k = `${r.tier}|${r.kind}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
   $('neutrals').innerHTML = [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([k, rows]) => {
     const [tier, kind] = k.split('|');
-    return `<div class="ntier"><div class="lbl"><b>${tier ? 'Tier ' + esc(tier) : 'Tier ?'}</b><div class="muted" style="font-size:12px">${kind === 'enchantment' ? 'Enchantments' : 'Items'}</div></div><div class="nopts">${rows.slice(0, 4).map((r, i) =>
+    return `<div class="ntier"><div class="lbl"><b>${tier ? 'Tier ' + esc(tier) : 'Tier ?'}</b><div class="muted" style="font-size:12px">${kind === 'enchantment' ? 'Enchantments<br>all positions' : 'Artifacts'}</div></div><div class="nopts">${rows.slice(0, 4).map((r, i) =>
       `<div class="topt${i === 0 && +r.lift_vs_tier > 0 ? ' best' : ''}"><div>${esc(r.item)}</div><div class="s">wins ${pct(+r.win_rate)} · <span class="${+r.lift_vs_tier >= 0 ? 'up' : 'down'}">${signed(+r.lift_vs_tier)}</span> vs tier · taken ${pct(+r.share_in_tier, 0)} · ${esc(r.confidence)}</div></div>`).join('')}</div></div>`;
   }).join('');
 

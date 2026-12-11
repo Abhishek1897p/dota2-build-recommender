@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import build  # noqa: E402
 import draft  # noqa: E402
+import enchant  # noqa: E402
 import hero_files  # noqa: E402
 import run  # noqa: E402
 import sources  # noqa: E402
@@ -49,16 +50,24 @@ def main():
     run.write_csv(os.path.join(out_dir, "item_vs_enemy.csv"), vs_enemy)
     run.write_csv(os.path.join(out_dir, "item_with_ally.csv"), with_ally)
     run.write_csv(os.path.join(out_dir, "picks.csv"), draft.pick_list(matches, const))
-    tiers = draft.neutral_tiers(sources.get_text(sources.NEUTRAL_ITEMS_URL))
+    # Enchantments: sample recent parsed matches from OpenDota (STRATZ has no enchantment field)
+    enchants = enchant.load(state_dir)
+    enchant_new = enchant.collect(enchants, sources.get_json)
+    enchants = enchant.prune(enchants, int(time.time()), const.current_patch_start)
+    enchant.save(enchants, state_dir)
+    neutral_text = sources.get_text(sources.NEUTRAL_ITEMS_URL)
+    tiers = draft.neutral_tiers(neutral_text)
     if tiers:   # keep the last published neutral.csv if Valve's file cannot be read
-        run.write_csv(os.path.join(out_dir, "neutral.csv"), draft.neutral_rows(matches, const, tiers))
+        run.write_csv(os.path.join(out_dir, "neutral.csv"), draft.neutral_rows(matches, const, tiers)
+                      + enchant.rows(enchants, const, enchant.tier_starts(neutral_text)))
     for name, rows in zip(("talent_vs_draft", "skill_vs_draft", "skill_order"), draft.choice_rows(matches, const)):
         run.write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
     hero_files.write(out_dir, run.BRACKETS)
 
     report_path = os.path.join(out_dir, "last_run.json")
     report = json.load(open(report_path, encoding="utf-8")) if os.path.exists(report_path) else {}
-    report.update({"guide_matches_stored": len(matches), "guide_matches_new": max(len(matches) - before, 0),
+    report.update({"enchant_matches_stored": len(enchants), "enchant_matches_new": enchant_new,
+                   "guide_matches_stored": len(matches), "guide_matches_new": max(len(matches) - before, 0),
                    "guide_heroes_failed": failed, "matches_collected_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
