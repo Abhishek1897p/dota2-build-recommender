@@ -2,6 +2,8 @@ name = "dota2-live-relay"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+# Keep variables set in the Cloudflare dashboard (GH_DISPATCH_TOKEN) when GitHub deploys the relay
+keep_vars = true
 
 [[durable_objects.bindings]]
 name = "PAIRS"
