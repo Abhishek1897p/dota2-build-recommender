@@ -19,7 +19,22 @@
     if (code.length !== 8) return msg('A code has 8 letters and numbers: from step 1 (or the PC helper).');
     lv.code = code; save();
     $('lvCode').value = code;
+    showQr(code);
     poll();
+  }
+
+  // QR for the phone: opens this site on the Live tab with the code filled in.
+  // The library loads only when a code exists. Not shown inside the phone app itself.
+  let qrLib = null;
+  function showQr(code) {
+    if (/[?&]src=app/.test(location.search)) return;
+    qrLib = qrLib || new Promise((ok, fail) => document.head.appendChild(Object.assign(document.createElement('script'),
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', onload: ok, onerror: fail })));
+    qrLib.then(() => {
+      $('lvQr').innerHTML = '';
+      new QRCode($('lvQr'), { text: `${location.origin}/?src=app#live=${code}`, width: 160, height: 160 });
+      $('lvQrBox').hidden = false;
+    }).catch(() => { qrLib = null; });
   }
   $('lvForm').addEventListener('submit', (ev) => { ev.preventDefault(); connect($('lvCode').value); });
 
@@ -128,5 +143,5 @@
     showView('live');
     const wait = () => (D.heroByNpc ? connect(deep) : setTimeout(wait, 200));
     wait();
-  } else if (lv.code) $('lvCode').value = lv.code;
+  } else if (lv.code) { $('lvCode').value = lv.code; showQr(lv.code); }
 })();

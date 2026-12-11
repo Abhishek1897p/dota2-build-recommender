@@ -1,6 +1,6 @@
 // Offline support. The page shell is cached; data is always fetched fresh
 // (falls back to the last copy when offline), so builds never go stale online.
-const CACHE = 'dota-builds-v17';
+const CACHE = 'dota-builds-v18';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

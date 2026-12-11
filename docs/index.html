@@ -255,6 +255,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </ol>
       <p style="margin:18px 0 8px;font-size:15px"><b>2. Connect your phone</b> <span class="muted" style="font-size:13px">or any other browser: open this site and type the code from step 1</span></p>
       <form id="lvForm" class="rvform"><input id="lvCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Pairing code, e.g. ABCD2345" aria-label="Pairing code"><button class="chip" aria-pressed="true">Connect</button></form>
+      <div id="lvQrBox" hidden style="margin:12px 0 0"><p class="muted" style="margin:0 0 6px;font-size:13px">Or scan this with your phone camera to open it already connected:</p><div id="lvQr" style="background:#fff;padding:8px;display:inline-block;border-radius:6px"></div></div>
       <p id="lvMsg" class="muted" role="status" style="margin:10px 0 0;font-size:13px"></p>
       <p style="margin:14px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, when it is due and when you finish it; keeps the screen on during a game</span></p>
       <details style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
@@ -601,6 +602,6 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="review-core.js?v=6"></script>
 <script src="review.js?v=12"></script>
 <script src="live-core.js?v=4"></script>
-<script src="live.js?v=7"></script>
+<script src="live.js?v=8"></script>
 </body>
 </html>
