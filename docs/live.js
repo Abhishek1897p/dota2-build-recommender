@@ -134,7 +134,7 @@
     $('lcNext').textContent = nextItemText(a);
     const t = a.talent, nt = a.neutral, extra = [];
     if (t) extra.push(`<b>Level ${t.tier} talent:</b> take ${esc(t.talent)}`);
-    if (nt && (nt.artifact || nt.enchant)) extra.push(`<b>Tier ${nt.tier} neutral:</b> ${[nt.artifact && esc(nt.artifact), nt.enchant && 'enchant ' + esc(nt.enchant)].filter(Boolean).join(' + ')}` +
+    if (nt && (nt.artifact || nt.enchant)) extra.push(`<b>Tier ${nt.tier} neutral, when you craft:</b> ${[nt.artifact && esc(nt.artifact) + (nt.second ? ', then ' + esc(nt.second) : ''), nt.enchant && 'enchant ' + esc(nt.enchant)].filter(Boolean).join(' + ')}` +
       (nt.have ? ` <span class="muted">· you have ${esc(nt.have)}${nt.haveEnch ? ' + ' + esc(nt.haveEnch) : ''}${nt.rank === 'best' ? ' (best)' : ''}</span>` : ''));
     $('lcExtra').innerHTML = extra.map((x) => `<div class="rvpoint" style="border:0;padding:3px 0">${x}</div>`).join('');
     const tag = (c) => (c.kind === 'late' ? ' <span class="muted" style="font-size:11px">late</span>' : c.kind === 'core' ? ' <span class="muted" style="font-size:11px">core</span>' : '');

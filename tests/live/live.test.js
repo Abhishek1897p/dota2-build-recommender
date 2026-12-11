@@ -145,7 +145,7 @@ test('neutral: best per tier by clock, and how the held one compares', () => {
   assert.equal(nt.tier, 2); assert.equal(nt.artifact, 'Imp Claw'); assert.equal(nt.enchant, 'Nimble');
   assert.equal(nt.have, 'Safety Bubble'); assert.ok(Math.abs(nt.rank - 0.06) < 1e-9);
   const lines = [...vm.runInContext('spokenTips', ctx)(null, { phase: 'playing', core: [], next: null, talent: null, neutral: nt }, new Set())];
-  assert.deepEqual(lines, ['Tier 2 neutrals: take Imp Claw, and enchant with Nimble.', 'You took Safety Bubble. Imp Claw wins about 6 percent more.']);
+  assert.deepEqual(lines, ['Tier 2 neutrals are open. When you craft, look for Imp Claw, and enchant with Nimble.']);   // once, before the pick; nothing after
 });
 
 test('GSI config file points Dota at the relay once a minute with the key', () => {

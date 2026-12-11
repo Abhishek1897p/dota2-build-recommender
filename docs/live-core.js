@@ -115,11 +115,12 @@ function neutralTip(s, T, hero, pos) {
   const tier = Math.max(...Object.entries(NEUTRAL_TIER_MIN).filter(([, m]) => min >= m).map(([t]) => +t), 1);
   const rows = [...(T.neutral.get(`${hero}|${pos}`) || []), ...(T.neutral.get(`${hero}|any`) || [])].filter((r) => +r.tier === tier);
   const top = (kind) => rows.filter((r) => (r.kind === 'enchantment') === (kind === 'enchantment')).sort((a, b) => +b.lift_vs_tier - +a.lift_vs_tier)[0] || null;
+  const arts = rows.filter((r) => r.kind !== 'enchantment' && +r.lift_vs_tier > 0).sort((a, b) => +b.lift_vs_tier - +a.lift_vs_tier);
   const art = top('artifact'), ench = top('enchantment');
   const name = (key) => (key && T.itemByKey ? T.itemByKey[key] || key : key || '');
   const have = name(s.neutral), haveEnch = name(s.enchant);
   const heldRow = rows.find((r) => r.item === have);
-  return { tier, artifact: art && +art.lift_vs_tier > 0 ? art.item : null, enchant: ench && +ench.lift_vs_tier > 0 ? ench.item : null,
+  return { tier, artifact: art && +art.lift_vs_tier > 0 ? art.item : null, second: arts[1] ? arts[1].item : null, enchant: ench && +ench.lift_vs_tier > 0 ? ench.item : null,
     have, haveEnch, rank: !have || !art ? null : have === art.item ? 'best' : heldRow ? +art.lift_vs_tier - +heldRow.lift_vs_tier : null };
 }
 
@@ -186,14 +187,12 @@ function spokenTips(prev, a, said) {
   const t = a.talent;
   if (t) once('talent:' + t.tier, `Level ${t.tier} talent coming up: take ${t.talent}.`);
   const nt = a.neutral;
+  // Said once when the tier unlocks, before you craft. The 5 artifacts Dota offers are random, so it names
+  // the top two to look for. Nothing is said after you pick.
   if (nt && (nt.artifact || nt.enchant)) {
-    once('ntier:' + nt.tier, `Tier ${nt.tier} neutrals: ${[nt.artifact && `take ${nt.artifact}`, nt.enchant && `enchant with ${nt.enchant}`].filter(Boolean).join(', and ')}.`);
+    const look = nt.artifact ? `look for ${nt.artifact}${nt.second ? `, then ${nt.second}` : ''}` : '';
+    once('ntier:' + nt.tier, `Tier ${nt.tier} neutrals are open. When you craft, ${[look, nt.enchant && `enchant with ${nt.enchant}`].filter(Boolean).join(', and ')}.`);
   }
-  if (nt && nt.have && nt.rank !== null) {
-    once('nhave:' + nt.have, nt.rank === 'best' ? `${nt.have} is the best tier ${nt.tier} artifact for you.`
-      : `You took ${nt.have}. ${nt.artifact} wins about ${Math.max(1, Math.round(nt.rank * 100))} percent more.`);
-  }
-  if (nt && nt.haveEnch && nt.enchant && nt.haveEnch !== nt.enchant) once('nench:' + nt.haveEnch, `Enchantment ${nt.haveEnch}. ${nt.enchant} usually does better.`);
   return out;
 }
 
