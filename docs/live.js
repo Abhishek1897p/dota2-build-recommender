@@ -127,7 +127,7 @@
   function renderBuildLive(a) {
     const s = liveState(), hero = liveHeroName(s);
     $('liveCard').hidden = !(s && hero);
-    if (!s || !hero) return;
+    if (!s || !hero) { decorateBuild(null, ''); return; }
     if (!a) a = liveAdvice(s, { ...D, ...reviewTables(rowsOf) }, livePos(hero));
     $('lcTitle').innerHTML = `Live game · <img src="${esc(heroImg(hero))}" alt="" style="width:42px;height:24px;border-radius:4px;vertical-align:middle;margin:0 4px">${esc(hero)} · pos ${esc(a.pos)}`;
     $('lcLine').textContent = `${PHASE[s.phase] || s.phase}${s.phase === 'playing' || s.phase === 'postgame' ? ' · ' + mmss(s.clock) : ''} · updated ${Math.max(0, Math.round((Date.now() - lv.last.t) / 1000))} s ago`;
@@ -137,14 +137,29 @@
     if (nt && (nt.artifact || nt.enchant)) extra.push(`<b>Tier ${nt.tier} neutral, when you craft:</b> ${[nt.artifact && esc(nt.artifact) + (nt.second ? ', then ' + esc(nt.second) : ''), nt.enchant && 'enchant ' + esc(nt.enchant)].filter(Boolean).join(' + ')}` +
       (nt.have ? ` <span class="muted">· you have ${esc(nt.have)}${nt.haveEnch ? ' + ' + esc(nt.haveEnch) : ''}${nt.rank === 'best' ? ' (best)' : ''}</span>` : ''));
     $('lcExtra').innerHTML = extra.map((x) => `<div class="rvpoint" style="border:0;padding:3px 0">${x}</div>`).join('');
-    const tag = (c) => (c.kind === 'late' ? ' <span class="muted" style="font-size:11px">late</span>' : c.kind === 'core' ? ' <span class="muted" style="font-size:11px">core</span>' : '');
-    $('lcList').innerHTML = a.core.filter((c) => c.state !== 'dropped').map((c) => `<div class="rvpoint ${c.state}">${itemImg(c.item) ? `<img class="ic" src="${esc(itemImg(c.item))}" alt="" style="width:28px;height:20px;vertical-align:middle;margin-right:6px;border-radius:3px">` : ''}<b>${esc(c.item)}</b>${tag(c)} — ${c.state === 'done'
-      ? `${c.into ? `built into ${esc(c.into)}` : 'bought'}${c.at != null ? ' at ' + mmss(c.at) : ''}${c.avg != null && c.at != null ? ` (pos ${a.pos} average ${Math.round(c.avg)} min)` : ''}`
-      : c.avg != null ? `pos ${a.pos} average ${Math.round(c.avg)} min${c.state === 'late' ? ' · past that' : c.state === 'due' ? ' · about now' : ''}` : 'no timing data'}</div>`).join('');
+    decorateBuild(a, hero);
     const same = state.you.hero === hero;
     if (same && state.you.pos && lv.pos[hero] !== state.you.pos) { lv.pos[hero] = state.you.pos; save(); }
     $('lcSwitch').hidden = same;
     $('lcSwitch').innerHTML = same ? '' : `<button class="chip" id="lcShow" aria-pressed="true">Show the ${esc(hero)} build</button> <span class="muted" style="font-size:13px">you are looking at ${esc(state.you.hero || 'no hero')}</span>`;
+  }
+  // Live progress on the recommended build: ✓ and time on bought items, gold border on the next one,
+  // faded items whose time has passed. Only when the build shown is the live hero.
+  function decorateBuild(a, hero) {
+    for (const el of document.querySelectorAll('#phases [data-item]')) {
+      el.classList.remove('lv-done', 'lv-next', 'lv-late', 'lv-due', 'lv-dropped');
+      el.querySelector('.lvb')?.remove();
+    }
+    if (!a || state.you.hero !== hero) return;
+    for (const c of a.core) {
+      const label = c.state === 'done' ? `✓ ${c.into ? 'in ' + c.into : c.at != null ? mmss(c.at) : 'bought'}`
+        : c === a.next ? (c.state === 'late' ? 'Next · late' : 'Next') : c.state === 'late' ? 'Late' : '';
+      const cls = c.state === 'done' ? 'done' : c === a.next ? 'next' : c.state === 'late' ? 'late' : '';
+      for (const el of document.querySelectorAll(`#phases [data-item="${CSS.escape(c.item)}"]`)) {
+        el.classList.add(c.state === 'done' ? 'lv-done' : c === a.next ? 'lv-next' : 'lv-' + c.state);
+        if (label) el.insertAdjacentHTML(el.classList.contains('mini') ? 'beforeend' : 'beforeend', `<span class="lvb ${cls}">${esc(label)}</span>`);
+      }
+    }
   }
   // Re-draw the live card when the Draft builds page re-draws (hero or position changed)
   if (typeof renderAll === 'function') { const base = renderAll; renderAll = function () { base(); try { renderBuildLive(); } catch (e) { /* data not ready */ } }; }

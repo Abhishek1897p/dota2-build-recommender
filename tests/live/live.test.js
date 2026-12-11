@@ -107,19 +107,25 @@ test('an item built into a bigger one you own counts as done', () => {
   }
 });
 
-test('slots full: the held item players least often keep is the one to make room with', () => {
-  const T2 = { ...T, itemCost: { 'Magic Wand': 450, 'Tranquil Boots': 925 },
-    finalRows: [{ hero: 'Lion', pos: '4', item: 'Blink Dagger', held_share: '0.9' }, { hero: 'Lion', pos: '4', item: 'Magic Wand', held_share: '0.2' }, { hero: 'Lion', pos: '4', item: 'Tranquil Boots', held_share: '0.6' }] };
+test('slots full: sell or backpack the cheapest held item; Shard and upgrades need no slot and go first', () => {
+  const T2 = { ...T, itemCost: { 'Magic Wand': 450, 'Tranquil Boots': 925, 'Blink Dagger': 2250, 'Glimmer Cape': 1950, 'Force Staff': 2200, 'Ghost Scepter': 1500 },
+    itemInto: { 'Force Staff': ['Hurricane Pike'], 'Dragon Lance': ['Hurricane Pike'] },
+    finalRows: [{ hero: 'Lion', pos: '4', item: 'Blink Dagger', held_share: '0.9' }, { hero: 'Lion', pos: '4', item: 'Magic Wand', held_share: '0.2' }] };
   const full = { ...state, items: ['blink', 'magic_wand', 'tranquil_boots', 'glimmer_cape', 'force_staff', 'ghost'] };
-  const a = liveAdvice(full, T2, '4');
-  if (a.next) {
-    assert.ok(a.room);
-    assert.notEqual(a.room.item, 'Blink Dagger');
-    assert.match(nextItemText(a), /Slots are full: sell .+ or move it to the backpack\./);
-  }
-  const m = vm.runInContext('makeRoom', ctx)(full, T2, 'Lion', '4', 'Aether Lens');
-  assert.equal(m.item, 'Glimmer Cape');   // not in the end-of-game list (0) beats Wand (0.2); cost breaks ties
-  assert.equal(vm.runInContext('makeRoom', ctx)(state, T2, 'Lion', '4', 'Aether Lens'), null);   // a slot is free
+  const room = vm.runInContext('makeRoom', ctx);
+  assert.equal(room(full, T2, 'Lion', '4', 'Aether Lens').item, 'Magic Wand');      // cheapest first
+  assert.equal(room(state, T2, 'Lion', '4', 'Aether Lens'), null);                  // a slot is free
+  assert.equal(room(full, T2, 'Lion', '4', "Aghanim's Shard"), null);               // the Shard has its own slot
+  assert.equal(room(full, T2, 'Lion', '4', 'Hurricane Pike'), null);                // built from the held Force Staff
+  // Next item with full slots: the Shard / an upgrade of something held comes before an item needing a slot
+  const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
+  const noBuild = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['item_' + (i + 1), '']));
+  const T3 = { ...T2, build: T.build.map((r) => (r === b ? { ...r, ...noBuild, core_items: 'Aether Lens (25m) > Hurricane Pike (30m)' } : r)),
+    itemRows: [...T.itemRows.filter((r) => !(r.hero === 'Lion' && r.pos === '4')), { hero: 'Lion', pos: '4', item: 'Aether Lens', avg_minute: '25' }, { hero: 'Lion', pos: '4', item: 'Hurricane Pike', avg_minute: '30' }] };
+  const a = liveAdvice({ ...full, clock: 24 * 60 }, T3, '4');
+  assert.equal(a.next.item, 'Hurricane Pike');
+  assert.equal(a.room, null);
+  assert.equal(vm.runInContext('needsSlot', ctx)(full, T3, 'Aether Lens'), true);
 });
 
 test('talent: said one level early, best win rate, skipped once picked', () => {

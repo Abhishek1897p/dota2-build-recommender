@@ -109,6 +109,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .rvmatch{display:flex;flex-wrap:wrap;gap:6px}.rvmatch .chip{height:auto;padding:6px 10px;text-align:left;font-size:12px;line-height:1.35}
 .lvitems{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lvitems .it{display:flex;flex-direction:column;align-items:center;width:64px;font-size:11px;text-align:center;color:var(--muted)}.lvitems img{width:56px;height:41px;border-radius:5px;object-fit:cover;background:#0f151b}
 .lvcore .rvpoint.done{color:var(--muted)}.lvcore .late{color:#f3a99c}.lvcore .due{color:#f2c46d}
+.pt.lv-done img,.mini.lv-done img{outline:2px solid #3fae7d;outline-offset:-2px}.pt.lv-next img{outline:3px solid var(--gold);outline-offset:-3px}.pt.lv-late img{outline:2px solid #f3a99c;outline-offset:-2px}
+.pt.lv-dropped{opacity:.4}.lvb{font-size:11px;font-weight:600;line-height:1.2}.lvb.done{color:#7fe0b8}.lvb.next{color:var(--gold)}.lvb.late{color:#f3a99c}.mini .lvb{margin-left:2px}
 .phase{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .phase:first-child{border-top:0;padding-top:2px}
 .phase .pl{font-size:13px;font-weight:600;line-height:1.3}.phase .pl span{display:block;font-weight:400;font-size:12px;color:var(--muted)}
@@ -222,7 +224,7 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
     <p id="lcLine" class="muted" style="margin:-4px 0 8px;font-size:13px"></p>
     <h3 id="lcNext" style="margin:6px 0 4px;font-size:16px"></h3>
     <div id="lcExtra" style="font-size:13px;margin:0 0 6px"></div>
-    <div id="lcList"></div>
+    <p class="muted" style="margin:4px 0 0;font-size:12px">Your progress shows on the recommended build below: ✓ bought, gold border = next.</p>
     <p style="margin:12px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, the talent to take one level early, and which neutral and enchantment to craft when each tier opens; keeps the screen on during a game</span></p>
     <p id="lcSwitch" style="margin:10px 0 0" hidden></p>
   </section>
@@ -503,7 +505,7 @@ function renderAll() {
 
   // Small item chips: starting items, situational items, later items (Aghanim's first)
   const mini = (name, extra = '') => { const m = name.match(/^(.*?)(?: x(\d+))?$/), n = m[1], img = itemImg(n);
-    return `<span class="mini">${img ? `<img src="${esc(img)}" alt="">` : ''}<span>${esc(n)}${m[2] ? ' ×' + m[2] : ''}</span>${extra}</span>`; };
+    return `<span class="mini" data-item="${esc(n)}">${img ? `<img src="${esc(img)}" alt="">` : ''}<span>${esc(n)}${m[2] ? ' ×' + m[2] : ''}</span>${extra}</span>`; };
   const list = (s) => (s || '').split(', ').filter(Boolean);
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
   // For each tier and kind: this position's rows when it has any, else all positions together (pos "any").
@@ -630,7 +632,7 @@ function renderAll() {
     const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why + '. Win rate change vs ' + x.name + ': ' + signed(sw.adv) + ' (lift of this item minus lift of ' + x.name + ' for this hero and position)')}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span><span class="adv up">${signed(sw.adv)} win rate</span></div>` : '';
     const note = f.upgrade ? `<div class="upg" title="Most games that buy it end with it built into ${esc(f.upgrade)}">→ ${esc(f.upgrade)}</div>`
       : f.sold ? `<div class="mn" title="Kept to the end in ${pct(f.kept, 0)} of games that buy it">sell later</div>` : '';
-    return `<div class="pt${f.sold ? ' sold' : ''}">${img ? `<img src="${esc(img)}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${note}${or}</div>`;
+    return `<div class="pt${f.sold ? ' sold' : ''}" data-item="${esc(x.name)}">${img ? `<img src="${esc(img)}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${note}${or}</div>`;
   };
   const inBuild = new Set(build.filter(Boolean).map((x) => x.name));
   const phase = (label, sub, body) => body ? `<div class="phase"><div class="pl">${label}<span>${sub}</span></div><div class="ptiles">${body}</div></div>` : '';
@@ -677,7 +679,7 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="photo.js?v=5"></script>
 <script src="review-core.js?v=7"></script>
 <script src="review.js?v=12"></script>
-<script src="live-core.js?v=9"></script>
-<script src="live.js?v=11"></script>
+<script src="live-core.js?v=10"></script>
+<script src="live.js?v=12"></script>
 </body>
 </html>

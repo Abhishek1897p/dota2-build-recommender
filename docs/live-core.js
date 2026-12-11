@@ -62,7 +62,14 @@ function liveAdvice(s, T, pos) {
     const st = avg === null ? 'later' : min > showUntil(avg) ? 'dropped' : min > avg + 3 ? 'late' : min >= avg - 3 ? 'due' : 'later';
     return { item, avg, kind: k, at: null, state: st };
   });
-  const next = core.find((c) => c.state !== 'done' && c.state !== 'dropped') || null;
+  // Slots full: an item that needs no new slot (Shard, or an upgrade of something you hold) goes first
+  const pending = core.filter((c) => c.state !== 'done' && c.state !== 'dropped');
+  const full = (s.items || []).filter(Boolean).length >= 6;
+  const next = (full && pending.find((c) => !needsSlot(s, T, c.item))) || pending[0] || null;
+  if (next) {   // what players usually build it into (Dragon Lance -> Hurricane Pike), from the end-of-game table
+    const f = (T.finalRows || []).find((r) => r.hero === hero && String(r.pos) === String(pos) && r.item === next.item);
+    if (f && f.upgrade) next.buildsInto = f.upgrade;
+  }
   // Only 6 main slots: when they are full and an item is still to come, name the held item players
   // least often keep to the end of the game (sell it, or move it to the backpack)
   const room = next ? makeRoom(s, T, hero, pos, next.item) : null;
@@ -70,16 +77,35 @@ function liveAdvice(s, T, pos) {
     talent: talentTip(s, T, hero, pos), neutral: neutralTip(s, T, hero, pos) };
 }
 
+// Items used up or kept outside the 6 main slots: Aghanim's Shard and Blessing are buffs, Moon Shard is eaten.
+const NO_SLOT = new Set(["Aghanim's Shard", "Aghanim's Blessing", 'Moon Shard']);
+// Does buying `item` need a free main slot? Not for NO_SLOT items, and not for an upgrade of an item
+// you already hold (Buckler -> Assault Cuirass, Dragon Lance -> Hurricane Pike takes the old one's slot).
+function needsSlot(s, T, item) {
+  if (NO_SLOT.has(item)) return false;
+  const name = (key) => (T.itemByKey && T.itemByKey[key]) || key;
+  const held = [...(s.items || []), ...(s.backpack || [])].filter(Boolean).map(name);
+  return !held.some((h) => ((T.itemInto || {})[h] || []).includes(item) || upgradesInto(T, h, item));
+}
+function upgradesInto(T, from, to, seen = new Set()) {   // any depth: Blink -> Swift Blink, Wand -> Holy Locket
+  for (const u of (T.itemInto || {})[from] || []) {
+    if (u === to) return true;
+    if (!seen.has(u)) { seen.add(u); if (upgradesInto(T, u, to, seen)) return true; }
+  }
+  return false;
+}
+
 // The main-slot item to sell or move to the backpack, or null while a slot is free.
 // held_share (final table): how often the item is still in the main slots at the end of the game.
 function makeRoom(s, T, hero, pos, coming) {
   const main = (s.items || []).filter(Boolean);
-  if (main.length < 6) return null;
+  if (main.length < 6 || !needsSlot(s, T, coming)) return null;
   const name = (key) => T.itemByKey[key] || key;
   const kept = new Map((T.finalRows || []).filter((r) => r.hero === hero && String(r.pos) === String(pos)).map((r) => [r.item, +r.held_share]));
   const cost = (n) => (T.itemCost && T.itemCost[n]) || 0;
   const options = main.map(name).filter((n) => n !== coming && n !== 'Town Portal Scroll');
-  options.sort((a, b) => (kept.get(a) || 0) - (kept.get(b) || 0) || cost(a) - cost(b));
+  // Cheapest first (Wand, Bracer before Desolator); among equal cost, the one players keep least
+  options.sort((a, b) => cost(a) - cost(b) || (kept.get(a) || 0) - (kept.get(b) || 0));
   const item = options[0];
   return item ? { item, kept: kept.has(item) ? kept.get(item) : null } : null;
 }
@@ -131,7 +157,7 @@ function nextItemText(a) {
   const n = a.next, label = n.kind === 'core' ? 'Next core item' : n.kind === 'late' ? 'Next late item' : 'Next item';
   if (n.avg === null) return `${label}: ${n.item}.`;
   const diff = Math.round(a.clock / 60 - n.avg);
-  return `${label}: ${n.item} — pos ${a.pos} players finish it around ${Math.round(n.avg)} min` +
+  return `${label}: ${n.item}${n.buildsInto ? ` (later built into ${n.buildsInto})` : ''} — pos ${a.pos} players finish it around ${Math.round(n.avg)} min` +
     (n.state === 'late' ? ` (you are ${diff} min past that).` : n.state === 'due' ? ' (about now).' : '.') +
     (a.room ? ` Slots are full: sell ${a.room.item} or move it to the backpack.` : '');
 }
@@ -196,4 +222,4 @@ function spokenTips(prev, a, said) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips, makeRoom, talentTip, neutralTip };
+if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips, makeRoom, needsSlot, talentTip, neutralTip };
