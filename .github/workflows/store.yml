@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Package version, 4 parts, last one 0 (e.g. 0.1.1.0)"
+        description: "Package version, e.g. 0.1.7 (a 4th part .0 is added if missing)"
         required: true
 
 permissions:
@@ -18,7 +18,19 @@ jobs:
   exe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
+      - name: Make the version 4 parts (the Store needs 0.1.7.0, not 0.1.7)
+        id: v
+        env:
+          RAW: ${{ inputs.version }}
+        run: |
+          v="${RAW#v}"
+          while [ "$(echo "$v" | tr -cd . | wc -c)" -lt 3 ]; do v="$v.0"; done
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+\.0$' || { echo "::error::Version must look like 0.1.7 or 0.1.7.0 (last part 0), got '$RAW'"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Package version: $v"
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v7
         with:
@@ -31,8 +43,8 @@ jobs:
           go install github.com/tc-hib/go-winres@v0.3.3
           "$(go env GOPATH)/bin/go-winres" simply --icon icon.png --manifest cli \
             --product-name "Itemancer helper" --file-description "Itemancer helper for Dota 2" \
-            --product-version "${{ inputs.version }}" --file-version "${{ inputs.version }}"
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=${{ inputs.version }}" -o ../store/Dota2BuildsHelper.exe .
+            --product-version "${{ steps.v.outputs.version }}" --file-version "${{ steps.v.outputs.version }}"
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=${{ steps.v.outputs.version }}" -o ../store/Dota2BuildsHelper.exe .
       - uses: actions/upload-artifact@v7
         with:
           name: store-files
@@ -54,11 +66,11 @@ jobs:
           if (-not $id.identity_name -or -not $id.publisher) { throw "Fill in store/identity.json from Partner Center first." }
           $m = Get-Content store/AppxManifest.xml -Raw
           $m = $m.Replace('__IDENTITY_NAME__', $id.identity_name).Replace('__PUBLISHER__', $id.publisher)
-          $m = $m.Replace('__PUBLISHER_DISPLAY__', $id.publisher_display).Replace('__DISPLAY_NAME__', $id.display_name).Replace('__VERSION__', '${{ inputs.version }}')
+          $m = $m.Replace('__PUBLISHER_DISPLAY__', $id.publisher_display).Replace('__DISPLAY_NAME__', $id.display_name).Replace('__VERSION__', '${{ needs.exe.outputs.version }}')
           Set-Content store/AppxManifest.xml $m -Encoding utf8
           Remove-Item store/identity.json
           $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
-          & $sdk.FullName pack /d store /p "Dota2BuildsHelper_${{ inputs.version }}.msix" /o
+          & $sdk.FullName pack /d store /p "Dota2BuildsHelper_${{ needs.exe.outputs.version }}.msix" /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx failed" }
       - uses: actions/upload-artifact@v7
         with:
