@@ -66,7 +66,8 @@ main{max-width:1440px;margin:0 auto;padding:20px 28px 28px;display:flex;flex-dir
 .or img{width:60%;aspect-ratio:88/64;border-radius:4px}
 .or .nm{font-size:11px}
 .row2{display:flex;flex-wrap:wrap;gap:20px}
-.row2>.card{flex:1 1 360px;min-width:0}
+.row2>.card{flex:2 1 340px;min-width:0}.row2>.card.wide{flex:3 1 540px}
+.row2+.row2{margin-top:20px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{color:var(--muted);font-weight:500;text-align:left;padding:6px 0}
 td{padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}
@@ -228,30 +229,31 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
     <div class="card kpi"><div class="k">Best early item</div><div class="v" id="kEarly" style="font-size:22px">–</div><div class="n" id="kEarlyN">highest win-rate lift by 25 min</div></div>
   </section>
 
-  <section class="card">
-    <h2>Recommended build · in buy order<span class="pill cpill" id="confBuild" hidden></span></h2>
-    <p class="muted" style="margin:-6px 0 10px;font-size:12px">In buy order, by game phase. An arrow shows what an item is later built into. Faded items are usually sold to free a slot. Gold "OR" items counter this draft and win more than the item they replace.</p>
-    <div id="phases"></div>
-  </section>
-
-  <section class="card" id="neutralCard" hidden>
-    <h2>Neutral items · when offered, take the higher one<span class="pill cpill" id="confNeutral" hidden></span></h2>
-    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier has two picks: an artifact (the ability) and an enchantment (the stats). Win rate change is against the other choices of the same tier for this hero, so late tiers are not favoured just because long games are won more. Enchantments show once enough games are sampled.</p>
-    <div id="neutrals"></div>
-  </section>
-
   <div class="row2">
+    <section class="card wide">
+      <h2>Recommended build · in buy order<span class="pill cpill" id="confBuild" hidden></span></h2>
+      <p class="muted" style="margin:-6px 0 10px;font-size:12px">In buy order, by game phase. An arrow shows what an item is later built into. Faded items are usually sold to free a slot. Gold "OR" items counter this draft and win more than the item they replace.</p>
+      <div id="phases"></div>
+    </section>
     <section class="card">
       <h2>Counters for this draft<span class="pill cpill" id="confCounters" hidden></span></h2>
       <table><thead><tr><th>Item</th><th>Why</th><th style="text-align:right">Score</th></tr></thead><tbody id="counters"></tbody></table>
       <p class="muted" style="font-size:12px;margin:10px 0 0">Score = enemy role rules + extra win rate seen with this item against these picks.</p>
     </section>
-    <section class="card">
+  </div>
+
+  <div class="row2">
+    <section class="card wide">
       <h2>Skills and talents<span class="pill cpill" id="confSkills" hidden></span></h2>
       <div class="muted" style="font-size:12px">Skill priority</div>
       <div id="skills" style="margin:4px 0 14px;line-height:1.5"></div>
       <div class="muted" style="font-size:12px">Talents</div>
       <div id="talents"></div>
+    </section>
+    <section class="card" id="neutralCard" hidden>
+      <h2>Neutral items · when offered, take the higher one<span class="pill cpill" id="confNeutral" hidden></span></h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier has two picks: an artifact (the ability) and an enchantment (the stats). Win rate change is against the other choices of the same tier for this hero, so late tiers are not favoured just because long games are won more. Enchantments show once enough games are sampled.</p>
+      <div id="neutrals"></div>
     </section>
   </div>
 
