@@ -41,4 +41,16 @@ function firstBy(rows, keyFn) { const m = new Map(); for (const r of rows) { con
 const isBoots = (n) => (/Boots/.test(n) && n !== 'Boots of Speed') || n === 'Power Treads' || n === 'Guardian Greaves';
 const mmss = (s) => `${s < 0 ? '-' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
 
-if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss, isBoots };
+// Items for later in the game: bought after minute 30 by at least 2% of players (the item table's
+// "Luxury" rows), not already in the build. Aghanim's Scepter, Shard and Blessing come first, then by
+// how often they are bought. rows: item table rows; exclude: Set of names already shown.
+const AGHS = ["Aghanim's Scepter", "Aghanim's Shard", "Aghanim's Blessing"];
+function lateItems(rows, hero, pos, exclude, n = 5) {
+  const mine = rows.filter((r) => r.hero === hero && String(r.pos) === String(pos) && !exclude.has(r.item) && !isBoots(r.item));
+  const late = mine.filter((r) => r.category === 'Luxury' || AGHS.includes(r.item));
+  const rank = (r) => (AGHS.includes(r.item) ? 0 : 1);
+  return late.sort((a, b) => rank(a) - rank(b) || +b.pick_rate - +a.pick_rate).slice(0, n)
+    .map((r) => ({ item: r.item, avg: +r.avg_minute, lift: +r.lift, pick: +r.pick_rate }));
+}
+
+if (typeof module !== 'undefined') module.exports = { esc, pct, signed, parseCSV, pick, counterScores, index, bothKeys, firstBy, mmss, isBoots, lateItems };

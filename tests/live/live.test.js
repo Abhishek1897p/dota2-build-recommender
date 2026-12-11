@@ -56,26 +56,55 @@ test('any boots fill a boots core item', () => {
   const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
   const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, core_items: 'Arcane Boots (9m) > ' + r.core_items } : r)) };
   const without = liveAdvice({ ...state, items: [], backpack: [], bought: {} }, T2, '4');
-  assert.equal(without.core[0].item, 'Arcane Boots');
-  assert.notEqual(without.core[0].state, 'done');
+  const arcane = without.core.find((c) => c.item === 'Arcane Boots');
+  assert.ok(arcane);
+  assert.notEqual(arcane.state, 'done');
   const withPhase = liveAdvice({ ...state, items: ['phase_boots'], bought: { phase_boots: 400 } }, T2, '4');
-  assert.deepEqual([withPhase.core[0].item, withPhase.core[0].state, withPhase.core[0].at], ['Phase Boots', 'done', 400]);
+  const slot = withPhase.core.find((c) => c.item === 'Phase Boots');
+  assert.deepEqual([slot.state, slot.at], ['done', 400]);
+  assert.ok(!withPhase.core.some((c) => c.item === 'Arcane Boots'));
 });
 
 test('a core item not bought is dropped after its time window (10 -> 15, 20 -> 30, 30 -> 45 min)', () => {
   assert.deepEqual([3, 10, 12, 20, 23, 30, 33].map((m) => vm.runInContext('showUntil', ctx)(m)), [15, 15, 30, 30, 45, 45, 60]);
   const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
-  const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, core_items: 'Magic Wand (4m) > Glimmer Cape (22m)' } : r)),
-    itemRows: [...T.itemRows.filter((r) => !(r.hero === 'Lion' && r.pos === '4' && ['Magic Wand', 'Glimmer Cape'].includes(r.item))),
+  const noBuild = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['item_' + (i + 1), '']));
+  const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, ...noBuild, core_items: 'Magic Wand (4m) > Glimmer Cape (22m)' } : r)),
+    itemRows: [...T.itemRows.filter((r) => !(r.hero === 'Lion' && r.pos === '4')),
       { hero: 'Lion', pos: '4', item: 'Magic Wand', avg_minute: '4' }, { hero: 'Lion', pos: '4', item: 'Glimmer Cape', avg_minute: '22' }] };
   const at = (min) => liveAdvice({ ...state, clock: min * 60, items: [], backpack: [], bought: {} }, T2, '4');
   assert.equal(at(14).core[0].state, 'late');                       // Wand (4 min): still shown at 14 min
   assert.equal(at(16).core[0].state, 'dropped');                    // gone after 15 min
   assert.equal(at(16).next.item, 'Glimmer Cape');
   assert.equal(at(46).next, null);                                  // Glimmer (22 min) gone after 45
-  assert.equal(nextItemText(at(46)), 'No more core items to suggest at this point of the game.');
+  assert.equal(nextItemText(at(46)), 'No more items to suggest at this point of the game.');
   const bought = liveAdvice({ ...state, clock: 50 * 60, items: ['magic_wand'], bought: { magic_wand: 200 } }, T2, '4');
   assert.equal(bought.core[0].state, 'done');                       // bought items always stay
+});
+
+test('after the core: the rest of the build and late items (Aghanim\'s first) keep coming', () => {
+  const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
+  const T2 = { ...T, build: T.build.map((r) => (r === b ? { ...r, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['item_' + (i + 1), ''])), core_items: 'Blink Dagger (12m)', item_1: 'Blink Dagger (12m)', item_2: 'Glimmer Cape (22m)' } : r)),
+    itemRows: [...T.itemRows.filter((r) => !(r.hero === 'Lion' && r.pos === '4')),
+      { hero: 'Lion', pos: '4', item: 'Blink Dagger', avg_minute: '12', category: 'Core', pick_rate: '0.8' },
+      { hero: 'Lion', pos: '4', item: 'Glimmer Cape', avg_minute: '22', category: 'Situational', pick_rate: '0.3' },
+      { hero: 'Lion', pos: '4', item: 'Refresher Orb', avg_minute: '45', category: 'Luxury', pick_rate: '0.05' },
+      { hero: 'Lion', pos: '4', item: "Aghanim's Scepter", avg_minute: '38', category: 'Luxury', pick_rate: '0.03' }] };
+  const a = liveAdvice({ ...state, clock: 25 * 60, items: ['blink', 'glimmer_cape'], bought: { blink: 700, glimmer_cape: 1300 } }, T2, '4');
+  assert.deepEqual(JSON.parse(JSON.stringify(a.core.map((c) => [c.item, c.kind]))), [['Blink Dagger', 'core'], ['Glimmer Cape', 'build'], ["Aghanim's Scepter", 'late'], ['Refresher Orb', 'late']]);
+  assert.equal(a.next.item, "Aghanim's Scepter");
+  assert.match(nextItemText(a), /^Next late item: Aghanim's Scepter/);
+});
+
+test('an item built into a bigger one you own counts as done', () => {
+  const T2 = { ...T, itemInto: { Perseverance: ['Battle Fury'], 'Void Stone': ['Perseverance'] } };
+  const b = T.build.find((r) => r.hero === 'Lion' && r.pos === '4');
+  const T3 = { ...T2, build: T.build.map((r) => (r === b ? { ...r, core_items: 'Void Stone (8m) > Perseverance (12m)' } : r)) };
+  const a = liveAdvice({ ...state, clock: 20 * 60, items: ['bfury'], bought: { bfury: 900 } }, T3, '4');
+  for (const n of ['Void Stone', 'Perseverance']) {
+    const c = a.core.find((x) => x.item === n);
+    assert.deepEqual([c.state, c.into, c.at], ['done', 'Battle Fury', 900]);
+  }
 });
 
 test('GSI config file points Dota at the relay once a minute with the key', () => {

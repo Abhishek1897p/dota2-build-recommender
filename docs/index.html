@@ -104,6 +104,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .rvmatch{display:flex;flex-wrap:wrap;gap:6px}.rvmatch .chip{height:auto;padding:6px 10px;text-align:left;font-size:12px;line-height:1.35}
 .lvitems{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lvitems .it{display:flex;flex-direction:column;align-items:center;width:64px;font-size:11px;text-align:center;color:var(--muted)}.lvitems img{width:56px;height:41px;border-radius:5px;object-fit:cover;background:#0f151b}
 .lvcore .rvpoint.done{color:var(--muted)}.lvcore .late{color:#f3a99c}.lvcore .due{color:#f2c46d}
+.mini{display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:13px;vertical-align:middle}.mini img{width:30px;height:22px;border-radius:3px;object-fit:cover;background:#222b35}.mini .s{font-size:11px;color:var(--muted)}
+.sk{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 6px 6px 0;font-size:11px;color:var(--muted);vertical-align:top;min-width:36px}.sk img{width:34px;height:34px;border-radius:6px;background:#222b35}.sk .nm{color:var(--text,#e6e9ec);font-size:11px}.skrow{display:flex;flex-wrap:wrap;align-items:flex-start}.skarrow{align-self:center;margin:0 6px 18px 0;color:var(--muted)}
 .rvpoint{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.rvpoint b{font-weight:600}
 .rvbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .rvbench div{padding:10px;border-radius:8px;background:#1b232c;font-size:12px}.rvbench strong{display:block;font:700 20px 'Space Grotesk',sans-serif}
@@ -198,19 +200,29 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </section>
   <div id="status" role="status"></div>
 
+  <section class="card lvcore" id="liveCard" hidden aria-label="Live game">
+    <h2 id="lcTitle">Live game</h2>
+    <p id="lcLine" class="muted" style="margin:-4px 0 8px;font-size:13px"></p>
+    <h3 id="lcNext" style="margin:6px 0 4px;font-size:16px"></h3>
+    <div id="lcList"></div>
+    <p style="margin:12px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, when it is due and when you finish it; keeps the screen on during a game</span></p>
+    <p id="lcSwitch" style="margin:10px 0 0" hidden></p>
+  </section>
+
   <section class="kpis">
     <div class="card kpi"><div class="k" id="kWrLabel">Win rate</div><div class="v" id="kWr">–</div><div class="n" id="kWrN"></div></div>
     <div class="card kpi"><div class="k">Draft win chance</div><div class="v" id="kDraft">–</div><div class="n" id="kDraftN"></div></div>
     <div class="card kpi"><div class="k">Plays this position</div><div class="v" id="kPos">–</div><div class="n" id="kPosN"></div></div>
-    <div class="card kpi"><div class="k">Best early item</div><div class="v" id="kEarly" style="font-size:22px">–</div><div class="n">highest win-rate lift by 25 min</div></div>
+    <div class="card kpi"><div class="k">Best early item</div><div class="v" id="kEarly" style="font-size:22px">–</div><div class="n" id="kEarlyN">highest win-rate lift by 25 min</div></div>
   </section>
 
   <section class="card">
     <h2>Recommended build · in buy order<span class="pill cpill" id="confBuild" hidden></span></h2>
-    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft that can take that slot without a lower win rate. Hover for why.</p>
+    <p class="muted" style="margin:-6px 0 12px;font-size:12px">Gold "OR" items are counters for this draft with a higher win rate than the item in that slot. Hover for why.</p>
     <p id="starting" style="margin:0 0 12px;font-size:14px" hidden></p>
     <div class="items" id="items"></div>
-    <p class="muted" id="situational" style="margin:12px 0 0;font-size:13px"></p>
+    <p id="situational" style="margin:12px 0 0;font-size:14px" hidden></p>
+    <p id="late" style="margin:8px 0 0;font-size:14px" hidden></p>
   </section>
 
   <section class="card" id="neutralCard" hidden>
@@ -244,7 +256,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <section id="liveView" class="view" hidden aria-label="Live game">
     <div class="card" id="lvPair">
       <h2>Live game from your PC</h2>
-      <p class="muted" style="margin:-6px 0 14px;font-size:13px">During a game your hero, items and next core item show here, updated about once a minute. Nothing to install.</p>
+      <p class="muted" style="margin:-6px 0 14px;font-size:13px">Connect once and your game shows here. Next items and spoken tips appear on <b>Draft builds</b>, updated about once a minute, for the whole game. Nothing to install.</p>
       <p style="margin:0 0 8px;font-size:15px"><b>1. Set up Dota on your PC</b> <span class="muted" style="font-size:13px">once, about 2 minutes</span></p>
       <button class="chip" id="lvCfgBtn" aria-pressed="true">Get the config file</button>
       <ol id="lvCfgSteps" class="muted" style="font-size:13px;margin:10px 0 0;padding-left:20px">
@@ -257,7 +269,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <form id="lvForm" class="rvform"><input id="lvCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Pairing code, e.g. ABCD2345" aria-label="Pairing code"><button class="chip" aria-pressed="true">Connect</button></form>
       <div id="lvQrBox" hidden style="margin:12px 0 0"><p class="muted" style="margin:0 0 6px;font-size:13px">Or scan this with your phone camera to open it already connected:</p><div id="lvQr" style="background:#fff;padding:8px;display:inline-block;border-radius:6px"></div></div>
       <p id="lvMsg" class="muted" role="status" style="margin:10px 0 0;font-size:13px"></p>
-      <p style="margin:14px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, when it is due and when you finish it; keeps the screen on during a game</span></p>
       <details style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
         <summary style="cursor:pointer;font-size:14px">Prefer an app? Use the PC helper (Windows) instead</summary>
         <p class="muted" style="margin:10px 0 0;font-size:13px">The helper sets Dota up for you and shows a pairing code and a QR code to scan with your phone. Use it instead of the config file, not both.</p>
@@ -298,7 +309,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="hgrid" id="pickGrid"></div>
 </dialog>
 
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 const DATA = 'https://raw.githubusercontent.com/itemancer/itemancer.github.io/data/out/';
 const CONST = 'https://raw.githubusercontent.com/odota/dotaconstants/master/build/';
@@ -470,10 +481,21 @@ function renderAll() {
   $('kPos').textContent = b ? pct(+b.position_share, 0) : '–';
   $('kPosN').textContent = b ? `of ${hero} games` : '';
   $('kEarly').textContent = b ? (b.best_early_item || '–') : '–';
+  { const l = b && b.best_early_item ? D.itemLift.get(`${hero}|${pos}|${b.best_early_item}`) : undefined;
+    $('kEarlyN').innerHTML = l === undefined ? 'highest win-rate lift by 25 min' : `<span class="${l >= 0 ? 'up' : 'down'}">${signed(l)}</span> win rate when bought by 25 min`; }
 
-  $('situational').textContent = b && b.situational_items ? 'Situational: ' + b.situational_items : '';
+  // Small item chips: starting items, situational items, later items (Aghanim's first)
+  const mini = (name, extra = '') => { const m = name.match(/^(.*?)(?: x(\d+))?$/), n = m[1], img = itemImg(n);
+    return `<span class="mini">${img ? `<img src="${esc(img)}" alt="">` : ''}<span>${esc(n)}${m[2] ? ' ×' + m[2] : ''}</span>${extra}</span>`; };
+  const list = (s) => (s || '').split(', ').filter(Boolean);
   $('starting').hidden = !(b && b.starting_items);
-  $('starting').innerHTML = b && b.starting_items ? `<span class="muted">Start with:</span> <b>${esc(b.starting_items)}</b>` : '';
+  $('starting').innerHTML = b && b.starting_items ? `<span class="muted" style="margin-right:6px">Start with:</span>${list(b.starting_items).map((n) => mini(n)).join('')}` : '';
+  $('situational').hidden = !(b && b.situational_items);
+  $('situational').innerHTML = b && b.situational_items ? `<span class="muted" style="margin-right:6px">Situational:</span>${list(b.situational_items).map((n) => { const l = D.itemLift.get(`${hero}|${pos}|${n}`); return mini(n, l === undefined ? '' : `<span class="s ${l >= 0 ? 'up' : 'down'}">${signed(l)}</span>`); }).join('')}` : '';
+  { const shown = new Set(Array.from({ length: 10 }, (_, i) => ((b && b['item_' + (i + 1)]) || '').replace(/ \(\d+m\)$/, '')));
+    const late = b ? lateItems(rowsOf('item'), hero, pos, shown) : [];
+    $('late').hidden = !late.length;
+    $('late').innerHTML = late.length ? `<span class="muted" style="margin-right:6px" title="Bought after 30 minutes. Late items look better than they are, because long games that get there are often already decided.">Later in the game:</span>${late.map((x) => mini(x.item, `<span class="s">${Math.round(x.avg)} min · bought ${pct(x.pick, 0)}</span>`)).join('')}` : ''; }
 
   // Neutral items: per tier and kind, best first (rows come sorted from the extractor)
   const neu = D.neutral.get(`${hero}|${pos}`) || [];
@@ -497,9 +519,14 @@ function renderAll() {
   const dl = (kind, choice) => draftLift.has(`${kind}|${choice}`) ? draftLift.get(`${kind}|${choice}`) : null;
   const so = D.skillOrder.get(`${hero}|${pos}`);
   const maxFirst = [...draftLift].filter(([k]) => k.startsWith('max first|')).sort((x, y) => y[1] - x[1])[0];
-  $('skills').innerHTML = (b ? esc(b.skill_priority.replace(/ > /g, ' › ')) : '–')
-    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels in won games (${(+so.games).toLocaleString()} games)</div><div>${esc(so.order.replace(/ > /g, ' › '))}</div>` : '')
-    + (enemies.length + allies.length ? `<div class="muted" style="font-size:12px;margin-top:8px">This draft</div><div>${maxFirst && maxFirst[1] > 0 ? `Winners max <b>${esc(maxFirst[0].split('|')[1])}</b> first ${signed(maxFirst[1]).replace('+', '')} more often than usual against these heroes` : maxFirst ? 'Winners max skills in the usual order against these heroes.' : 'Not enough games with these heroes yet.'}</div>` : '');
+  // Ability icons (out/ability_icons.json from the extractor); the name shows when there is no icon
+  const icons = (D.abilityIcons || {})[hero] || {};
+  const sk = (name, label) => { const key = icons[name];
+    return `<span class="sk" title="${esc(name)}">${key ? `<img src="${CDN}/apps/dota2/images/dota_react/abilities/${esc(key)}.png" alt="${esc(name)}">` : `<span class="nm">${esc(name)}</span>`}<span>${esc(label)}</span></span>`; };
+  const prio = b ? b.skill_priority.split(' > ').filter(Boolean).map((x) => { const m = x.match(/^(.*) \(max (\d+)\)$/); return m ? sk(m[1], 'max ' + m[2]) : sk(x, ''); }) : [];
+  $('skills').innerHTML = (prio.length ? `<div class="skrow">${prio.join('<span class="skarrow">›</span>')}</div>` : '–')
+    + (so ? `<div class="muted" style="font-size:12px;margin-top:8px">Most common first 10 levels in won games (${(+so.games).toLocaleString()} games)</div><div class="skrow">${so.order.split(' > ').map((n, i) => sk(n, String(i + 1))).join('')}</div>` : '')
+    + (enemies.length + allies.length ? `<div class="muted" style="font-size:12px;margin-top:8px">This draft</div><div>${maxFirst && maxFirst[1] > 0 ? `<div class="skrow" style="align-items:center">${sk(maxFirst[0].split('|')[1], 'max first')}<span style="font-size:13px">Winners max it first ${signed(maxFirst[1]).replace('+', '')} more often than usual against these heroes</span></div>` : maxFirst ? 'Winners max skills in the usual order against these heroes.' : 'Not enough games with these heroes yet.'}</div>` : '');
 
   // Talents: both options per tier; lift = win rate minus the other option's
   const tal = (R && R.talents.get(`${hero}|${pos}`)) || D.talents.get(`${hero}|${pos}`) || [];
@@ -564,13 +591,13 @@ function renderAll() {
       const l = (name) => D.itemLift.get(`${hero}|${pos}|${name}`);
       const a = l(item), r = l(build[best.i].name);
       const adv = a !== undefined && r !== undefined ? a - r : null;
-      if (adv === null || adv >= 0) swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', '), adv });
+      if (adv !== null && adv > 0) swaps.set(best.i, { item, why: [...sc.why.keys()].slice(0, 2).join(', '), adv });
     }
   }
   $('items').innerHTML = b ? build.map((x, i) => {
     if (!x) return '<div class="item"><div class="ph"></div><div class="mn">–</div></div>';
     const img = itemImg(x.name), sw = swaps.get(i);
-    const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why + (sw.adv === null ? '' : '. Win rate change vs ' + x.name + ': ' + signed(sw.adv) + ' (lift of this item minus lift of ' + x.name + ' for this hero and position)'))}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span><span class="adv ${sw.adv === null ? 'muted' : sw.adv >= 0 ? 'up' : 'down'}">${sw.adv === null ? 'no win data' : signed(sw.adv) + ' win rate'}</span></div>` : '';
+    const or = sw ? `<div class="or" title="${esc('Counters this draft: ' + sw.why + (sw.adv === null ? '' : '. Win rate change vs ' + x.name + ': ' + signed(sw.adv) + ' (lift of this item minus lift of ' + x.name + ' for this hero and position)'))}"><span class="ot">OR</span>${itemImg(sw.item) ? `<img src="${itemImg(sw.item)}" alt="">` : ''}<span class="nm">${esc(sw.item)}</span><span class="adv up">${signed(sw.adv)} win rate</span></div>` : '';
     return `<div class="item">${img ? `<img src="${img}" alt="">` : '<div class="ph"></div>'}<div class="nm">${esc(x.name)}</div><div class="mn">${x.min !== null ? x.min + ' min' : ''}</div>${or}</div>`;
   }).join('') : '';
 }
@@ -578,9 +605,10 @@ function renderAll() {
 
 async function load() {
   readHash();
-  const [heroPos, run, heroes, items] = await Promise.all([
-    csv('hero_pos'), json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json')
+  const [heroPos, run, heroes, items, abilityIcons] = await Promise.all([
+    csv('hero_pos'), json(DATA + 'last_run.json'), json(CONST + 'heroes.json'), json(CONST + 'items.json'), json(DATA + 'ability_icons.json')
   ]);
+  D.abilityIcons = abilityIcons || {};
   D.heroNames = [...new Set(heroPos.map((r) => r.hero))].sort();
   D.posShare = {}; for (const r of heroPos) (D.posShare[r.hero] ??= {})[r.pos] = +r.position_share;
   D.mainPos = {}; for (const r of [...heroPos].sort((a, b) => b.position_share - a.position_share)) D.mainPos[r.hero] ??= r.pos;
@@ -601,7 +629,7 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="photo.js?v=5"></script>
 <script src="review-core.js?v=6"></script>
 <script src="review.js?v=12"></script>
-<script src="live-core.js?v=4"></script>
-<script src="live.js?v=8"></script>
+<script src="live-core.js?v=5"></script>
+<script src="live.js?v=9"></script>
 </body>
 </html>

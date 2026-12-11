@@ -34,6 +34,11 @@ class BuildTests(unittest.TestCase):
         self.hero_pos = build.hero_pos_rows(STRATZ["stats"], self.const)
         self.base = build.skill_base(1, STRATZ["min_1_1"], self.const)
 
+    def test_ability_icons(self):
+        icons = self.const.ability_icons["Anti-Mage"]
+        self.assertEqual(icons.get("Mana Break"), "antimage_mana_break")
+        self.assertNotIn("generic_hidden", icons.values())
+
     def test_hero_pos(self):
         am1 = next(r for r in self.hero_pos if r["hero_id"] == 1 and r["pos"] == 1)
         self.assertEqual((am1["hero"], am1["games"]), ("Anti-Mage", 58841))

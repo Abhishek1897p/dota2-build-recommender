@@ -290,6 +290,8 @@ def main():
             write_csv(os.path.join(out_dir, f"{name}.csv"), rows)
 
     hero_files.write(out_dir, BRACKETS)
+    with open(os.path.join(out_dir, "ability_icons.json"), "w", encoding="utf-8") as f:
+        json.dump(const.ability_icons, f, separators=(",", ":"), sort_keys=True)
 
     report = {
         "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),

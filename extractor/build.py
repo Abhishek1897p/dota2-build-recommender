@@ -62,6 +62,16 @@ class Constants:
         # Each hero's own skills, and its talents with their tier (10/15/20/25)
         # talent_tier is any hero's tier for an id; hero_talent_tier is per hero,
         # because shared ids (e.g. "+200 Health") sit at different tiers per hero.
+        # Ability icons for the page: hero name -> {ability display name: dotaconstants key};
+        # the icon is CDN /apps/dota2/images/dota_react/abilities/<key>.png
+        self.ability_icons = {}
+        for h in raw["heroes"].values():
+            keys = raw["hero_abilities"].get(h.get("name"), {}).get("abilities", [])
+            icons = {raw["abilities"].get(k, {}).get("dname"): k for k in keys if k != "generic_hidden"}
+            icons.pop(None, None)
+            if icons:
+                self.ability_icons[h["localized_name"]] = icons
+
         self.hero_skills, self.talent_tier, self.hero_talent_tier = {}, {}, {}
         self.talent_heroes = set()
         self.hero_talent_list = {}   # hero -> {tier: [ability ids]} from dotaconstants (the current talents)

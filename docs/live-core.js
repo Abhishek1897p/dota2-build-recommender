@@ -10,8 +10,10 @@ function defaultPos(hero, T) {
   return best ? best[0] : '1';
 }
 
-// Core items for hero + position with the usual minute, and what the player has done so far.
-// Returns { hero, pos, clock, phase, core: [{ item, avg, at, state }], next, coreKnown }.
+// Items for hero + position for the whole game (core, rest of the build, late items) with the usual
+// minute, and what the player has done so far.
+// Returns { hero, pos, clock, phase, core: [{ item, avg, kind, at, state }], next, coreKnown }.
+// kind: 'core', 'build' or 'late'.
 // state: 'done' (bought; at = clock when first seen), 'late' (not yet and over 3 min past the
 // average), 'due' (within 3 min of the average), 'later', or 'dropped': not bought and the game is
 // past showUntil(avg), so it is no longer worth suggesting (the page hides it).
@@ -28,13 +30,37 @@ function liveAdvice(s, T, pos) {
   const have = new Set([...(s.items || []), ...(s.backpack || [])].filter(Boolean).map(name));
   const boughtAt = new Map(Object.entries(s.bought || {}).map(([k, t]) => [name(k), t]));
   const min = (s.clock || 0) / 60;
-  const core = (b ? (b.core_items || '').split(' > ').map((x) => x.replace(/ \(\d+m\)$/, '')).filter(Boolean) : []).map((item) => {
+  const into = T.itemInto || {}, owned = (n) => have.has(n) || boughtAt.has(n);
+  const upgradeOf = (n, seen = new Set()) => {   // the owned item n was built into, or null
+    for (const u of into[n] || []) {
+      if (seen.has(u)) continue;
+      seen.add(u);
+      if (owned(u)) return u;
+      const deeper = upgradeOf(u, seen);
+      if (deeper) return deeper;
+    }
+    return null;
+  };
+  // The whole game: core items, then the rest of the 10-item build, then late items (Aghanim's first),
+  // in the order players usually finish them.
+  const strip = (x) => x.replace(/ \(\d+m\)$/, '');
+  const coreNames = b ? (b.core_items || '').split(' > ').map(strip).filter(Boolean) : [];
+  const buildNames = b ? Array.from({ length: 10 }, (_, i) => strip(b['item_' + (i + 1)] || '')).filter(Boolean) : [];
+  const names = [...new Set([...coreNames, ...buildNames])];
+  const late = b ? lateItems(T.itemRows, hero, pos, new Set(names)).map((x) => x.item) : [];
+  const order = [...names, ...late].map((item, i) => ({ item, i, avg: usual.has(item) ? usual.get(item) : null }))
+    .sort((x, y) => (x.avg ?? 99 + x.i) - (y.avg ?? 99 + y.i)).map((x) => x.item);
+  const kind = (item) => (coreNames.includes(item) ? 'core' : late.includes(item) ? 'late' : 'build');
+  const core = order.map((item) => {
     const avg = usual.has(item) ? usual.get(item) : null;
-    if (have.has(item) || boughtAt.has(item)) return { item, avg, at: boughtAt.has(item) ? boughtAt.get(item) : null, state: 'done' };
+    const k = kind(item);
+    if (have.has(item) || boughtAt.has(item)) return { item, avg, kind: k, at: boughtAt.has(item) ? boughtAt.get(item) : null, state: 'done' };
+    const up = upgradeOf(item);   // built into something you own (Perseverance -> Battle Fury, Yasha -> Manta Style)
+    if (up) return { item, avg, kind: k, at: boughtAt.has(up) ? boughtAt.get(up) : null, state: 'done', into: up };
     const alt = isBoots(item) && [...have, ...boughtAt.keys()].find(isBoots);   // other boots fill the boots slot
-    if (alt) return { item: alt, avg, at: boughtAt.has(alt) ? boughtAt.get(alt) : null, state: 'done' };
+    if (alt) return { item: alt, avg, kind: k, at: boughtAt.has(alt) ? boughtAt.get(alt) : null, state: 'done' };
     const st = avg === null ? 'later' : min > showUntil(avg) ? 'dropped' : min > avg + 3 ? 'late' : min >= avg - 3 ? 'due' : 'later';
-    return { item, avg, at: null, state: st };
+    return { item, avg, kind: k, at: null, state: st };
   });
   const next = core.find((c) => c.state !== 'done' && c.state !== 'dropped') || null;
   return { hero, pos, clock: s.clock || 0, phase: s.phase || 'none', core, next, coreKnown: !!b };
@@ -43,11 +69,11 @@ function liveAdvice(s, T, pos) {
 // One line for the top of the Live card.
 function nextItemText(a) {
   if (!a.coreKnown) return a.hero ? `No build data for ${a.hero} at pos ${a.pos} this week.` : 'Waiting for your hero…';
-  if (!a.next) return a.core.some((c) => c.state === 'dropped') ? 'No more core items to suggest at this point of the game.' : 'All core items bought.';
-  const n = a.next;
-  if (n.avg === null) return `Next core item: ${n.item}.`;
+  if (!a.next) return a.core.some((c) => c.state === 'dropped') ? 'No more items to suggest at this point of the game.' : 'Every suggested item is bought.';
+  const n = a.next, label = n.kind === 'core' ? 'Next core item' : n.kind === 'late' ? 'Next late item' : 'Next item';
+  if (n.avg === null) return `${label}: ${n.item}.`;
   const diff = Math.round(a.clock / 60 - n.avg);
-  return `Next core item: ${n.item} — pos ${a.pos} players finish it around ${Math.round(n.avg)} min` +
+  return `${label}: ${n.item} — pos ${a.pos} players finish it around ${Math.round(n.avg)} min` +
     (n.state === 'late' ? ` (you are ${diff} min past that).` : n.state === 'due' ? ' (about now).' : '.');
 }
 

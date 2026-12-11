@@ -1,6 +1,7 @@
 // Live tab: pairs with the PC helper by code (or makes a GSI config file so Dota sends to the
-// relay itself), polls the relay for the latest game state, shows hero, items and the next core
-// item, and can speak tips. Logic is in live-core.js (tested).
+// relay itself) and polls the relay once a minute for the latest game state. The Live tab shows only
+// the game status; the next item for the whole game and spoken tips show on Draft builds (#liveCard).
+// Logic is in live-core.js (tested).
 // Uses from the page: $, esc, D, rowsOf, itemImg, heroImg, mmss, reviewTables, state,
 // writeHash, refresh, showView, loadHeroData, reviewMatchFor.
 (() => {
@@ -75,12 +76,12 @@
     keepAwake(lv.speak && (s.phase === 'playing' || s.phase === 'pregame'));
   }
 
-  // Poll once a minute, never while the page is hidden.
+  // Poll once a minute while connected, on any tab (next items show on Draft builds), never while the page is hidden.
   function schedule(ms) { clearTimeout(lv.timer); if (!document.hidden && lv.code) lv.timer = setTimeout(poll, ms); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && lv.code && !$('liveView').hidden) poll(); else clearTimeout(lv.timer); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && lv.code) poll(); else clearTimeout(lv.timer); });
 
   async function poll() {
-    if (!lv.code || $('liveView').hidden) return;
+    if (!lv.code) return;
     const r = await fetch(`${RELAY}/state/${lv.code}`, { cache: 'no-store' }).catch(() => null);
     if (!r) { msg('Cannot reach the relay. Check your connection.'); return schedule(60000); }
     if (r.status === 404) { msg('This code is unknown or expired (unused for 30 days). Get a new config file in step 1, or use the code the PC helper shows now.'); return; }
@@ -94,41 +95,62 @@
 
   const PHASE = { picking: 'Picking heroes', strategy: 'Strategy time', loading: 'Loading', pregame: 'Before the horn', playing: 'In game', postgame: 'Game over', none: 'Not in a game' };
 
+  // The game is live if the relay heard from Dota in the last 2 hours.
+  const liveState = () => { const d = lv.last, s = d && d.state; return s && s.hero && Date.now() - d.t < 2 * 3600 * 1000 ? s : null; };
+  const liveHeroName = (s) => (s && D.heroByNpc && D.heroByNpc[s.hero]) || '';
+  // Position for advice: the Draft builds position when you look at the same hero, else the one picked on the Live tab
+  const livePos = (hero) => (state.you.hero === hero && state.you.pos ? state.you.pos : lv.pos[hero]);
+
   async function render() {
     const s = lv.last && lv.last.state;
-    if (!s) { $('lvGame').innerHTML = ''; return; }
-    const hero = D.heroByNpc[s.hero] || '';
+    if (!s) { $('lvGame').innerHTML = ''; renderBuildLive(); return; }
+    const hero = liveHeroName(s);
     if (hero && hero !== lv.loadedHero) { await loadHeroData([hero]); lv.loadedHero = hero; }
     const T = { ...D, ...reviewTables(rowsOf) };
-    const a = liveAdvice(s, T, lv.pos[hero]);
+    const a = liveAdvice(s, T, livePos(hero));
     if (hero) speakTips(s, a);
     const item = (k) => { const n = D.itemByKey[k] || k; return `<div class="it"><img src="${esc(itemImg(n))}" alt="">${esc(n)}${s.bought && s.bought[k] != null ? `<br>${mmss(s.bought[k])}` : ''}</div>`; };
-    const posChips = [1, 2, 3, 4, 5].map((x) => `<button class="chip" data-lvpos="${x}" aria-pressed="${String(x) === a.pos}">${x}</button>`).join('');
-    const core = a.core.filter((c) => c.state !== 'dropped').map((c) => `<div class="rvpoint ${c.state}"><b>${esc(c.item)}</b> — ${c.state === 'done'
-      ? `bought${c.at != null ? ' at ' + mmss(c.at) : ''}${c.avg != null && c.at != null ? ` (pos ${a.pos} average ${Math.round(c.avg)} min)` : ''}`
-      : c.avg != null ? `pos ${a.pos} average ${Math.round(c.avg)} min${c.state === 'late' ? ' · past that' : c.state === 'due' ? ' · about now' : ''}` : 'no timing data'}</div>`).join('');
+    // Live tab: only the game status, and the way to Draft builds (next items and spoken tips live there)
     $('lvGame').innerHTML = `<div class="card">
       <h2>${hero ? `<img src="${esc(heroImg(hero))}" alt="" style="width:56px;height:32px;border-radius:5px;vertical-align:middle;margin-right:8px">${esc(hero)}` : 'Waiting for your hero'}</h2>
       <p style="margin:0">${esc(PHASE[s.phase] || s.phase)}${s.phase === 'playing' || s.phase === 'postgame' ? ` · ${mmss(s.clock)}` : ''}${s.level ? ` · level ${s.level}` : ''} · ${s.kda.join('/')} · ${s.lh}/${s.dn} last hits · ${s.gpm} GPM</p>
-      ${hero ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Your position (from the draft): ${posChips}</p>` : ''}
       <div class="lvitems">${(s.items || []).filter(Boolean).map(item).join('')}${(s.backpack || []).filter(Boolean).map(item).join('')}</div>
+      ${hero ? `<p style="margin:12px 0 0"><button class="chip" id="lvDraft" aria-pressed="true">Open ${esc(hero)} in Draft builds</button> <span class="muted" style="font-size:13px">next items and spoken tips are there</span></p>` : ''}
       </div>
-      ${hero ? `<div class="card lvcore"><h2>${esc(nextItemText(a))}</h2>${core}
-        <p style="margin:12px 0 0"><button class="chip" id="lvDraft" aria-pressed="true">Open ${esc(hero)} in Draft builds</button></p></div>` : ''}
-      ${s.phase === 'postgame' && s.match_id ? `<div class="card"><h2>Game over</h2><p class="muted" style="font-size:13px">The helper asked OpenDota to parse this match; full timings usually appear in 5–10 minutes.</p>
+      ${s.phase === 'postgame' && s.match_id ? `<div class="card"><h2>Game over</h2><p class="muted" style="font-size:13px">OpenDota was asked to parse this match; full timings usually appear in 5–10 minutes.</p>
         <button class="chip" id="lvReview" aria-pressed="true">Review match ${esc(s.match_id)}</button></div>` : ''}`;
+    renderBuildLive(a);
   }
 
+  // Draft builds: the live card (next item for the whole game, items done, spoken tips)
+  function renderBuildLive(a) {
+    const s = liveState(), hero = liveHeroName(s);
+    $('liveCard').hidden = !(s && hero);
+    if (!s || !hero) return;
+    if (!a) a = liveAdvice(s, { ...D, ...reviewTables(rowsOf) }, livePos(hero));
+    $('lcTitle').innerHTML = `Live game · <img src="${esc(heroImg(hero))}" alt="" style="width:42px;height:24px;border-radius:4px;vertical-align:middle;margin:0 4px">${esc(hero)} · pos ${esc(a.pos)}`;
+    $('lcLine').textContent = `${PHASE[s.phase] || s.phase}${s.phase === 'playing' || s.phase === 'postgame' ? ' · ' + mmss(s.clock) : ''} · updated ${Math.max(0, Math.round((Date.now() - lv.last.t) / 1000))} s ago`;
+    $('lcNext').textContent = nextItemText(a);
+    const tag = (c) => (c.kind === 'late' ? ' <span class="muted" style="font-size:11px">late</span>' : c.kind === 'core' ? ' <span class="muted" style="font-size:11px">core</span>' : '');
+    $('lcList').innerHTML = a.core.filter((c) => c.state !== 'dropped').map((c) => `<div class="rvpoint ${c.state}">${itemImg(c.item) ? `<img class="ic" src="${esc(itemImg(c.item))}" alt="" style="width:28px;height:20px;vertical-align:middle;margin-right:6px;border-radius:3px">` : ''}<b>${esc(c.item)}</b>${tag(c)} — ${c.state === 'done'
+      ? `${c.into ? `built into ${esc(c.into)}` : 'bought'}${c.at != null ? ' at ' + mmss(c.at) : ''}${c.avg != null && c.at != null ? ` (pos ${a.pos} average ${Math.round(c.avg)} min)` : ''}`
+      : c.avg != null ? `pos ${a.pos} average ${Math.round(c.avg)} min${c.state === 'late' ? ' · past that' : c.state === 'due' ? ' · about now' : ''}` : 'no timing data'}</div>`).join('');
+    const same = state.you.hero === hero;
+    if (same && state.you.pos && lv.pos[hero] !== state.you.pos) { lv.pos[hero] = state.you.pos; save(); }
+    $('lcSwitch').hidden = same;
+    $('lcSwitch').innerHTML = same ? '' : `<button class="chip" id="lcShow" aria-pressed="true">Show the ${esc(hero)} build</button> <span class="muted" style="font-size:13px">you are looking at ${esc(state.you.hero || 'no hero')}</span>`;
+  }
+  // Re-draw the live card when the Draft builds page re-draws (hero or position changed)
+  if (typeof renderAll === 'function') { const base = renderAll; renderAll = function () { base(); try { renderBuildLive(); } catch (e) { /* data not ready */ } }; }
+
   document.addEventListener('click', async (ev) => {
-    const p = ev.target.closest('[data-lvpos]');
     const s = lv.last && lv.last.state, hero = s && D.heroByNpc[s.hero];
-    if (p && hero) { lv.pos[hero] = p.dataset.lvpos; save(); render(); }
-    if (ev.target.id === 'lvDraft' && hero) {
-      state.you = { hero, pos: lv.pos[hero] || liveAdvice(s, { ...D, ...reviewTables(rowsOf) }).pos };
+    if ((ev.target.id === 'lvDraft' || ev.target.id === 'lcShow') && hero) {
+      state.you = { hero, pos: lv.pos[hero] || defaultPos(hero, D) };
       writeHash(); showView('build'); await refresh();
     }
     if (ev.target.id === 'lvReview' && s) reviewMatchFor(s.match_id, hero);
-    if (ev.target.closest('[data-view="live"]')) { if (lv.code) { $('lvCode').value = lv.code; poll(); } }
+    if (ev.target.closest('[data-view="live"]')) { if (lv.code) $('lvCode').value = lv.code; }
   });
 
   // For the photo reader: your hero from the helper, if it reported a game in the last 2 hours.
@@ -143,5 +165,9 @@
     showView('live');
     const wait = () => (D.heroByNpc ? connect(deep) : setTimeout(wait, 200));
     wait();
-  } else if (lv.code) { $('lvCode').value = lv.code; showQr(lv.code); }
+  } else if (lv.code) {
+    $('lvCode').value = lv.code; showQr(lv.code);
+    const wait = () => (D.heroByNpc ? poll() : setTimeout(wait, 300));   // keep the Draft builds live card fed from the start
+    wait();
+  }
 })();
