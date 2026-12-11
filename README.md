@@ -5,6 +5,9 @@ based on its position, its teammates and the enemy heroes.
 
 **Open it:** https://itemancer.github.io/
 
+**PC helper (Windows, for the Live tab):** [Microsoft Store](https://apps.microsoft.com/detail/9NLFTQNZGB4B)
+or the [latest release](https://github.com/itemancer/itemancer.github.io/releases/latest).
+
 Stats and positions Powered by [STRATZ](https://stratz.com),
 names from [OpenDota's dotaconstants](https://github.com/odota/dotaconstants).
 Not affiliated with or endorsed by Valve.
