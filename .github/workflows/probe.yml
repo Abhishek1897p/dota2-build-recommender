@@ -9,23 +9,29 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: List neutral and enchantment fields
-        env:
-          STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
+      - name: OpenDota neutral fields
         run: |
           python3 - <<'PY'
-          import sys, json
-          sys.path.insert(0, "extractor")
-          import sources
-          for t in ["MatchPlayerType", "HeroItemNeutralType", "MatchPlayerStatsType", "HeroStatsQuery"]:
-              try:
-                  d = sources.stratz('{ __type(name: "%s") { fields { name type { name kind ofType { name } } } } }' % t)
-                  f = ((d.get("__type") or {}).get("fields")) or []
-                  print(t, [x["name"] for x in f if any(k in x["name"].lower() for k in ("neutral", "enhanc", "enchant", "item"))])
-              except Exception as e:
-                  print(t, "error", e)
+          import json, urllib.request, urllib.parse
+          get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "itemancer"}), timeout=60))
+          pm = get("https://api.opendota.com/api/parsedMatches")[:3]
+          print("parsed", pm)
+          m = get("https://api.opendota.com/api/matches/%s" % pm[0]["match_id"])
+          p = m["players"][0]
+          print("PLAYERKEYS", sorted(k for k in p if "neutral" in k or "enhanc" in k or k.startswith("item")))
+          print("VALUES", {k: p.get(k) for k in p if "neutral" in k})
+          sql = ("select pm.hero_id, pm.item_neutral, pm.item_neutral2, m.radiant_win, pm.player_slot "
+                 "from player_matches pm join matches m using(match_id) where m.start_time > extract(epoch from now()) - 86400 "
+                 "and pm.item_neutral2 is not null limit 5")
+          try:
+              r = get("https://api.opendota.com/api/explorer?sql=" + urllib.parse.quote(sql))
+              print("EXPLORER", r.get("rowCount"), r.get("rows"), r.get("err"))
+          except Exception as e:
+              print("EXPLORER error", e)
+          sql2 = ("select count(*) from player_matches pm join matches m using(match_id) where m.start_time > extract(epoch from now()) - 7*86400 and pm.item_neutral2 > 0")
+          try:
+              r = get("https://api.opendota.com/api/explorer?sql=" + urllib.parse.quote(sql2))
+              print("COUNT7D", r.get("rows"), r.get("err"))
+          except Exception as e:
+              print("COUNT error", e)
           PY
