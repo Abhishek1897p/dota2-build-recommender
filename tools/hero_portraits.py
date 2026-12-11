@@ -20,7 +20,7 @@ SIZE = (128, 72)   # 16:9, same shape as the in-game portraits
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "dota2-build-recommender"})
+    req = urllib.request.Request(url, headers={"User-Agent": "itemancer"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 

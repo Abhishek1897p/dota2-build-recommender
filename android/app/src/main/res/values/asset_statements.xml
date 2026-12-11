@@ -2,6 +2,6 @@
 <resources>
     <!-- Tells Android which website this app belongs to. -->
     <string name="asset_statements" translatable="false">
-        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://abhishek1897p.github.io\" } }]
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://itemancer.github.io\" } }]
     </string>
 </resources>

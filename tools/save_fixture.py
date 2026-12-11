@@ -39,7 +39,7 @@ def main(ids):
     OUT.mkdir(parents=True, exist_ok=True)
     for match_id in ids:
         req = urllib.request.Request(f"https://api.opendota.com/api/matches/{match_id}",
-                                     headers={"User-Agent": "dota2-build-recommender-tests"})
+                                     headers={"User-Agent": "itemancer-tests"})
         match = json.load(urllib.request.urlopen(req, timeout=60))
         if len(match.get("players") or []) != 10:
             sys.exit(f"{match_id}: OpenDota returned no players")

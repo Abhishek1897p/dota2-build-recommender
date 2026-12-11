@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.itemancer.app",
+      "sha256_cert_fingerprints": [
+        "DE:AD:CA:B7:12:25:97:32:B1:3D:86:BD:69:46:75:89:7C:61:47:F7:0C:94:94:85:1E:67:F0:83:EE:82:9B:04"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.abhishek1897p.dotabuilds",
+      "sha256_cert_fingerprints": [
+        "DE:AD:CA:B7:12:25:97:32:B1:3D:86:BD:69:46:75:89:7C:61:47:F7:0C:94:94:85:1E:67:F0:83:EE:82:9B:04"
+      ]
+    }
+  }
+]

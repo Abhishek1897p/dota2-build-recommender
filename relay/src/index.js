@@ -15,7 +15,7 @@
 
 import { toState } from './gsi.js';
 
-const ALLOWED_ORIGINS = ['https://abhishek1897p.github.io'];
+const ALLOWED_ORIGINS = ['https://itemancer.github.io', 'https://abhishek1897p.github.io'];   // old address kept while it redirects
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0/O, 1/I/L
 const CODE_LEN = 8;
 const STATE_TTL_MS = 6 * 60 * 60 * 1000;          // game state kept this long after the last update
@@ -46,7 +46,7 @@ const json = (body, status, req) =>
 // Timer: GitHub's own schedules are "best effort" and were skipped or hours late on busy days,
 // so Cloudflare's cron starts the data workflows (wrangler.toml [triggers]).
 // Needs the secret GH_DISPATCH_TOKEN: a fine-grained token for this repo with Actions read and write.
-const REPO = 'Abhishek1897p/dota2-build-recommender';
+const REPO = 'itemancer/itemancer.github.io';
 export const CRON_WORKFLOWS = { '47 */2 * * *': 'collect.yml', '17 */6 * * *': 'extract.yml' };
 
 export async function startWorkflow(cron, env, fetchFn = fetch) {

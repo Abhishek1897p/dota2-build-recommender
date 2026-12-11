@@ -21,7 +21,7 @@ import (
 //go:embed icon.png
 var iconPNG []byte // same rune icon as the site and the app (docs/icon-192.png)
 
-const siteURL = "https://abhishek1897p.github.io/dota2-build-recommender/"
+const siteURL = "https://itemancer.github.io/"
 
 type Helper struct {
 	mu       sync.Mutex

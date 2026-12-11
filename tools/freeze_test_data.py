@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MATCHES = ROOT / "tests" / "review" / "matches"
 OUT = ROOT / "tests" / "review" / "data"
-DATA = "https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/hero/"
+DATA = "https://raw.githubusercontent.com/itemancer/itemancer.github.io/data/out/hero/"
 CONST = "https://raw.githubusercontent.com/odota/dotaconstants/master/build/"
 
 

@@ -70,8 +70,8 @@ test('expiry: state erased after 6 h, pairing deleted after 30 idle days', async
 test('CORS: only the site may read from a browser', async () => {
   const { call } = await load();
   const { code } = await (await call('POST', '/pair')).json();
-  const ok = await call('GET', '/state/' + code, { origin: 'https://abhishek1897p.github.io' });
-  assert.equal(ok.headers.get('Access-Control-Allow-Origin'), 'https://abhishek1897p.github.io');
+  const ok = await call('GET', '/state/' + code, { origin: 'https://itemancer.github.io' });
+  assert.equal(ok.headers.get('Access-Control-Allow-Origin'), 'https://itemancer.github.io');
   const other = await call('GET', '/state/' + code, { origin: 'https://evil.example' });
   assert.equal(other.headers.get('Access-Control-Allow-Origin'), null);
 });

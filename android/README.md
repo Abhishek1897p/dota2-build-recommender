@@ -23,13 +23,15 @@ Only rebuild when something in this folder changes (name, icon, version).
 ## Full screen (no address bar)
 
 Android checks that the website trusts the app. That needs
-`https://abhishek1897p.github.io/.well-known/assetlinks.json`, which must live in a
-GitHub repo named exactly `abhishek1897p.github.io`. Fill in the app's SHA-256
-signing fingerprint (Play Console › App integrity, or `keytool -list -v -keystore your.jks`):
+`https://itemancer.github.io/.well-known/assetlinks.json`, which is
+`docs/.well-known/assetlinks.json` in this repo (the Pages workflow uploads hidden
+folders for it). It lists the app's SHA-256 signing fingerprint (Play Console ›
+App integrity, or `keytool -list -v -keystore your.jks`), for the current package and the
+old one:
 
 ```json
 [{"relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {"namespace": "android_app", "package_name": "io.github.abhishek1897p.dotabuilds",
+  "target": {"namespace": "android_app", "package_name": "io.github.itemancer.app",
              "sha256_cert_fingerprints": ["AA:BB:...your fingerprint..."]}}]
 ```
 

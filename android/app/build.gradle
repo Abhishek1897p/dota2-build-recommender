@@ -3,7 +3,7 @@ plugins { id "com.android.application" }
 def p = { String key -> project.rootProject.property(key) as String }
 
 android {
-    namespace "io.github.abhishek1897p.dotabuilds"
+    namespace "io.github.itemancer.app"
     compileSdk 35
 
     defaultConfig {

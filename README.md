@@ -3,7 +3,7 @@
 A free public dashboard that recommends item and skill builds for a Dota 2 hero,
 based on its position, its teammates and the enemy heroes.
 
-**Open it:** https://abhishek1897p.github.io/dota2-build-recommender/
+**Open it:** https://itemancer.github.io/
 
 Stats and positions Powered by [STRATZ](https://stratz.com),
 names from [OpenDota's dotaconstants](https://github.com/odota/dotaconstants).
@@ -62,7 +62,7 @@ Extra analytics columns:
   one-sided drafts look more extreme than they are.
 
 Raw link pattern:
-`https://raw.githubusercontent.com/Abhishek1897p/dota2-build-recommender/data/out/build.csv`
+`https://raw.githubusercontent.com/itemancer/itemancer.github.io/data/out/build.csv`
 
 ## Known limits
 

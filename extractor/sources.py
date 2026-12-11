@@ -17,7 +17,7 @@ import urllib.request
 TRANSIENT_ERRORS = (OSError, http.client.HTTPException, json.JSONDecodeError)
 
 CONSTANTS_BASE = "https://raw.githubusercontent.com/odota/dotaconstants/master/build"
-USER_AGENT = "dota2-build-recommender (github.com/Abhishek1897p/dota2-build-recommender)"
+USER_AGENT = "itemancer (github.com/itemancer/itemancer.github.io)"
 STRATZ_URL = "https://api.stratz.com/graphql"
 
 
