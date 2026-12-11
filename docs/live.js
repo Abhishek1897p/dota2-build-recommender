@@ -76,16 +76,17 @@
     keepAwake(lv.speak && (s.phase === 'playing' || s.phase === 'pregame'));
   }
 
-  // Poll once a minute while connected, on any tab (next items show on Draft builds), never while the page is hidden.
+  const FAST_MS = 15 * 1000, SLOW_MS = 2 * 60 * 1000;
+  // Poll while connected, on any tab (next items show on Draft builds), never while the page is hidden.
   function schedule(ms) { clearTimeout(lv.timer); if (!document.hidden && lv.code) lv.timer = setTimeout(poll, ms); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && lv.code) poll(); else clearTimeout(lv.timer); });
 
   async function poll() {
     if (!lv.code) return;
     const r = await fetch(`${RELAY}/state/${lv.code}`, { cache: 'no-store' }).catch(() => null);
-    if (!r) { msg('Cannot reach the relay. Check your connection.'); return schedule(60000); }
+    if (!r) { msg('Cannot reach the relay. Check your connection.'); return schedule(SLOW_MS); }
     if (r.status === 404) { msg('This code is unknown or expired (unused for 30 days). Get a new config file in step 1, or use the code the PC helper shows now.'); return; }
-    if (!r.ok) { msg('The relay is busy or over its daily free limit; it resets at 7 PM Toronto time.'); return schedule(60000); }
+    if (!r.ok) { msg('The relay is busy or over its daily free limit; it resets at 7 PM Toronto time.'); return schedule(SLOW_MS); }
     const data = await r.json();
     lv.last = data;
     const age = data.state ? Date.now() - data.t : null;
@@ -93,7 +94,9 @@
       : isStale(data) ? `Connected. Waiting for your next game (last update ${ago(age)} ago).`
       : `Connected · updated ${Math.max(0, Math.round(age / 1000))} s ago`);
     await render();
-    schedule(60000);   // once a minute (the helper also sends at most once a minute)
+    // Every 15 s while a game is running, every 2 min otherwise (waiting for a game, or the last one is over)
+    const live = data.state && !isStale(data) && ['picking', 'strategy', 'loading', 'pregame', 'playing'].includes(data.state.phase);
+    schedule(live ? FAST_MS : SLOW_MS);
   }
 
   const PHASE = { picking: 'Picking heroes', strategy: 'Strategy time', loading: 'Loading', pregame: 'Before the horn', playing: 'In game', postgame: 'Game over', none: 'Not in a game' };

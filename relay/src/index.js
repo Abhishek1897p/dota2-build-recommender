@@ -122,53 +122,95 @@ async function withCors(res, req) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
-// One object per pairing code. Stores { keyHash, v, t, state }. Alarm 1 (6 h after the
-// last write) erases the state; alarm 2 (30 days after it) deletes the pairing.
+// One object per pairing code. Storage: "keyHash", "rec" = { v, t, state } (state as JSON text),
+// "parsed" (last match sent to OpenDota). Older pairings may still have v, t and state as separate
+// keys; they are read once and rewritten as "rec". Alarm 1 (6 h after the last write) erases the
+// state; alarm 2 (30 days after it) deletes the pairing.
+//
+// Writes are kept low (the free plan allows 100,000 rows written a day): the latest state lives in
+// memory and is served from there; it is saved only when something real changes (items, level,
+// phase...), or once a minute (SAVE_EVERY_MS) for the clock and gold. Dota sends every 15 s, so most
+// updates write nothing. The 6-hour alarm is moved at most once an hour.
+const SAVE_EVERY_MS = 60 * 1000;
+const ALARM_SLACK_MS = 60 * 60 * 1000;
+const signature = (text) => {   // what counts as a real change: everything except the ticking numbers
+  try { const { clock, gold, gpm, xpm, lh, dn, ...rest } = JSON.parse(text) || {}; return JSON.stringify(rest); } catch (e) { return text; }
+};
+
 export class Pair {
-  constructor(ctx) { this.ctx = ctx; }
+  constructor(ctx) { this.ctx = ctx; this.keyHash = undefined; this.rec = undefined; this.savedAt = 0; this.savedSig = null; this.alarmAt = 0; }
+
+  async load() {
+    const s = this.ctx.storage;
+    if (this.keyHash === undefined) this.keyHash = (await s.get('keyHash')) || null;
+    if (this.rec === undefined) {
+      const rec = await s.get('rec');
+      this.rec = rec || { v: (await s.get('v')) || 0, t: (await s.get('t')) || 0, state: (await s.get('state')) || null };
+      this.savedSig = this.rec.state ? signature(this.rec.state) : null;
+      this.savedAt = rec ? Date.now() : 0;   // an old-style record gets rewritten on the next update
+    }
+  }
+
+  async write(stateText) {
+    const s = this.ctx.storage, now = Date.now();
+    this.rec = { v: (this.rec.v || 0) + 1, t: now, state: stateText };
+    const sig = stateText ? signature(stateText) : null;
+    if (sig !== this.savedSig || now - this.savedAt >= SAVE_EVERY_MS) {
+      await s.put('rec', this.rec);
+      this.savedAt = now; this.savedSig = sig;
+    }
+    if (now + STATE_TTL_MS - this.alarmAt > ALARM_SLACK_MS) {
+      this.alarmAt = now + STATE_TTL_MS;
+      await s.setAlarm(this.alarmAt);
+    }
+    return this.rec.v;
+  }
 
   async fetch(req) {
     const s = this.ctx.storage;
     const url = new URL(req.url);
+    await this.load();
     if (url.pathname === '/init') {
-      if (await s.get('keyHash')) return new Response('taken', { status: 409 });
+      if (this.keyHash) return new Response('taken', { status: 409 });
       const { keyHash } = await req.json();
-      await s.put({ keyHash, v: 0, t: Date.now(), state: null });
-      await s.setAlarm(Date.now() + STATE_TTL_MS);
+      this.keyHash = keyHash;
+      this.rec = { v: 0, t: Date.now(), state: null };
+      await s.put({ keyHash, rec: this.rec });
+      this.savedAt = Date.now(); this.savedSig = null;
+      this.alarmAt = Date.now() + STATE_TTL_MS;
+      await s.setAlarm(this.alarmAt);
       return new Response('ok', { status: 201 });
     }
-    const keyHash = await s.get('keyHash');
-    if (!keyHash) return Response.json({ error: 'unknown or expired code' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    if (!this.keyHash) return Response.json({ error: 'unknown or expired code' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     if (req.method === 'GET') {
-      const [v, t, state] = [await s.get('v'), await s.get('t'), await s.get('state')];
+      const { v, t, state } = this.rec;
       return Response.json({ v, t, state: state ? JSON.parse(state) : null }, { headers: { 'Cache-Control': 'no-store' } });
     }
     const body = await req.json();
-    if (body.keyHash !== keyHash) return Response.json({ error: 'wrong key' }, { status: 403 });
+    if (body.keyHash !== this.keyHash) return Response.json({ error: 'wrong key' }, { status: 403 });
     if (url.pathname === '/gsi') {   // raw GSI from Dota: trim it here, keeping "bought" times from last time
-      const prevText = await s.get('state');
-      const state = toState(body.payload, prevText ? JSON.parse(prevText) : null);
-      const v = ((await s.get('v')) || 0) + 1;
+      const state = toState(body.payload, this.rec.state ? JSON.parse(this.rec.state) : null);
       let parse = null;
       if (state.phase === 'postgame' && state.match_id && (await s.get('parsed')) !== state.match_id) {
         parse = state.match_id;
         await s.put('parsed', parse);
       }
-      await s.put({ v, t: Date.now(), state: JSON.stringify(state) });
-      await s.setAlarm(Date.now() + STATE_TTL_MS);
+      const v = await this.write(JSON.stringify(state));
       return Response.json({ v, parse });
     }
-    const v = ((await s.get('v')) || 0) + 1;
-    await s.put({ v, t: Date.now(), state: body.state });
-    await s.setAlarm(Date.now() + STATE_TTL_MS);
+    const v = await this.write(body.state);
     return Response.json({ v });
   }
 
   async alarm() {
     const s = this.ctx.storage;
-    const last = (await s.get('t')) || 0;
-    if (Date.now() - last >= PAIR_TTL_MS) return s.deleteAll();
-    await s.put('state', null);                                   // game state gone after 6 h
-    await s.setAlarm(last + PAIR_TTL_MS);                         // pairing gone after 30 days idle
+    await this.load();
+    const last = this.rec.t || 0;
+    if (Date.now() - last >= PAIR_TTL_MS) { this.keyHash = null; this.rec = { v: 0, t: 0, state: null }; return s.deleteAll(); }
+    this.rec = { ...this.rec, state: null };                       // game state gone after 6 h
+    await s.put('rec', this.rec);
+    this.savedSig = null; this.savedAt = Date.now();
+    this.alarmAt = last + PAIR_TTL_MS;
+    await s.setAlarm(this.alarmAt);                                // pairing gone after 30 days idle
   }
 }

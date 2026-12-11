@@ -193,8 +193,8 @@ func (s State) key() string {
 	return string(b)
 }
 
-// minSendGap: the helper sends to the relay at most once a minute (the phone checks once a minute too).
-const minSendGap = 60 * time.Second
+// minSendGap: the helper sends to the relay at most every 15 s (the page checks every 15 s during a game).
+const minSendGap = 15 * time.Second
 
 // shouldSend: the first state and a change of game phase go at once. Otherwise at most once
 // per minSendGap: when something real changed (items, level, KDA...), or as a refresh while the
@@ -210,7 +210,7 @@ func shouldSend(prev *State, next State, sinceLast time.Duration) bool {
 	if prev.key() != next.key() {
 		return true
 	}
-	return next.Phase == "playing" && next.Clock-prev.Clock >= 60
+	return next.Phase == "playing" && next.Clock-prev.Clock >= 15
 }
 
 // sortedKeys is used by the status page.

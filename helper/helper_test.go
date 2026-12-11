@@ -95,31 +95,31 @@ func TestNeutralEnchantmentIsKept(t *testing.T) {
 	}
 }
 
-func TestShouldSendOnlyOnRealChangesOrOncePerMinute(t *testing.T) {
+func TestShouldSendOnlyOnRealChangesOrEvery15s(t *testing.T) {
 	p := samplePayload(t)
 	a := toState(&p, nil)
 	long := 2 * time.Minute // the last send was long ago
 	if !shouldSend(nil, a, 0) {
 		t.Fatal("first state must be sent")
 	}
-	p.Map.ClockTime += 20
+	p.Map.ClockTime += 10
 	p.Player.Gold += 150
 	b := toState(&p, &a)
 	if shouldSend(&a, b, long) {
-		t.Fatal("clock and gold alone must not trigger a send")
+		t.Fatal("clock and gold alone must not trigger a send within 15 s of game time")
 	}
-	p.Map.ClockTime += 45
+	p.Map.ClockTime += 10
 	c := toState(&p, &b)
 	if !shouldSend(&a, c, long) {
-		t.Fatal("refresh once a minute while playing")
+		t.Fatal("refresh every 15 s while playing")
 	}
 	p.Items["slot3"] = map[string]any{"name": "item_glimmer_cape"}
 	d := toState(&p, &b)
 	if !shouldSend(&b, d, long) {
 		t.Fatal("a new item must be sent")
 	}
-	if shouldSend(&b, d, 20*time.Second) {
-		t.Fatal("a new item within a minute of the last send must wait")
+	if shouldSend(&b, d, 10*time.Second) {
+		t.Fatal("a new item within 15 s of the last send must wait")
 	}
 	e := d
 	e.Phase = "postgame"

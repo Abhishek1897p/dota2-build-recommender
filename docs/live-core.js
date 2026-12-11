@@ -163,7 +163,8 @@ function nextItemText(a) {
 }
 
 // GSI config file for players without the PC helper: Dota sends straight to the relay,
-// at most once a minute (throttle) and at least once a minute while running (heartbeat).
+// at most every 15 s (throttle) and at least every 15 s while running (heartbeat). The relay
+// saves only real changes, so most of these cost no storage write.
 // The key goes in "auth"; the relay checks it against the pairing.
 function gsiConfigText(relay, code, key) {
   return `"Itemancer"
@@ -171,8 +172,8 @@ function gsiConfigText(relay, code, key) {
 	"uri"           "${relay}/gsi/${code}"
 	"timeout"       "5.0"
 	"buffer"        "1.0"
-	"throttle"      "60.0"
-	"heartbeat"     "60.0"
+	"throttle"      "15.0"
+	"heartbeat"     "15.0"
 	"data"
 	{
 		"provider"  "1"

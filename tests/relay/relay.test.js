@@ -62,9 +62,29 @@ test('expiry: state erased after 6 h, pairing deleted after 30 idle days', async
   const after6h = await (await call('GET', '/state/' + code)).json();
   assert.equal(after6h.state, null);                               // game state gone
   assert.equal((await call('PUT', '/state/' + code, { key, body: '{}' })).status, 200);   // still paired
-  await o.ctx.storage.put('t', Date.now() - 31 * 24 * 3600 * 1000);
+  o.rec = { ...o.rec, t: Date.now() - 31 * 24 * 3600 * 1000 };   // last update 31 days ago
   await o.alarm();                                                  // 30 days idle
   assert.equal((await call('GET', '/state/' + code)).status, 404);
+});
+
+test('writes: unchanged updates are kept in memory; real changes and once a minute are saved', async () => {
+  const { call, objects } = await load();
+  const { code, key } = await (await call('POST', '/pair')).json();
+  const o = objects.get(code);
+  let puts = 0; const put = o.ctx.storage.put.bind(o.ctx.storage); o.ctx.storage.put = async (...a) => { puts++; return put(...a); };
+  const send = (clock, items) => call('PUT', '/state/' + code, { key, body: JSON.stringify({ phase: 'playing', clock, gold: clock, items }) });
+  await send(60, ['blink']);                      // first real state: saved
+  await send(75, ['blink']); await send(90, ['blink']);   // only the clock moved: memory only
+  assert.equal(puts, 1);
+  const now = await (await call('GET', '/state/' + code)).json();
+  assert.equal(now.state.clock, 90);               // readers still get the latest
+  await send(105, ['blink', 'bkb']);              // an item: saved
+  assert.equal(puts, 2);
+  o.savedAt -= 61 * 1000;                          // a minute later the clock is saved too
+  await send(120, ['blink', 'bkb']);
+  assert.equal(puts, 3);
+  const fresh = new (o.constructor)({ storage: o.ctx.storage });   // object restarted: reads what was saved
+  assert.equal((await fresh.fetch(new Request('https://do/state'))).status, 200);
 });
 
 test('CORS: only the site may read from a browser', async () => {

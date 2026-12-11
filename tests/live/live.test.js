@@ -157,8 +157,8 @@ test('neutral: best per tier by clock, and how the held one compares', () => {
 test('GSI config file points Dota at the relay once a minute with the key', () => {
   const t = vm.runInContext('gsiConfigText', ctx)('https://relay.example', 'ABCD2345', 'k3y');
   assert.match(t, /"uri"\s+"https:\/\/relay\.example\/gsi\/ABCD2345"/);
-  assert.match(t, /"throttle"\s+"60\.0"/);
-  assert.match(t, /"heartbeat"\s+"60\.0"/);
+  assert.match(t, /"throttle"\s+"15\.0"/);
+  assert.match(t, /"heartbeat"\s+"15\.0"/);
   assert.match(t, /"token"\s+"k3y"/);
   for (const k of ['map', 'player', 'hero', 'abilities', 'items']) assert.match(t, new RegExp(`"${k}"\\s+"1"`));
 });
