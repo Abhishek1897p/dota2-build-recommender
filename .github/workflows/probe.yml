@@ -1,0 +1,31 @@
+name: STRATZ schema probe (temporary)
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: List neutral and enchantment fields
+        env:
+          STRATZ_TOKEN: ${{ secrets.STRATZ_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import sys, json
+          sys.path.insert(0, "extractor")
+          import sources
+          for t in ["MatchPlayerType", "HeroItemNeutralType", "MatchPlayerStatsType", "HeroStatsQuery"]:
+              try:
+                  d = sources.stratz('{ __type(name: "%s") { fields { name type { name kind ofType { name } } } } }' % t)
+                  f = ((d.get("__type") or {}).get("fields")) or []
+                  print(t, [x["name"] for x in f if any(k in x["name"].lower() for k in ("neutral", "enhanc", "enchant", "item"))])
+              except Exception as e:
+                  print(t, "error", e)
+          PY
