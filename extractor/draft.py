@@ -266,24 +266,45 @@ MIN_FINAL_SHARE = 0.05
 
 
 def final_rows(matches, const):
-    """End-of-game inventory per hero and position: how often each build item is still in one of
-    the 6 main slots when the game ends (stored items are the final item0-5). Items bought by many
-    but rarely held at the end are the ones players sell or move to the backpack to make room.
-    Every player counts here, guide heroes too: this is about inventory shape, not win rate."""
+    """End-of-game inventory per hero and position (stored items are the final item0-5).
+
+    held_share: the item itself is in the 6 main slots at the end.
+    kept_share: the item, or anything built from it (Buckler -> Assault Cuirass), is there.
+    upgrade: the item it most often ends up inside, when that beats keeping it as is.
+    The page divides kept_share by how often the item is bought, so items most games never
+    reach (BKB at 34 min) are not called sold. Every player counts, guide heroes too:
+    this is about inventory shape, not win rate."""
+    into = getattr(const, "item_into", {})
     games = defaultdict(int)
-    held = defaultdict(int)
+    held, kept, inside = defaultdict(int), defaultdict(int), defaultdict(int)
     for m in matches.values():
         for h, p, _side, _win, items, *_ in m["p"]:
             games[(h, p)] += 1
-            for i in {i for i in items if i in const.build_item}:
+            final = set(items)
+            for i in final & const.build_item:
                 held[(h, p, i)] += 1
+            for i in const.build_item:
+                ups = into.get(i, ())
+                found = final & ups if ups else set()
+                if i in final or found:
+                    kept[(h, p, i)] += 1
+                for u in found:
+                    inside[(h, p, i, u)] += 1
+    best_up = {}
+    for (h, p, i, u), n in inside.items():
+        if n > best_up.get((h, p, i), (None, 0))[1]:
+            best_up[(h, p, i)] = (u, n)
     rows = []
-    for (h, p, i), n in held.items():
+    for (h, p, i), k in kept.items():
         g = games[(h, p)]
-        if g < MIN_FINAL_GAMES or n / g < MIN_FINAL_SHARE:
+        if g < MIN_FINAL_GAMES or k / g < MIN_FINAL_SHARE:
             continue
+        n = held.get((h, p, i), 0)
+        up, un = best_up.get((h, p, i), (None, 0))
         rows.append({"hero_id": h, "hero": const.hero_name.get(h, h), "pos": p,
-                     "item_id": i, "item": const.item_name.get(i, i), "games": g, "held_share": round(n / g, 4)})
+                     "item_id": i, "item": const.item_name.get(i, i), "games": g,
+                     "held_share": round(n / g, 4), "kept_share": round(k / g, 4),
+                     "upgrade": const.item_name.get(up, up) if up and un > n else ""})
     rows.sort(key=lambda r: (r["hero"], r["pos"], -r["held_share"]))
     return rows
 

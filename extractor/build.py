@@ -43,6 +43,24 @@ class Constants:
             if key in EXTRA_BUILD_ITEMS or (info.get("qual") != "consumable" and (info.get("created") or cost >= 2000)):
                 self.build_item.add(item_id)
 
+        # Recipes: item id -> ids of every item built from it, at any depth
+        # (Buckler -> Assault Cuirass; Phase Boots -> Sabatons of Mordiggian)
+        id_of = {k: i for i, k in self.item_key.items()}
+        into = defaultdict(set)
+        for key, info in raw["items"].items():
+            for comp in (info or {}).get("components") or []:
+                if comp in id_of and key in id_of:
+                    into[id_of[comp]].add(id_of[key])
+        self.item_into = {}
+        for i in into:
+            seen, todo = set(), list(into[i])
+            while todo:
+                j = todo.pop()
+                if j not in seen:
+                    seen.add(j)
+                    todo.extend(into.get(j, ()))
+            self.item_into[i] = seen
+
         self.ability_name, ids_for_key = {}, defaultdict(list)
         for ability_ids, key in raw["ability_ids"].items():
             label = raw["abilities"].get(key, {}).get("dname") or key

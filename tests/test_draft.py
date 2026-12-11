@@ -283,12 +283,26 @@ class EnchantTests(unittest.TestCase):
 
 
 class FinalInventoryTests(unittest.TestCase):
-    def test_held_share_per_hero_and_position(self):
+    def test_held_kept_and_upgrade(self):
         class C:
-            build_item = {1, 2, 3}
-            hero_name = {7: "Earthshaker"}
-            item_name = {1: "Blink Dagger", 2: "Magic Wand", 3: "BKB"}
-        # 40 games: Blink held in all, Wand held in 4 (sold), BKB in 1 (below 5%), item 99 not a build item
-        matches = {i: {"p": [[7, 4, 1, 1, [1, 99] + ([2] if i < 4 else []) + ([3] if i == 0 else [])]]} for i in range(40)}
-        rows = draft.final_rows(matches, C)
-        self.assertEqual([(r["item"], r["held_share"], r["games"]) for r in rows], [("Blink Dagger", 1.0, 40), ("Magic Wand", 0.1, 40)])
+            build_item = {1, 2, 3, 4}
+            hero_name = {7: "Centaur Warrunner"}
+            item_name = {1: "Blink Dagger", 2: "Bracer", 3: "Buckler", 4: "Assault Cuirass"}
+            item_into = {3: {4}}
+        # 40 games: Blink held in all; Bracer held in 4 (sold); Buckler held as is in 2, inside Assault in 20
+        matches = {}
+        for i in range(40):
+            items = [1] + ([2] if i < 4 else []) + ([3] if i < 2 else []) + ([4] if 10 <= i < 30 else [])
+            matches[i] = {"p": [[7, 3, 1, 1, items + [99]]]}
+        rows = {r["item"]: r for r in draft.final_rows(matches, C)}
+        self.assertEqual((rows["Blink Dagger"]["held_share"], rows["Blink Dagger"]["upgrade"]), (1.0, ""))
+        self.assertEqual(rows["Bracer"]["kept_share"], 0.1)
+        self.assertEqual((rows["Buckler"]["held_share"], rows["Buckler"]["kept_share"], rows["Buckler"]["upgrade"]), (0.05, 0.55, "Assault Cuirass"))
+        self.assertEqual(rows["Assault Cuirass"]["held_share"], 0.5)
+
+    def test_recipes_follow_every_level(self):
+        raw = {"heroes": {}, "item_ids": {"1": "a", "2": "b", "3": "c"}, "ability_ids": {}, "abilities": {}, "hero_abilities": {},
+               "items": {"a": {"dname": "A"}, "b": {"dname": "B", "components": ["a"]}, "c": {"dname": "C", "components": ["b"]}}}
+        const = build.Constants(raw)
+        self.assertEqual(const.item_into[1], {2, 3})   # A -> B -> C
+        self.assertEqual(const.item_into[2], {3})
