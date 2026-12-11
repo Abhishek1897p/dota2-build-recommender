@@ -45,6 +45,7 @@ jobs:
     permissions:
       pages: write            # publish to Pages
       id-token: write         # prove the publish comes from this repo
+      actions: read           # find this run's uploaded site (needed in an organization)
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
