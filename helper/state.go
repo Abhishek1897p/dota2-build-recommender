@@ -58,6 +58,7 @@ type State struct {
 	Items     []string       `json:"items"`    // 6 main slots, "" when empty; names without "item_"
 	Backpack  []string       `json:"backpack"` // 3 backpack slots
 	Neutral   string         `json:"neutral,omitempty"`
+	Enchant   string         `json:"enchant,omitempty"` // neutral enchantment, e.g. "enhancement_brawny", if Dota sends it
 	Abilities map[string]int `json:"abilities,omitempty"` // ability name -> level
 	Talents   []int          `json:"talents,omitempty"`   // chosen talent indexes 1-8 (1-2 = level 10 ... 7-8 = level 25)
 	Bought    map[string]int `json:"bought,omitempty"`    // item -> game clock (s) when first seen
@@ -139,6 +140,10 @@ func toState(p *gsiPayload, prev *State) State {
 			}
 		case slot == "neutral0":
 			s.Neutral = name
+		}
+		// The neutral enchantment: its own slot (neutral1) if Dota sends one; any enhancement_* item counts
+		if name != "" && (slot == "neutral1" || strings.HasPrefix(name, "enhancement_")) {
+			s.Enchant = name
 		}
 	}
 	// Remember when each item first appeared (only in a running game, same match)

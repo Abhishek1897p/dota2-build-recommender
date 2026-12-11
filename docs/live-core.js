@@ -66,7 +66,8 @@ function liveAdvice(s, T, pos) {
   // Only 6 main slots: when they are full and an item is still to come, name the held item players
   // least often keep to the end of the game (sell it, or move it to the backpack)
   const room = next ? makeRoom(s, T, hero, pos, next.item) : null;
-  return { hero, pos, clock: s.clock || 0, phase: s.phase || 'none', core, next, room, coreKnown: !!b };
+  return { hero, pos, clock: s.clock || 0, phase: s.phase || 'none', core, next, room, coreKnown: !!b,
+    talent: talentTip(s, T, hero, pos), neutral: neutralTip(s, T, hero, pos) };
 }
 
 // The main-slot item to sell or move to the backpack, or null while a slot is free.
@@ -81,6 +82,45 @@ function makeRoom(s, T, hero, pos, coming) {
   options.sort((a, b) => (kept.get(a) || 0) - (kept.get(b) || 0) || cost(a) - cost(b));
   const item = options[0];
   return item ? { item, kept: kept.has(item) ? kept.get(item) : null } : null;
+}
+
+// Talent to take at the next talent level, said one level early (level 9 -> the level 10 talent).
+// GSI talent indexes: 1-2 = level 10, 3-4 = 15, 5-6 = 20, 7-8 = 25. Best = higher win rate when both have
+// stats, else the one that has stats. Returns { tier, talent, wr } or null.
+const TALENT_TIERS = [10, 15, 20, 25];
+function bestTalent(rows) {
+  const known = rows.filter((r) => +r.games > 0 && r.win_rate !== '');
+  if (!known.length) return null;
+  return known.length > 1 ? known.sort((a, b) => +b.win_rate - +a.win_rate)[0] : known[0];
+}
+function talentTip(s, T, hero, pos) {
+  const lvl = s.level || 0, taken = new Set(s.talents || []);
+  const rows = (T.talents && T.talents.get(`${hero}|${pos}`)) || [];
+  for (const [i, tier] of TALENT_TIERS.entries()) {
+    if (taken.has(2 * i + 1) || taken.has(2 * i + 2)) continue;   // already picked this tier
+    if (lvl < tier - 1) return null;                              // not close yet
+    const best = bestTalent(rows.filter((r) => +r.tier === tier));
+    return best ? { tier, talent: best.talent, wr: +best.win_rate } : null;
+  }
+  return null;
+}
+
+// Neutral items: the tier unlocked by the clock (Valve: 0, 15, 30, 50 min), the best artifact and
+// enchantment for it (neutral table, lift vs the tier's other choices), and what the player holds.
+// rank: 'best' when the held artifact is the top one, else how much more the top one wins.
+const NEUTRAL_TIER_MIN = { 1: 0, 2: 15, 3: 30, 4: 50 };
+function neutralTip(s, T, hero, pos) {
+  if (!T.neutral) return null;
+  const min = (s.clock || 0) / 60;
+  const tier = Math.max(...Object.entries(NEUTRAL_TIER_MIN).filter(([, m]) => min >= m).map(([t]) => +t), 1);
+  const rows = [...(T.neutral.get(`${hero}|${pos}`) || []), ...(T.neutral.get(`${hero}|any`) || [])].filter((r) => +r.tier === tier);
+  const top = (kind) => rows.filter((r) => (r.kind === 'enchantment') === (kind === 'enchantment')).sort((a, b) => +b.lift_vs_tier - +a.lift_vs_tier)[0] || null;
+  const art = top('artifact'), ench = top('enchantment');
+  const name = (key) => (key && T.itemByKey ? T.itemByKey[key] || key : key || '');
+  const have = name(s.neutral), haveEnch = name(s.enchant);
+  const heldRow = rows.find((r) => r.item === have);
+  return { tier, artifact: art && +art.lift_vs_tier > 0 ? art.item : null, enchant: ench && +ench.lift_vs_tier > 0 ? ench.item : null,
+    have, haveEnch, rank: !have || !art ? null : have === art.item ? 'best' : heldRow ? +art.lift_vs_tier - +heldRow.lift_vs_tier : null };
 }
 
 // One line for the top of the Live card.
@@ -143,7 +183,18 @@ function spokenTips(prev, a, said) {
     if (n.state === 'late') once('late:' + n.item, `${n.item} is getting late.`);
     if (a.room) once('room:' + a.room.item, `Slots are full. Make room by selling ${a.room.item} or putting it in the backpack.`);
   }
+  const t = a.talent;
+  if (t) once('talent:' + t.tier, `Level ${t.tier} talent coming up: take ${t.talent}.`);
+  const nt = a.neutral;
+  if (nt && (nt.artifact || nt.enchant)) {
+    once('ntier:' + nt.tier, `Tier ${nt.tier} neutrals: ${[nt.artifact && `take ${nt.artifact}`, nt.enchant && `enchant with ${nt.enchant}`].filter(Boolean).join(', and ')}.`);
+  }
+  if (nt && nt.have && nt.rank !== null) {
+    once('nhave:' + nt.have, nt.rank === 'best' ? `${nt.have} is the best tier ${nt.tier} artifact for you.`
+      : `You took ${nt.have}. ${nt.artifact} wins about ${Math.max(1, Math.round(nt.rank * 100))} percent more.`);
+  }
+  if (nt && nt.haveEnch && nt.enchant && nt.haveEnch !== nt.enchant) once('nench:' + nt.haveEnch, `Enchantment ${nt.haveEnch}. ${nt.enchant} usually does better.`);
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips, makeRoom };
+if (typeof module !== 'undefined') module.exports = { defaultPos, liveAdvice, nextItemText, showUntil, gsiConfigText, spokenTips, makeRoom, talentTip, neutralTip };

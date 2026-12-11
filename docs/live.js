@@ -115,6 +115,7 @@
       <h2>${hero ? `<img src="${esc(heroImg(hero))}" alt="" style="width:56px;height:32px;border-radius:5px;vertical-align:middle;margin-right:8px">${esc(hero)}` : 'Waiting for your hero'}</h2>
       <p style="margin:0">${esc(PHASE[s.phase] || s.phase)}${s.phase === 'playing' || s.phase === 'postgame' ? ` · ${mmss(s.clock)}` : ''}${s.level ? ` · level ${s.level}` : ''} · ${s.kda.join('/')} · ${s.lh}/${s.dn} last hits · ${s.gpm} GPM</p>
       <div class="lvitems">${(s.items || []).filter(Boolean).map(item).join('')}${(s.backpack || []).filter(Boolean).map(item).join('')}</div>
+      ${s.neutral || s.enchant ? `<p class="muted" style="margin:4px 0 0;font-size:13px">Neutral: ${esc(D.itemByKey[s.neutral] || s.neutral || 'none')}${s.enchant ? ' · enchantment: ' + esc(D.itemByKey[s.enchant] || s.enchant) : ' · enchantment: not reported by Dota'}</p>` : ''}
       ${hero ? `<p style="margin:12px 0 0"><button class="chip" id="lvDraft" aria-pressed="true">Open ${esc(hero)} in Draft builds</button> <span class="muted" style="font-size:13px">next items and spoken tips are there</span></p>` : ''}
       </div>
       ${s.phase === 'postgame' && s.match_id ? `<div class="card"><h2>Game over</h2><p class="muted" style="font-size:13px">OpenDota was asked to parse this match; full timings usually appear in 5–10 minutes.</p>
@@ -131,6 +132,11 @@
     $('lcTitle').innerHTML = `Live game · <img src="${esc(heroImg(hero))}" alt="" style="width:42px;height:24px;border-radius:4px;vertical-align:middle;margin:0 4px">${esc(hero)} · pos ${esc(a.pos)}`;
     $('lcLine').textContent = `${PHASE[s.phase] || s.phase}${s.phase === 'playing' || s.phase === 'postgame' ? ' · ' + mmss(s.clock) : ''} · updated ${Math.max(0, Math.round((Date.now() - lv.last.t) / 1000))} s ago`;
     $('lcNext').textContent = nextItemText(a);
+    const t = a.talent, nt = a.neutral, extra = [];
+    if (t) extra.push(`<b>Level ${t.tier} talent:</b> take ${esc(t.talent)}`);
+    if (nt && (nt.artifact || nt.enchant)) extra.push(`<b>Tier ${nt.tier} neutral:</b> ${[nt.artifact && esc(nt.artifact), nt.enchant && 'enchant ' + esc(nt.enchant)].filter(Boolean).join(' + ')}` +
+      (nt.have ? ` <span class="muted">· you have ${esc(nt.have)}${nt.haveEnch ? ' + ' + esc(nt.haveEnch) : ''}${nt.rank === 'best' ? ' (best)' : ''}</span>` : ''));
+    $('lcExtra').innerHTML = extra.map((x) => `<div class="rvpoint" style="border:0;padding:3px 0">${x}</div>`).join('');
     const tag = (c) => (c.kind === 'late' ? ' <span class="muted" style="font-size:11px">late</span>' : c.kind === 'core' ? ' <span class="muted" style="font-size:11px">core</span>' : '');
     $('lcList').innerHTML = a.core.filter((c) => c.state !== 'dropped').map((c) => `<div class="rvpoint ${c.state}">${itemImg(c.item) ? `<img class="ic" src="${esc(itemImg(c.item))}" alt="" style="width:28px;height:20px;vertical-align:middle;margin-right:6px;border-radius:3px">` : ''}<b>${esc(c.item)}</b>${tag(c)} — ${c.state === 'done'
       ? `${c.into ? `built into ${esc(c.into)}` : 'bought'}${c.at != null ? ' at ' + mmss(c.at) : ''}${c.avg != null && c.at != null ? ` (pos ${a.pos} average ${Math.round(c.avg)} min)` : ''}`

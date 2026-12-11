@@ -102,7 +102,7 @@ test('GSI straight from Dota: trimmed like the helper, bought times kept, parse 
     player: { team_name: 'radiant', kills: 1, deaths: 0, assists: 2, last_hits: 30, denies: 4, gold: 600, gpm: 400, xpm: 450, steamid: '7656119', name: 'Someone' },
     hero: { name: 'npc_dota_hero_lion', level: 6, talent_1: true, ...heroExtra },
     abilities: { ability0: { name: 'lion_impale', level: 2 }, ability1: { name: 'special_bonus_unique_lion', level: 0 } },
-    items: { slot0: { name: 'item_magic_wand' }, slot1: { name: items }, slot6: { name: 'item_branches' }, neutral0: { name: 'empty' } },
+    items: { slot0: { name: 'item_magic_wand' }, slot1: { name: items }, slot6: { name: 'item_branches' }, neutral0: { name: 'item_imp_claw' }, neutral1: { name: 'item_enhancement_brawny' } },
   }) });
   assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty', 'wrong')).status, 403);
   assert.equal((await gsi(300, 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS', 'empty')).status, 200);
@@ -113,6 +113,7 @@ test('GSI straight from Dota: trimmed like the helper, bought times kept, parse 
   assert.equal(state.hero, 'npc_dota_hero_lion');
   assert.deepEqual(state.items, ['magic_wand', 'blink', '', '', '', '']);
   assert.deepEqual(state.backpack, ['branches', '', '']);
+  assert.deepEqual([state.neutral, state.enchant], ['imp_claw', 'enhancement_brawny']);
   assert.deepEqual(state.bought, { magic_wand: 300, branches: 300, blink: 600, aghanims_shard: 700 });
   assert.deepEqual(state.abilities, { lion_impale: 2 });
   assert.deepEqual(state.kda, [1, 0, 2]);

@@ -76,18 +76,10 @@ td .why{color:#c3cad2}
 .ic{width:36px;height:26px;border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:8px;background:#222b35}
 .tier{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;padding:6px 0;border-top:1px solid var(--line)}
 .tier>b{color:var(--gold2);align-self:center}
-.nchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.nk{font-size:11px;color:var(--muted);margin:0 0 4px}
-.nchip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:8px;border:1px solid var(--line2);font-size:13px;background:#1b232c}
-.nchip.best,.nbest td{background:#13261d}.nchip.best{border-color:#2f6b4f}
+.nbest td{background:#13261d}
 .nic{width:30px;height:22px;border-radius:4px;object-fit:cover;background:#222b35;display:inline-block;vertical-align:middle}.nic.sm{width:24px;height:18px}.nic.lg{width:52px;height:38px;border-radius:6px}
 .ntab{width:100%;border-collapse:collapse;font-size:13px}.ntab td,.ntab th{padding:4px 6px}.ntab .nhead td{padding-top:12px;border-top:1px solid var(--line)}.ntab .nsub td{font-size:11px;color:var(--muted);padding-top:6px}
 .nbar{width:30%}.nbar span{display:block;height:8px;border-radius:4px}.bup{background:#3fae7d}.bdn{background:#c9604f}
-.npicks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.npick{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2)}
-.nbig{display:flex;gap:8px;align-items:center;font-size:13px}.nbig .s{font-size:12px}.nothers{font-size:11px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nother{display:inline-flex;gap:3px;align-items:center;opacity:.8}
-.nrows{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.nrh{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px}
-.nrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:6px;row-gap:2px;align-items:center;font-size:12px;padding:3px 0}.nrow.on .nn{font-weight:600}.nrow .nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nline{grid-column:2/4;height:4px;background:#222b35;border-radius:2px;overflow:hidden}.nline span{display:block;height:4px;border-radius:2px}
-.ntier4{padding:10px 0;border-top:1px solid var(--line)}.nth{font-size:13px;margin-bottom:6px}.ntier4 .npicks{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .ntier{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}.ntier .lbl{font-size:13px}
 .nopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .topt{padding:8px 10px;border-radius:8px;background:#1b232c;border:1px solid var(--line2);font-size:13px}
@@ -229,8 +221,9 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
     <h2 id="lcTitle">Live game</h2>
     <p id="lcLine" class="muted" style="margin:-4px 0 8px;font-size:13px"></p>
     <h3 id="lcNext" style="margin:6px 0 4px;font-size:16px"></h3>
+    <div id="lcExtra" style="font-size:13px;margin:0 0 6px"></div>
     <div id="lcList"></div>
-    <p style="margin:12px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, when it is due and when you finish it; keeps the screen on during a game</span></p>
+    <p style="margin:12px 0 0;font-size:14px"><label><input type="checkbox" id="lvSpeak"> Spoken tips</label> <span class="muted" style="font-size:13px">says your next item, the talent to take one level early, and the best neutral and enchantment for each tier; keeps the screen on during a game</span></p>
     <p id="lcSwitch" style="margin:10px 0 0" hidden></p>
   </section>
 
@@ -263,8 +256,8 @@ html.app .phase{grid-template-columns:58px minmax(0,1fr);gap:8px} html.app .pt{w
       <div id="talents"></div>
     </section>
     <section class="card" id="neutralCard" hidden>
-      <h2>Neutral items · when offered, take the higher one<span class="pill cpill" id="confNeutral" hidden></span></h2>
-      <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier has two picks: an artifact (the ability) and an enchantment (the stats). Win rate change is against the other choices of the same tier for this hero, so late tiers are not favoured just because long games are won more. Enchantments show once enough games are sampled.</p>
+      <h2>Neutral items · take the top one offered<span class="pill cpill" id="confNeutral" hidden></span></h2>
+      <p class="muted" style="margin:-6px 0 12px;font-size:12px">Each tier: one artifact (the ability) and one enchantment (the stats). Best first. Win rate change is against the other choices of the same tier for this hero. Hover a line for details.</p>
       <div id="neutrals"></div>
     </section>
   </div>
@@ -517,53 +510,21 @@ function renderAll() {
   const neu = [...(D.neutral.get(`${hero}|${pos}`) || []), ...(D.neutral.get(`${hero}|any`) || [])];
   $('neutralCard').hidden = !neu.length;
   { const firsts = new Map(); for (const r of neu) if (!firsts.has(`${r.tier}|${r.kind}`)) firsts.set(`${r.tier}|${r.kind}`, r.confidence); setConf('confNeutral', weakest([...firsts.values()])); }
-  // Neutral layouts to compare: ?nv=1 chips, ?nv=2 table, ?nv=3 best pick, ?nv=4 best pick + bars; anything else = the cards.
-  // ?nvdemo=1 adds sample enchantment numbers (marked) so the look can be judged before real data exists.
-  const NV = new URLSearchParams(location.search).get('nv') || '';
+  // Neutral items: per tier, artifacts then enchantments, best first, each with a win-rate bar.
   const TIER_MIN = { 1: 0, 2: 15, 3: 30, 4: 50 };
-  let neuRows = neu;
-  if (new URLSearchParams(location.search).get('nvdemo') === '1' && !neu.some((r) => r.kind === 'enchantment')) {
-    const names = ['Brawny', 'Tough', 'Alert', 'Mystical', 'Quickened', 'Vital', 'Nimble', 'Keen-eyed', 'Fierce', 'Thick'];
-    neuRows = [...neu, ...[...new Set(neu.map((r) => r.tier))].flatMap((t, ti) => [0, 1, 2].map((j) => ({ tier: t, kind: 'enchantment', item: names[(ti * 3 + j) % names.length],
-      win_rate: 0.5 + (1 - j) * 0.012, lift_vs_tier: (1 - j) * 0.011, share_in_tier: [0.45, 0.33, 0.22][j], confidence: 'sample' })))];
-  }
   const byTier = new Map();
-  for (const r of neuRows) { const t = r.tier || '?'; if (!byTier.has(t)) byTier.set(t, { artifact: [], enchantment: [] }); byTier.get(t)[r.kind === 'enchantment' ? 'enchantment' : 'artifact'].push(r); }
+  for (const r of neu) { const t = r.tier || '?'; if (!byTier.has(t)) byTier.set(t, { artifact: [], enchantment: [] }); byTier.get(t)[r.kind === 'enchantment' ? 'enchantment' : 'artifact'].push(r); }
   const tiersSorted = [...byTier].sort(([a], [b]) => String(a).localeCompare(String(b)));
   const lift = (r) => `<span class="${+r.lift_vs_tier >= 0 ? 'up' : 'down'}">${signed(+r.lift_vs_tier)}</span>`;
   const tipOf = (r) => `${r.item}: wins ${pct(+r.win_rate)}, ${signed(+r.lift_vs_tier)} vs the other choices of this tier, taken ${pct(+r.share_in_tier, 0)}, confidence ${r.confidence}${r.kind === 'enchantment' ? ' (all positions)' : ''}`;
-  const nimg = (r, cls = 'nic') => { const u = itemImg(r.item); return u ? `<img class="${cls}" src="${esc(u)}" alt="">` : `<span class="${cls}"></span>`; };
-  const tierHead = (t) => `<div class="pl">Tier ${esc(t)}<span>${TIER_MIN[t] != null ? TIER_MIN[t] + ' min' : ''}</span></div>`;
-  const none = '<span class="muted" style="font-size:12px">Not enough games yet</span>';
-  let html;
-  if (NV === '1') {   // chips: artifact row + enchantment row, small icons, best one green
-    const chips = (rows) => rows.length ? rows.slice(0, 4).map((r, i) => `<span class="nchip${i === 0 && +r.lift_vs_tier > 0 ? ' best' : ''}" title="${esc(tipOf(r))}">${nimg(r)}${esc(r.item)} ${lift(r)}</span>`).join('') : none;
-    html = tiersSorted.map(([t, g]) => `<div class="phase">${tierHead(t)}<div><div class="nk">Artifact</div><div class="nchips">${chips(g.artifact)}</div><div class="nk">Enchantment</div><div class="nchips">${chips(g.enchantment)}</div></div></div>`).join('');
-  } else if (NV === '2') {   // table: one line per option with a bar for the win-rate change
-    const max = Math.max(0.01, ...neuRows.map((r) => Math.abs(+r.lift_vs_tier)));
-    const line = (r, i) => `<tr title="${esc(tipOf(r))}"${i === 0 && +r.lift_vs_tier > 0 ? ' class="nbest"' : ''}><td>${nimg(r)}</td><td>${esc(r.item)}</td><td class="nbar"><span style="width:${Math.round(Math.abs(+r.lift_vs_tier) / max * 100)}%" class="${+r.lift_vs_tier >= 0 ? 'bup' : 'bdn'}"></span></td><td class="num">${lift(r)}</td><td class="num muted">${pct(+r.share_in_tier, 0)}</td></tr>`;
-    const block = (name, rows) => `<tr class="nsub"><td colspan="5">${name}</td></tr>` + (rows.length ? rows.slice(0, 4).map(line).join('') : `<tr><td colspan="5">${none}</td></tr>`);
-    html = `<table class="ntab"><thead><tr><th></th><th>Option</th><th>Win rate change</th><th></th><th class="num">Taken</th></tr></thead>${tiersSorted.map(([t, g]) =>
-      `<tbody><tr class="nhead"><td colspan="5"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? TIER_MIN[t] + ' min' : ''}</span></td></tr>${block('Artifact', g.artifact)}${block('Enchantment', g.enchantment)}</tbody>`).join('')}</table>`;
-  } else if (NV === '3') {   // best pick: the combo to take per tier, others as small faded icons
-    const best = (rows) => rows.find((r) => +r.lift_vs_tier > 0) || null;
-    const others = (rows, b) => rows.filter((r) => r !== b).slice(0, 4).map((r) => `<span class="nother" title="${esc(tipOf(r))}">${nimg(r, 'nic sm')}${lift(r)}</span>`).join('');
-    const pickBox = (label, rows) => { const b = best(rows);
-      return `<div class="npick"><div class="nk">${label}</div>${b ? `<div class="nbig" title="${esc(tipOf(b))}">${nimg(b, 'nic lg')}<div><b>${esc(b.item)}</b><div class="s">${lift(b)} vs others</div></div></div>` : `<div class="s muted" style="padding:6px 0">${rows.length ? 'No clear winner' : 'Not enough games yet'}</div>`}<div class="nothers">${rows.length ? 'Other options: ' + others(rows, b) : ''}</div></div>`; };
-    html = tiersSorted.map(([t, g]) => `<div class="phase">${tierHead(t)}<div class="npicks">${pickBox('Artifact', g.artifact)}${pickBox('Enchantment', g.enchantment)}</div></div>`).join('');
-  } else if (NV === '4') {   // best pick on top, every option below it with a win-rate bar (3 + 2)
-    const max = Math.max(0.01, ...neuRows.map((r) => Math.abs(+r.lift_vs_tier)));
-    const best = (rows) => rows.find((r) => +r.lift_vs_tier > 0) || null;
-    const bar = (r, b) => `<div class="nrow${r === b ? ' on' : ''}" title="${esc(tipOf(r))}">${nimg(r, 'nic sm')}<span class="nn">${esc(r.item)}</span>${lift(r)}<span class="nline"><span style="width:${Math.max(4, Math.round(Math.abs(+r.lift_vs_tier) / max * 100))}%" class="${+r.lift_vs_tier >= 0 ? 'bup' : 'bdn'}"></span></span></div>`;
-    const box = (label, rows) => { const b = best(rows);
-      return `<div class="npick"><div class="nk">${label}</div>${b ? `<div class="nbig" title="${esc(tipOf(b))}">${nimg(b, 'nic lg')}<div><b>Take ${esc(b.item)}</b><div class="s">${lift(b)} vs the others</div></div></div>` : `<div class="s muted" style="padding:6px 0">${rows.length ? 'No clear winner' : 'Not enough games yet'}</div>`}${rows.length ? `<div class="nrows"><div class="nrh"><span>All options</span><span>win rate change</span></div>${rows.slice(0, 4).map((r) => bar(r, b)).join('')}</div>` : ''}</div>`; };
-    html = tiersSorted.map(([t, g]) => `<div class="ntier4"><div class="nth"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? 'from ' + TIER_MIN[t] + ' min' : ''}</span></div><div class="npicks">${box('Artifact', g.artifact)}${box('Enchantment', g.enchantment)}</div></div>`).join('');
-  } else {
-    html = tiersSorted.flatMap(([t, g]) => [['artifact', g.artifact], ['enchantment', g.enchantment]].filter(([, rows]) => rows.length).map(([kind, rows]) =>
-      `<div class="ntier"><div class="lbl"><b>Tier ${esc(t)}</b><div class="muted" style="font-size:12px">${kind === 'enchantment' ? 'Enchantments<br>all positions' : 'Artifacts'}</div></div><div class="nopts">${rows.slice(0, 4).map((r, i) =>
-        `<div class="topt${i === 0 && +r.lift_vs_tier > 0 ? ' best' : ''}"><div>${esc(r.item)}</div><div class="s">wins ${pct(+r.win_rate)} · ${lift(r)} vs tier · taken ${pct(+r.share_in_tier, 0)} · ${esc(r.confidence)}</div></div>`).join('')}</div></div>`)).join('');
-  }
-  $('neutrals').innerHTML = (neuRows !== neu ? '<p class="muted" style="font-size:12px;margin:0 0 6px">Preview: enchantment numbers here are samples, not real data.</p>' : '') + html;
+  const nimg = (r) => { const u = itemImg(r.item); return u ? `<img class="nic" src="${esc(u)}" alt="">` : '<span class="nic"></span>'; };
+  const max = Math.max(0.01, ...neu.map((r) => Math.abs(+r.lift_vs_tier)));
+  const line = (r, i) => `<tr title="${esc(tipOf(r))}"${i === 0 && +r.lift_vs_tier > 0 ? ' class="nbest"' : ''}><td>${nimg(r)}</td><td>${esc(r.item)}</td><td class="nbar"><span style="width:${Math.max(3, Math.round(Math.abs(+r.lift_vs_tier) / max * 100))}%" class="${+r.lift_vs_tier >= 0 ? 'bup' : 'bdn'}"></span></td><td class="num">${lift(r)}</td><td class="num muted">${pct(+r.share_in_tier, 0)}</td></tr>`;
+  const block = (name, rows) => `<tr class="nsub"><td colspan="5">${name}</td></tr>` + (rows.length
+    ? rows.slice().sort((x, y) => +y.lift_vs_tier - +x.lift_vs_tier).slice(0, 5).map(line).join('')
+    : '<tr><td colspan="5" class="muted" style="font-size:12px">Not enough games yet</td></tr>');
+  $('neutrals').innerHTML = `<table class="ntab"><thead><tr><th></th><th>Option</th><th>Win rate change</th><th></th><th class="num">Taken</th></tr></thead>${tiersSorted.map(([t, g]) =>
+    `<tbody><tr class="nhead"><td colspan="5"><b>Tier ${esc(t)}</b> <span class="muted">${TIER_MIN[t] != null ? 'from ' + TIER_MIN[t] + ' min' : ''}</span></td></tr>${block('Artifact', g.artifact)}${block('Enchantment <span class="muted">(all positions)</span>', g.enchantment)}</tbody>`).join('')}</table>`;
 
   // Skills and talents
   // Draft lift for skills/talents: sum over picks of (choice win rate - other choices), exact pick else "any"
@@ -715,7 +676,7 @@ load().catch((e) => { $('status').textContent = 'Could not load the data. Refres
 <script src="photo.js?v=5"></script>
 <script src="review-core.js?v=7"></script>
 <script src="review.js?v=12"></script>
-<script src="live-core.js?v=6"></script>
-<script src="live.js?v=9"></script>
+<script src="live-core.js?v=7"></script>
+<script src="live.js?v=10"></script>
 </body>
 </html>

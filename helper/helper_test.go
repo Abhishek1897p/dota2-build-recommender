@@ -87,6 +87,14 @@ func TestUsedUpShardAndBlessingCountAsBought(t *testing.T) {
 	}
 }
 
+func TestNeutralEnchantmentIsKept(t *testing.T) {
+	p := samplePayload(t)
+	p.Items["neutral1"] = map[string]any{"name": "item_enhancement_brawny"}
+	if s := toState(&p, nil); s.Enchant != "enhancement_brawny" {
+		t.Fatalf("enchant: %q", s.Enchant)
+	}
+}
+
 func TestShouldSendOnlyOnRealChangesOrOncePerMinute(t *testing.T) {
 	p := samplePayload(t)
 	a := toState(&p, nil)

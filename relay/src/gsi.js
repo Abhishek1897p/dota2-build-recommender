@@ -38,6 +38,8 @@ export function toState(p, prev) {
     const m = slot.match(/^slot(\d+)$/);
     if (m) { const i = +m[1]; if (i < 6) s.items[i] = itemName(it); else if (i < 9) s.backpack[i - 6] = itemName(it); }
     else if (slot === 'neutral0' && itemName(it)) s.neutral = itemName(it);
+    // The neutral enchantment: its own slot (neutral1) if Dota sends one; any enhancement_* item counts
+    if ((slot === 'neutral1' || itemName(it).startsWith('enhancement_')) && itemName(it)) s.enchant = itemName(it);
   }
   // When each item first appeared (only in a running game, same match)
   const bought = prev && prev.match_id === s.match_id && prev.bought ? { ...prev.bought } : {};

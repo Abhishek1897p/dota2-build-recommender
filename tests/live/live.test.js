@@ -122,6 +122,32 @@ test('slots full: the held item players least often keep is the one to make room
   assert.equal(vm.runInContext('makeRoom', ctx)(state, T2, 'Lion', '4', 'Aether Lens'), null);   // a slot is free
 });
 
+test('talent: said one level early, best win rate, skipped once picked', () => {
+  const rows = [{ hero: 'Lion', pos: '4', tier: '10', talent: 'A', games: '100', win_rate: '0.52' }, { hero: 'Lion', pos: '4', tier: '10', talent: 'B', games: '100', win_rate: '0.55' },
+    { hero: 'Lion', pos: '4', tier: '15', talent: 'C', games: '0', win_rate: '' }, { hero: 'Lion', pos: '4', tier: '15', talent: 'D', games: '50', win_rate: '0.5' }];
+  const T2 = { ...T, talents: new Map([['Lion|4', rows]]) };
+  const tip = vm.runInContext('talentTip', ctx);
+  assert.equal(tip({ level: 8 }, T2, 'Lion', '4'), null);
+  assert.equal(tip({ level: 9 }, T2, 'Lion', '4').talent, 'B');
+  assert.equal(tip({ level: 14, talents: [2] }, T2, 'Lion', '4').talent, 'D');   // 10 done; 15 only D has stats
+  assert.equal(tip({ level: 12, talents: [1] }, T2, 'Lion', '4'), null);         // 10 done, 15 not close yet
+  const said = new Set();
+  const a = { phase: 'playing', core: [], next: null, talent: { tier: 10, talent: 'B' }, neutral: null };
+  assert.deepEqual([...vm.runInContext('spokenTips', ctx)(null, a, said)], ['Level 10 talent coming up: take B.']);
+  assert.equal(vm.runInContext('spokenTips', ctx)(null, a, said).length, 0);     // once
+});
+
+test('neutral: best per tier by clock, and how the held one compares', () => {
+  const rows = [{ hero: 'Lion', pos: '4', tier: '2', kind: 'artifact', item: 'Imp Claw', lift_vs_tier: '0.04' }, { hero: 'Lion', pos: '4', tier: '2', kind: 'artifact', item: 'Safety Bubble', lift_vs_tier: '-0.02' },
+    { hero: 'Lion', pos: 'any', tier: '2', kind: 'enchantment', item: 'Nimble', lift_vs_tier: '0.02' }];
+  const T2 = { ...T, neutral: new Map([['Lion|4', rows.slice(0, 2)], ['Lion|any', rows.slice(2)]]), itemByKey: { ...T.itemByKey, safety_bubble: 'Safety Bubble', enhancement_nimble: 'Nimble' } };
+  const nt = vm.runInContext('neutralTip', ctx)({ clock: 16 * 60, neutral: 'safety_bubble', enchant: 'enhancement_nimble' }, T2, 'Lion', '4');
+  assert.equal(nt.tier, 2); assert.equal(nt.artifact, 'Imp Claw'); assert.equal(nt.enchant, 'Nimble');
+  assert.equal(nt.have, 'Safety Bubble'); assert.ok(Math.abs(nt.rank - 0.06) < 1e-9);
+  const lines = [...vm.runInContext('spokenTips', ctx)(null, { phase: 'playing', core: [], next: null, talent: null, neutral: nt }, new Set())];
+  assert.deepEqual(lines, ['Tier 2 neutrals: take Imp Claw, and enchant with Nimble.', 'You took Safety Bubble. Imp Claw wins about 6 percent more.']);
+});
+
 test('GSI config file points Dota at the relay once a minute with the key', () => {
   const t = vm.runInContext('gsiConfigText', ctx)('https://relay.example', 'ABCD2345', 'k3y');
   assert.match(t, /"uri"\s+"https:\/\/relay\.example\/gsi\/ABCD2345"/);
