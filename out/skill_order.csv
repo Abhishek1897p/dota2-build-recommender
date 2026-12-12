@@ -1,0 +1,253 @@
+hero,pos,games,order
+Anti-Mage,1,35,Mana Break > Blink > Mana Break > Counterspell > Mana Break > Mana Void > Blink > Blink > Blink > Mana Break
+Axe,3,55,Battle Hunger > Counter Helix > Counter Helix > Berserker's Call > Counter Helix > Culling Blade > Counter Helix > Berserker's Call > Berserker's Call > Berserker's Call
+Bane,5,6,Brain Sap > Nightmare > Brain Sap > Nightmare > Brain Sap > Fiend's Grip > Brain Sap > Nightmare > Nightmare > Enfeeble
+Bloodseeker,1,5,Blood Rite > Thirst > Blood Rite > Bloodrage > Blood Rite > Rupture > Blood Rite > Bloodrage > Bloodrage > Bloodrage
+Crystal Maiden,5,13,Frostbite > Arcane Aura > Frostbite > Crystal Nova > Frostbite > Freezing Field > Frostbite > Arcane Aura > Arcane Aura > Arcane Aura
+Drow Ranger,1,27,Frost Arrows > Multishot > Frost Arrows > Gust > Multishot > Marksmanship > Multishot > Multishot > Frost Arrows > Frost Arrows
+Earthshaker,2,30,Enchant Totem > Aftershock > Aftershock > Fissure > Aftershock > Echo Slam > Aftershock > Enchant Totem > Enchant Totem > Enchant Totem
+Earthshaker,3,5,Fissure > Enchant Totem > Aftershock > Aftershock > Aftershock > Echo Slam > Aftershock > Enchant Totem > Enchant Totem > Enchant Totem
+Earthshaker,4,42,Fissure > Enchant Totem > Aftershock > Fissure > Fissure > Echo Slam > Fissure > Aftershock > Aftershock > Aftershock
+Earthshaker,5,8,Fissure > Enchant Totem > Aftershock > Fissure > Fissure > Echo Slam > Fissure > Aftershock > Aftershock > Aftershock
+Juggernaut,1,27,Blade Fury > Healing Ward > Blade Fury > Blade Dance > Blade Fury > Omnislash > Blade Fury > Blade Dance > Blade Dance > Blade Dance
+Mirana,4,21,Sacred Arrow > Leap > Starstorm > Starstorm > Starstorm > Moonlight Shadow > Starstorm > Sacred Arrow > Sacred Arrow > Sacred Arrow
+Mirana,5,8,Sacred Arrow > Leap > Starstorm > Starstorm > Starstorm > Moonlight Shadow > Starstorm > Sacred Arrow > Sacred Arrow > Sacred Arrow
+Morphling,1,8,Attribute Shift (Agility Gain) > Waveform > Waveform > Attribute Shift (Agility Gain) > Waveform > Adaptive Strike > Waveform > Adaptive Strike > Adaptive Strike > Adaptive Strike
+Shadow Fiend,1,5,Shadowraze > Presence of the Dark Lord > Shadowraze > Presence of the Dark Lord > Shadowraze > Requiem of Souls > Shadowraze > Presence of the Dark Lord > Presence of the Dark Lord > Feast of Souls
+Shadow Fiend,2,26,Shadowraze > Presence of the Dark Lord > Shadowraze > Presence of the Dark Lord > Shadowraze > Requiem of Souls > Shadowraze > Presence of the Dark Lord > Presence of the Dark Lord > Feast of Souls
+Phantom Lancer,1,51,Spirit Lance > Doppelganger > Spirit Lance > Phantom Rush > Spirit Lance > Juxtapose > Spirit Lance > Phantom Rush > Phantom Rush > Phantom Rush
+Puck,2,86,Illusory Orb > Phase Shift > Illusory Orb > Waning Rift > Illusory Orb > Dream Coil > Illusory Orb > Waning Rift > Waning Rift > Waning Rift
+Pudge,2,29,Meat Hook > Rot > Rot > Meat Shield > Rot > Dismember > Rot > Meat Shield > Meat Shield > Meat Shield
+Pudge,3,57,Meat Hook > Rot > Rot > Meat Shield > Rot > Dismember > Rot > Meat Shield > Meat Shield > Meat Shield
+Pudge,4,36,Meat Hook > Rot > Rot > Meat Shield > Rot > Dismember > Rot > Meat Shield > Meat Shield > Meat Shield
+Pudge,5,28,Meat Hook > Rot > Rot > Meat Shield > Rot > Dismember > Rot > Meat Shield > Meat Shield > Meat Shield
+Razor,3,6,Static Link > Plasma Field > Static Link > Plasma Field > Plasma Field > Eye of the Storm > Plasma Field > Storm Surge > Storm Surge > Storm Surge
+Sand King,2,38,Sand Storm > Stinger > Sand Storm > Burrowstrike > Sand Storm > Epicenter > Sand Storm > Burrowstrike > Burrowstrike > Burrowstrike
+Sand King,3,25,Sand Storm > Burrowstrike > Sand Storm > Stinger > Sand Storm > Epicenter > Sand Storm > Burrowstrike > Burrowstrike > Burrowstrike
+Storm Spirit,2,60,Static Remnant > Overload > Static Remnant > Electric Vortex > Static Remnant > Ball Lightning > Static Remnant > Overload > Overload > Overload
+Sven,1,47,Storm Hammer > Warcry > Great Cleave > Great Cleave > Great Cleave > God's Strength > Great Cleave > Storm Hammer > Storm Hammer > Storm Hammer
+Tiny,1,5,Tree Grab > Avalanche > Tree Grab > Avalanche > Tree Grab > Grow > Tree Grab > Avalanche > Avalanche > Toss
+Tiny,2,33,Tree Grab > Avalanche > Avalanche > Toss > Avalanche > Grow > Avalanche > Toss > Toss > Toss
+Tiny,4,6,Avalanche > Toss > Toss > Avalanche > Toss > Grow > Toss > Avalanche > Avalanche > Tree Grab
+Vengeful Spirit,1,12,Magic Missile > Wave of Terror > Wave of Terror > Vengeance Aura > Wave of Terror > Nether Swap > Wave of Terror > Vengeance Aura > Vengeance Aura > Vengeance Aura
+Vengeful Spirit,3,5,Magic Missile > Wave of Terror > Wave of Terror > Vengeance Aura > Wave of Terror > Nether Swap > Wave of Terror > Vengeance Aura > Vengeance Aura > Vengeance Aura
+Vengeful Spirit,4,14,Magic Missile > Wave of Terror > Magic Missile > Wave of Terror > Magic Missile > Nether Swap > Magic Missile > Wave of Terror > Wave of Terror > Vengeance Aura
+Vengeful Spirit,5,20,Magic Missile > Wave of Terror > Magic Missile > Wave of Terror > Magic Missile > Nether Swap > Magic Missile > Wave of Terror > Wave of Terror > Vengeance Aura
+Windranger,1,60,Powershot > Windrun > Powershot > Shackleshot > Powershot > Focus Fire > Powershot > Windrun > Windrun > Windrun
+Windranger,2,22,Powershot > Windrun > Powershot > Shackleshot > Powershot > Focus Fire > Powershot > Windrun > Windrun > Windrun
+Windranger,3,32,Powershot > Windrun > Powershot > Shackleshot > Powershot > Focus Fire > Powershot > Windrun > Windrun > Windrun
+Windranger,4,102,Powershot > Windrun > Powershot > Shackleshot > Powershot > Focus Fire > Powershot > Windrun > Windrun > Windrun
+Windranger,5,19,Powershot > Windrun > Powershot > Shackleshot > Powershot > Focus Fire > Powershot > Windrun > Windrun > Windrun
+Zeus,2,13,Arc Lightning > Heavenly Jump > Arc Lightning > Lightning Bolt > Arc Lightning > Thundergod's Wrath > Arc Lightning > Lightning Bolt > Lightning Bolt > Lightning Bolt
+Zeus,4,30,Lightning Bolt > Heavenly Jump > Lightning Bolt > Arc Lightning > Lightning Bolt > Thundergod's Wrath > Lightning Bolt > Arc Lightning > Arc Lightning > Arc Lightning
+Zeus,5,26,Lightning Bolt > Heavenly Jump > Lightning Bolt > Arc Lightning > Lightning Bolt > Thundergod's Wrath > Lightning Bolt > Arc Lightning > Arc Lightning > Arc Lightning
+Kunkka,2,20,Tidebringer > Torrent > Tidebringer > X Marks the Spot > Tidebringer > Ghostship > Tidebringer > X Marks the Spot > X Marks the Spot > X Marks the Spot
+Kunkka,3,31,Tidebringer > Torrent > Tidebringer > X Marks the Spot > Tidebringer > Ghostship > Tidebringer > X Marks the Spot > X Marks the Spot > X Marks the Spot
+Lina,2,10,Dragon Slave > Fiery Soul > Dragon Slave > Fiery Soul > Dragon Slave > Laguna Blade > Dragon Slave > Light Strike Array > Fiery Soul > Fiery Soul
+Lion,4,23,Earth Spike > Mana Drain > Earth Spike > Hex > Earth Spike > Finger of Death > Earth Spike > Mana Drain > Mana Drain > Mana Drain
+Lion,5,21,Earth Spike > Mana Drain > Earth Spike > Hex > Earth Spike > Finger of Death > Earth Spike > Mana Drain > Mana Drain > Mana Drain
+Shadow Shaman,4,13,Shackles > Ether Shock > Shackles > Hex > Shackles > Mass Serpent Ward > Shackles > Hex > Hex > Hex
+Shadow Shaman,5,23,Shackles > Ether Shock > Shackles > Hex > Shackles > Mass Serpent Ward > Shackles > Hex > Hex > Hex
+Slardar,2,5,Slithereen Crush > Bash of the Deep > Slithereen Crush > Guardian Sprint > Slithereen Crush > Corrosive Haze > Slithereen Crush > Guardian Sprint > Guardian Sprint > Guardian Sprint
+Slardar,3,12,Slithereen Crush > Bash of the Deep > Slithereen Crush > Guardian Sprint > Slithereen Crush > Corrosive Haze > Slithereen Crush > Bash of the Deep > Bash of the Deep > Bash of the Deep
+Tidehunter,3,17,Gush > Anchor Smash > Anchor Smash > Kraken Shell > Anchor Smash > Ravage > Anchor Smash > Kraken Shell > Kraken Shell > Kraken Shell
+Witch Doctor,4,15,Maledict > Paralyzing Cask > Maledict > Voodoo Restoration > Maledict > Death Ward > Maledict > Paralyzing Cask > Paralyzing Cask > Paralyzing Cask
+Witch Doctor,5,30,Maledict > Paralyzing Cask > Maledict > Voodoo Restoration > Maledict > Death Ward > Maledict > Voodoo Restoration > Voodoo Restoration > Voodoo Restoration
+Lich,4,26,Frost Blast > Sinister Gaze > Frost Blast > Frost Shield > Frost Blast > Chain Frost > Frost Blast > Frost Shield > Frost Shield > Frost Shield
+Lich,5,93,Frost Blast > Sinister Gaze > Frost Blast > Frost Shield > Frost Blast > Chain Frost > Frost Blast > Frost Shield > Frost Shield > Frost Shield
+Riki,1,47,Blink Strike > Tricks of the Trade > Blink Strike > Smoke Screen > Blink Strike > Cloak and Dagger > Blink Strike > Tricks of the Trade > Tricks of the Trade > Tricks of the Trade
+Riki,2,23,Blink Strike > Tricks of the Trade > Blink Strike > Smoke Screen > Blink Strike > Cloak and Dagger > Blink Strike > Tricks of the Trade > Tricks of the Trade > Tricks of the Trade
+Riki,3,7,Blink Strike > Tricks of the Trade > Blink Strike > Smoke Screen > Blink Strike > Cloak and Dagger > Blink Strike > Tricks of the Trade > Tricks of the Trade > Tricks of the Trade
+Riki,4,5,Blink Strike > Tricks of the Trade > Blink Strike > Smoke Screen > Blink Strike > Cloak and Dagger > Blink Strike > Tricks of the Trade > Tricks of the Trade > Tricks of the Trade
+Enigma,2,7,Demonic Summoning > Malefice > Demonic Summoning > Malefice > Demonic Summoning > Black Hole > Demonic Summoning > Malefice > Malefice > Midnight Pulse
+Enigma,3,23,Demonic Summoning > Malefice > Demonic Summoning > Malefice > Demonic Summoning > Black Hole > Demonic Summoning > Malefice > Malefice > Midnight Pulse
+Enigma,4,5,Demonic Summoning > Malefice > Demonic Summoning > Malefice > Demonic Summoning > Black Hole > Demonic Summoning > Malefice > Malefice > Midnight Pulse
+Tinker,2,14,Laser > March of the Machines > March of the Machines > Deploy Turrets > March of the Machines > Rearm > March of the Machines > Laser > Laser > Laser
+Sniper,2,15,Shrapnel > Headshot > Shrapnel > Take Aim > Shrapnel > Assassinate > Shrapnel > Headshot > Headshot > Headshot
+Necrophos,1,15,Death Pulse > Heartstopper Aura > Death Pulse > Ghost Shroud > Death Pulse > Reaper's Scythe > Death Pulse > Heartstopper Aura > Heartstopper Aura > Heartstopper Aura
+Necrophos,2,19,Death Pulse > Heartstopper Aura > Death Pulse > Ghost Shroud > Death Pulse > Reaper's Scythe > Death Pulse > Heartstopper Aura > Heartstopper Aura > Heartstopper Aura
+Necrophos,3,26,Death Pulse > Heartstopper Aura > Death Pulse > Ghost Shroud > Death Pulse > Reaper's Scythe > Death Pulse > Heartstopper Aura > Heartstopper Aura > Heartstopper Aura
+Warlock,4,7,Shadow Word > Fatal Bonds > Shadow Word > Fatal Bonds > Shadow Word > Chaotic Offering > Shadow Word > Fatal Bonds > Fatal Bonds > Upheaval
+Warlock,5,34,Shadow Word > Fatal Bonds > Shadow Word > Fatal Bonds > Shadow Word > Chaotic Offering > Shadow Word > Fatal Bonds > Fatal Bonds > Upheaval
+Beastmaster,2,10,Summon Razorback > Wild Axes > Summon Razorback > Wild Axes > Wild Axes > Primal Roar > Wild Axes > Summon Razorback > Summon Razorback > Summon Razorback
+Beastmaster,3,36,Summon Razorback > Wild Axes > Summon Razorback > Wild Axes > Wild Axes > Primal Roar > Wild Axes > Summon Razorback > Summon Razorback > Summon Razorback
+Beastmaster,4,7,Summon Razorback > Wild Axes > Summon Razorback > Wild Axes > Summon Razorback > Primal Roar > Summon Razorback > Wild Axes > Wild Axes > Summon Razorback
+Queen of Pain,2,37,Scream Of Pain > Blink > Scream Of Pain > Blink > Scream Of Pain > Sonic Wave > Scream Of Pain > Blink > Blink > Shadow Strike
+Queen of Pain,4,5,Shadow Strike > Blink > Shadow Strike > Blink > Shadow Strike > Sonic Wave > Shadow Strike > Blink > Blink > Scream Of Pain
+Venomancer,4,5,Venomous Gale > Plague Ward > Plague Ward > Snakebite > Plague Ward > Noxious Plague > Plague Ward > Venomous Gale > Venomous Gale > Venomous Gale
+Faceless Void,1,47,Time Walk > Time Dilation > Time Lock > Time Walk > Time Walk > Chronosphere > Time Walk > Time Lock > Time Lock > Time Lock
+Wraith King,1,22,Wraithfire Blast > Bone Guard > Bone Guard > Mortal Strike > Bone Guard > Reincarnation > Bone Guard > Mortal Strike > Mortal Strike > Mortal Strike
+Wraith King,3,16,Wraithfire Blast > Bone Guard > Bone Guard > Mortal Strike > Bone Guard > Reincarnation > Bone Guard > Mortal Strike > Mortal Strike > Mortal Strike
+Death Prophet,2,10,Crypt Swarm > Spirit Siphon > Spirit Siphon > Crypt Swarm > Spirit Siphon > Exorcism > Spirit Siphon > Crypt Swarm > Crypt Swarm > Silence
+Phantom Assassin,1,43,Stifling Dagger > Phantom Strike > Stifling Dagger > Phantom Strike > Stifling Dagger > Coup de Grace > Stifling Dagger > Phantom Strike > Phantom Strike > Immaterial
+Phantom Assassin,2,5,Stifling Dagger > Phantom Strike > Stifling Dagger > Phantom Strike > Stifling Dagger > Coup de Grace > Stifling Dagger > Phantom Strike > Phantom Strike > Immaterial
+Pugna,4,7,Nether Blast > Nether Ward > Nether Blast > Decrepify > Nether Blast > Life Drain > Nether Blast > Nether Ward > Nether Ward > Nether Ward
+Pugna,5,16,Nether Blast > Nether Ward > Nether Blast > Decrepify > Nether Blast > Life Drain > Nether Blast > Nether Ward > Nether Ward > Nether Ward
+Templar Assassin,1,8,Meld > Psi Blades > Meld > Psi Blades > Meld > Psionic Trap > Meld > Psi Blades > Psi Blades > Refraction
+Viper,2,7,Poison Attack > Corrosive Skin > Poison Attack > Corrosive Skin > Poison Attack > Viper Strike > Poison Attack > Nethertoxin > Nethertoxin > Nethertoxin
+Viper,3,5,Poison Attack > Corrosive Skin > Poison Attack > Corrosive Skin > Poison Attack > Viper Strike > Poison Attack > Nethertoxin > Nethertoxin > Nethertoxin
+Luna,1,24,Lucent Beam > Moon Glaives > Lucent Beam > Moon Glaives > Lucent Beam > Eclipse > Lucent Beam > Moon Glaives > Moon Glaives > Lunar Orbit
+Dragon Knight,1,12,Dragon Tail > Breathe Fire > Breathe Fire > Wyrm's Wrath > Breathe Fire > Elder Dragon Form > Breathe Fire > Wyrm's Wrath > Wyrm's Wrath > Wyrm's Wrath
+Dragon Knight,2,16,Breathe Fire > Wyrm's Wrath > Breathe Fire > Dragon Tail > Breathe Fire > Elder Dragon Form > Breathe Fire > Wyrm's Wrath > Wyrm's Wrath > Wyrm's Wrath
+Dragon Knight,3,18,Breathe Fire > Dragon Tail > Breathe Fire > Wyrm's Wrath > Breathe Fire > Elder Dragon Form > Breathe Fire > Wyrm's Wrath > Wyrm's Wrath > Wyrm's Wrath
+Dazzle,4,12,Poison Touch > Shadow Wave > Poison Touch > Shallow Grave > Poison Touch > Nothl Projection > Poison Touch > Shadow Wave > Shadow Wave > Shadow Wave
+Dazzle,5,89,Poison Touch > Shadow Wave > Poison Touch > Shallow Grave > Poison Touch > Nothl Projection > Poison Touch > Shadow Wave > Shadow Wave > Shadow Wave
+Clockwerk,3,6,Battery Assault > Power Cogs > Battery Assault > Rocket Flare > Battery Assault > Hookshot > Battery Assault > Rocket Flare > Rocket Flare > Rocket Flare
+Clockwerk,4,8,Power Cogs > Rocket Flare > Power Cogs > Rocket Flare > Power Cogs > Hookshot > Power Cogs > Rocket Flare > Rocket Flare > Battery Assault
+Clockwerk,5,8,Power Cogs > Battery Assault > Power Cogs > Rocket Flare > Power Cogs > Hookshot > Power Cogs > Rocket Flare > Rocket Flare > Rocket Flare
+Leshrac,2,6,Lightning Storm > Diabolic Edict > Lightning Storm > Diabolic Edict > Diabolic Edict > Pulse Nova > Diabolic Edict > Lightning Storm > Lightning Storm > Split Earth
+Nature's Prophet,1,31,Nature's Call > Sprout > Nature's Call > Teleportation > Nature's Call > Wrath of Nature > Nature's Call > Teleportation > Teleportation > Teleportation
+Nature's Prophet,2,25,Nature's Call > Sprout > Nature's Call > Teleportation > Nature's Call > Wrath of Nature > Nature's Call > Teleportation > Teleportation > Teleportation
+Nature's Prophet,3,13,Nature's Call > Sprout > Nature's Call > Teleportation > Nature's Call > Wrath of Nature > Nature's Call > Teleportation > Teleportation > Teleportation
+Nature's Prophet,4,8,Nature's Call > Sprout > Nature's Call > Teleportation > Nature's Call > Wrath of Nature > Nature's Call > Teleportation > Teleportation > Teleportation
+Lifestealer,1,52,Feast > Open Wounds > Feast > Rage > Feast > Infest > Feast > Rage > Rage > Rage
+Dark Seer,3,35,Ion Shell > Surge > Ion Shell > Vacuum > Ion Shell > Wall of Replica > Ion Shell > Surge > Surge > Surge
+Clinkz,1,44,Searing Arrows > Death Pact > Searing Arrows > Death Pact > Death Pact > Skeleton Walk > Searing Arrows > Searing Arrows > Strafe > Strafe
+Clinkz,2,8,Searing Arrows > Death Pact > Searing Arrows > Death Pact > Death Pact > Skeleton Walk > Strafe > Searing Arrows > Searing Arrows > Strafe
+Omniknight,2,7,Hammer of Purity > Purification > Hammer of Purity > Purification > Hammer of Purity > Purification > Hammer of Purity > Purification > Repel > Guardian Angel
+Omniknight,3,41,Hammer of Purity > Purification > Hammer of Purity > Purification > Hammer of Purity > Purification > Hammer of Purity > Purification > Repel > Guardian Angel
+Omniknight,4,8,Hammer of Purity > Purification > Purification > Repel > Purification > Guardian Angel > Purification > Repel > Repel > Repel
+Omniknight,5,20,Hammer of Purity > Purification > Purification > Repel > Purification > Guardian Angel > Purification > Repel > Repel > Repel
+Enchantress,4,9,Enchant > Nature's Attendants > Enchant > Nature's Attendants > Enchant > Untouchable > Enchant > Nature's Attendants > Nature's Attendants > Impetus
+Enchantress,5,9,Enchant > Nature's Attendants > Enchant > Nature's Attendants > Enchant > Untouchable > Enchant > Nature's Attendants > Nature's Attendants > Impetus
+Huskar,1,5,Burning Spear > Berserker's Blood > Berserker's Blood > Burning Spear > Berserker's Blood > Life Break > Berserker's Blood > Inner Fire > Burning Spear > Burning Spear
+Huskar,2,7,Burning Spear > Berserker's Blood > Berserker's Blood > Burning Spear > Berserker's Blood > Life Break > Berserker's Blood > Inner Fire > Burning Spear > Burning Spear
+Night Stalker,3,49,Void > Midnight Feast > Void > Crippling Fear > Void > Dark Ascension > Void > Crippling Fear > Crippling Fear > Crippling Fear
+Broodmother,1,5,Spin Web > Incapacitating Bite > Spin Web > Insatiable Hunger > Spin Web > Spawn Spiderlings > Spin Web > Incapacitating Bite > Incapacitating Bite > Incapacitating Bite
+Broodmother,2,7,Spin Web > Insatiable Hunger > Incapacitating Bite > Spin Web > Spin Web > Spawn Spiderlings > Spin Web > Incapacitating Bite > Incapacitating Bite > Incapacitating Bite
+Bounty Hunter,4,61,Shadow Walk > Jinada > Shuriken Toss > Shuriken Toss > Shuriken Toss > Track > Shuriken Toss > Shadow Walk > Shadow Walk > Shadow Walk
+Bounty Hunter,5,12,Shadow Walk > Jinada > Shuriken Toss > Shuriken Toss > Shuriken Toss > Track > Shuriken Toss > Shadow Walk > Shadow Walk > Shadow Walk
+Weaver,1,39,Shukuchi > Geminate Attack > The Swarm > Shukuchi > Shukuchi > Time Lapse > Shukuchi > Geminate Attack > Geminate Attack > Geminate Attack
+Weaver,2,5,Shukuchi > Geminate Attack > The Swarm > Shukuchi > Shukuchi > Time Lapse > Shukuchi > Geminate Attack > Geminate Attack > Geminate Attack
+Weaver,3,8,Shukuchi > Geminate Attack > The Swarm > Shukuchi > Shukuchi > Time Lapse > Shukuchi > Geminate Attack > Geminate Attack > Geminate Attack
+Weaver,4,12,Shukuchi > The Swarm > Shukuchi > Geminate Attack > Shukuchi > Time Lapse > Shukuchi > The Swarm > The Swarm > The Swarm
+Batrider,2,17,Sticky Napalm > Flamebreak > Sticky Napalm > Firefly > Sticky Napalm > Flaming Lasso > Sticky Napalm > Firefly > Firefly > Firefly
+Batrider,3,6,Sticky Napalm > Flamebreak > Sticky Napalm > Firefly > Sticky Napalm > Flaming Lasso > Sticky Napalm > Firefly > Firefly > Firefly
+Batrider,4,7,Sticky Napalm > Flamebreak > Sticky Napalm > Firefly > Firefly > Flaming Lasso > Firefly > Firefly > Sticky Napalm > Sticky Napalm
+Chen,4,6,Penitence > Holy Persuasion > Holy Persuasion > Divine Favor > Holy Persuasion > Hand of God > Holy Persuasion > Divine Favor > Divine Favor > Divine Favor
+Chen,5,30,Penitence > Holy Persuasion > Holy Persuasion > Penitence > Holy Persuasion > Hand of God > Holy Persuasion > Penitence > Penitence > Divine Favor
+Spectre,1,61,Spectral Dagger > Shadow Step > Spectral Dagger > Dispersion > Spectral Dagger > Haunt > Spectral Dagger > Dispersion > Dispersion > Dispersion
+Ancient Apparition,4,14,Chilling Touch > Cold Feet > Ice Vortex > Ice Vortex > Ice Vortex > Ice Blast > Ice Vortex > Cold Feet > Cold Feet > Cold Feet
+Ancient Apparition,5,41,Chilling Touch > Cold Feet > Ice Vortex > Ice Vortex > Ice Vortex > Ice Blast > Ice Vortex > Cold Feet > Cold Feet > Cold Feet
+Doom,3,21,Infernal Blade > Scorched Earth > Scorched Earth > Devour > Scorched Earth > Doom > Scorched Earth > Devour > Devour > Devour
+Ursa,1,43,Fury Swipes > Earthshock > Fury Swipes > Overpower > Fury Swipes > Enrage > Fury Swipes > Overpower > Overpower > Overpower
+Ursa,2,5,Fury Swipes > Earthshock > Fury Swipes > Overpower > Fury Swipes > Enrage > Fury Swipes > Overpower > Overpower > Overpower
+Ursa,3,5,Fury Swipes > Earthshock > Fury Swipes > Overpower > Fury Swipes > Enrage > Fury Swipes > Overpower > Overpower > Overpower
+Spirit Breaker,2,5,Greater Bash > Charge of Darkness > Greater Bash > Charge of Darkness > Greater Bash > Nether Strike > Greater Bash > Charge of Darkness > Charge of Darkness > Bulldoze
+Spirit Breaker,4,30,Greater Bash > Charge of Darkness > Greater Bash > Bulldoze > Greater Bash > Nether Strike > Greater Bash > Charge of Darkness > Charge of Darkness > Charge of Darkness
+Spirit Breaker,5,7,Greater Bash > Charge of Darkness > Greater Bash > Charge of Darkness > Greater Bash > Nether Strike > Greater Bash > Charge of Darkness > Charge of Darkness > Bulldoze
+Gyrocopter,4,14,Rocket Barrage > Homing Missile > Rocket Barrage > Homing Missile > Rocket Barrage > Call Down > Rocket Barrage > Homing Missile > Homing Missile > Flak Cannon
+Gyrocopter,5,7,Rocket Barrage > Homing Missile > Rocket Barrage > Homing Missile > Rocket Barrage > Call Down > Rocket Barrage > Homing Missile > Homing Missile > +25% Homing Missile Damage
+Invoker,2,92,Exort > Quas > Exort > Quas > Exort > Quas > Wex > Exort > Quas > Exort
+Invoker,4,9,Quas > Wex > Quas > Wex > Wex > Quas > Exort > Wex > Quas > Wex
+Silencer,2,5,Glaives of Wisdom > Last Word > Glaives of Wisdom > Last Word > Glaives of Wisdom > Last Word > Glaives of Wisdom > Last Word > Global Silence > +25 Attack Speed
+Silencer,4,15,Arcane Curse > Last Word > Arcane Curse > Last Word > Arcane Curse > Global Silence > Arcane Curse > Last Word > Last Word > Glaives of Wisdom
+Silencer,5,37,Glaives of Wisdom > Arcane Curse > Arcane Curse > Last Word > Arcane Curse > Global Silence > Arcane Curse > Last Word > Last Word > Last Word
+Outworld Devourer,2,43,Astral Imprisonment > Arcane Orb > Astral Imprisonment > Objurgation > Astral Imprisonment > Sanity's Eclipse > Astral Imprisonment > Arcane Orb > Arcane Orb > Arcane Orb
+Lycan,1,12,Summon Wolves > Feral Impulse > Summon Wolves > Howl > Summon Wolves > Shapeshift > Summon Wolves > Feral Impulse > Feral Impulse > Feral Impulse
+Lycan,2,13,Summon Wolves > Feral Impulse > Summon Wolves > Howl > Summon Wolves > Shapeshift > Summon Wolves > Feral Impulse > Feral Impulse > Feral Impulse
+Lycan,3,53,Summon Wolves > Feral Impulse > Summon Wolves > Howl > Summon Wolves > Shapeshift > Summon Wolves > Feral Impulse > Feral Impulse > Feral Impulse
+Brewmaster,3,10,Thunder Clap > Drunken Brawler > Thunder Clap > Drunken Brawler > Thunder Clap > Primal Split > Thunder Clap > Drunken Brawler > Drunken Brawler > Cinder Brew
+Shadow Demon,4,22,Disruption > Shadow Poison > Shadow Poison > Disseminate > Shadow Poison > Demonic Purge > Shadow Poison > Disseminate > Disseminate > Disseminate
+Shadow Demon,5,19,Disruption > Shadow Poison > Shadow Poison > Disseminate > Shadow Poison > Demonic Purge > Shadow Poison > Disseminate > Disseminate > Disseminate
+Chaos Knight,1,20,Chaos Bolt > Reality Rift > Chaos Strike > Chaos Strike > Chaos Strike > Phantasm > Chaos Strike > Reality Rift > Reality Rift > Reality Rift
+Chaos Knight,3,10,Chaos Bolt > Reality Rift > Chaos Strike > Chaos Strike > Chaos Strike > Phantasm > Chaos Strike > Reality Rift > Reality Rift > Reality Rift
+Chaos Knight,4,5,Chaos Bolt > Reality Rift > Reality Rift > Chaos Strike > Chaos Bolt > Phantasm > Chaos Bolt > Chaos Bolt > Chaos Strike > Chaos Strike
+Meepo,1,16,Ransack > Earthbind > Divided We Stand > Poof > Poof > Poof > Poof > Ransack > Ransack > Divided We Stand
+Meepo,2,9,Ransack > Earthbind > Divided We Stand > Poof > Poof > Poof > Poof > Ransack > Ransack > Divided We Stand
+Treant Protector,5,8,Leech Seed > Living Armor > Living Armor > Nature's Grasp > Living Armor > Overgrowth > Living Armor > Nature's Grasp > Nature's Grasp > Nature's Grasp
+Ogre Magi,4,8,Ignite > Fireblast > Ignite > Bloodlust > Ignite > Multicast > Ignite > Bloodlust > Bloodlust > Bloodlust
+Ogre Magi,5,22,Ignite > Fireblast > Ignite > Bloodlust > Ignite > Multicast > Ignite > Bloodlust > Bloodlust > Bloodlust
+Undying,3,6,Decay > Tombstone > Decay > Soul Rip > Decay > Flesh Golem > Decay > Soul Rip > Soul Rip > Soul Rip
+Undying,4,6,Decay > Tombstone > Decay > Tombstone > Decay > Flesh Golem > Decay > Tombstone > Tombstone > Soul Rip
+Undying,5,8,Decay > Tombstone > Decay > Soul Rip > Decay > Flesh Golem > Decay > Soul Rip > Soul Rip > Soul Rip
+Rubick,2,28,Fade Bolt > Telekinesis > Fade Bolt > Arcane Supremacy > Fade Bolt > Spell Steal > Fade Bolt > Arcane Supremacy > Arcane Supremacy > Arcane Supremacy
+Rubick,4,183,Fade Bolt > Telekinesis > Fade Bolt > Arcane Supremacy > Fade Bolt > Spell Steal > Fade Bolt > Arcane Supremacy > Arcane Supremacy > Arcane Supremacy
+Rubick,5,84,Fade Bolt > Telekinesis > Fade Bolt > Arcane Supremacy > Fade Bolt > Spell Steal > Fade Bolt > Arcane Supremacy > Arcane Supremacy > Arcane Supremacy
+Disruptor,4,10,Thunder Strike > Glimpse > Thunder Strike > Glimpse > Kinetic Field > Static Storm > Glimpse > Glimpse > Thunder Strike > Thunder Strike
+Disruptor,5,42,Thunder Strike > Glimpse > Glimpse > Kinetic Field > Glimpse > Static Storm > Glimpse > Thunder Strike > Thunder Strike > Thunder Strike
+Nyx Assassin,2,6,Impale > Spiked Carapace > Impale > Mind Flare > Impale > Vendetta > Impale > Mind Flare > Mind Flare > Mind Flare
+Nyx Assassin,4,54,Impale > Spiked Carapace > Impale > Mind Flare > Impale > Vendetta > Impale > Mind Flare > Mind Flare > Mind Flare
+Nyx Assassin,5,9,Impale > Spiked Carapace > Impale > Mind Flare > Impale > Vendetta > Impale > Mind Flare > Mind Flare > Mind Flare
+Keeper of the Light,2,54,Illuminate > Chakra Magic > Illuminate > Chakra Magic > Illuminate > Spirit Form > Illuminate > Chakra Magic > Chakra Magic > Blinding Light
+Io,2,13,Spirits > Tether > Spirits > Overcharge > Spirits > Relocate > Spirits > Overcharge > Overcharge > Overcharge
+Io,4,5,Spirits > Tether > Spirits > Overcharge > Spirits > Relocate > Spirits > Overcharge > Overcharge > Overcharge
+Io,5,9,Tether > Overcharge > Overcharge > Break Tether > Overcharge > Relocate > Overcharge > Break Tether > Break Tether > +1s Overcharge Duration
+Visage,3,8,Soul Assumption > Grave Chill > Grave Chill > Gravekeeper's Cloak > Grave Chill > Summon Familiars > Grave Chill > Gravekeeper's Cloak > Gravekeeper's Cloak > Gravekeeper's Cloak
+Slark,1,69,Pounce > Saltwater Shiv > Dark Pact > Dark Pact > Dark Pact > Shadow Dance > Dark Pact > Pounce > Pounce > Pounce
+Slark,2,7,Saltwater Shiv > Pounce > Saltwater Shiv > Dark Pact > Dark Pact > Shadow Dance > Dark Pact > Dark Pact > Pounce > Pounce
+Slark,3,7,Pounce > Saltwater Shiv > Dark Pact > Dark Pact > Dark Pact > Shadow Dance > Dark Pact > Pounce > Pounce > Pounce
+Medusa,1,9,Mystic Snake > Gorgon's Grasp > Mystic Snake > Split Shot > Mystic Snake > Split Shot > Mystic Snake > Split Shot > Split Shot > Stone Gaze
+Troll Warlord,1,17,Whirling Axes (Ranged) > Berserker's Rage > Whirling Axes (Ranged) > Fervor > Whirling Axes (Ranged) > Battle Trance > Whirling Axes (Ranged) > Fervor > Fervor > Fervor
+Centaur Warrunner,3,6,Hoof Stomp > Double Edge > Retaliate > Retaliate > Retaliate > Stampede > Retaliate > Hoof Stomp > Hoof Stomp > Hoof Stomp
+Magnus,2,27,Shockwave > Skewer > Shockwave > Skewer > Shockwave > Reverse Polarity > Shockwave > Skewer > Skewer > Empower
+Magnus,3,15,Shockwave > Skewer > Empower > Empower > Empower > Reverse Polarity > Empower > Skewer > Skewer > Skewer
+Magnus,4,12,Shockwave > Skewer > Shockwave > Skewer > Shockwave > Reverse Polarity > Shockwave > Skewer > Skewer > Empower
+Magnus,5,5,Skewer > Shockwave > Shockwave > Skewer > Shockwave > Reverse Polarity > Shockwave > Skewer > Skewer > Empower
+Timbersaw,2,8,Whirling Death > Reactive Armor > Whirling Death > Timber Chain > Whirling Death > Chakram > Whirling Death > Timber Chain > Timber Chain > Timber Chain
+Timbersaw,3,14,Whirling Death > Reactive Armor > Whirling Death > Reactive Armor > Whirling Death > Chakram > Whirling Death > Timber Chain > Timber Chain > Timber Chain
+Bristleback,1,7,Quill Spray > Bristleback > Quill Spray > Viscous Nasal Goo > Quill Spray > Warpath > Quill Spray > Bristleback > Bristleback > Bristleback
+Bristleback,3,19,Quill Spray > Bristleback > Quill Spray > Viscous Nasal Goo > Quill Spray > Warpath > Quill Spray > Bristleback > Bristleback > Bristleback
+Tusk,2,7,Ice Shards > Snowball > Ice Shards > Snowball > Ice Shards > Walrus PUNCH! > Ice Shards > Snowball > Snowball > Tag Team
+Tusk,4,11,Tag Team > Ice Shards > Tag Team > Snowball > Tag Team > Walrus PUNCH! > Tag Team > Snowball > Snowball > Snowball
+Tusk,5,25,Tag Team > Ice Shards > Tag Team > Snowball > Tag Team > Walrus PUNCH! > Tag Team > Snowball > Snowball > Snowball
+Skywrath Mage,2,5,Concussive Shot > Arcane Bolt > Arcane Bolt > Concussive Shot > Arcane Bolt > Mystic Flare > Arcane Bolt > Ancient Seal > Concussive Shot > Concussive Shot
+Skywrath Mage,4,65,Concussive Shot > Arcane Bolt > Arcane Bolt > Ancient Seal > Arcane Bolt > Mystic Flare > Arcane Bolt > Ancient Seal > Ancient Seal > Ancient Seal
+Skywrath Mage,5,25,Concussive Shot > Arcane Bolt > Arcane Bolt > Ancient Seal > Arcane Bolt > Mystic Flare > Arcane Bolt > Ancient Seal > Ancient Seal > Ancient Seal
+Abaddon,1,6,Aphotic Shield > Curse of Avernus > Aphotic Shield > Curse of Avernus > Aphotic Shield > Borrowed Time > Aphotic Shield > Curse of Avernus > Curse of Avernus > Mist Coil
+Abaddon,3,46,Aphotic Shield > Curse of Avernus > Aphotic Shield > Curse of Avernus > Aphotic Shield > Borrowed Time > Aphotic Shield > Curse of Avernus > Curse of Avernus > Mist Coil
+Abaddon,4,6,Aphotic Shield > Mist Coil > Mist Coil > Aphotic Shield > Mist Coil > Borrowed Time > Mist Coil > Aphotic Shield > Aphotic Shield > Curse of Avernus
+Abaddon,5,8,Aphotic Shield > Mist Coil > Mist Coil > Aphotic Shield > Mist Coil > Borrowed Time > Mist Coil > Aphotic Shield > Aphotic Shield > Curse of Avernus
+Elder Titan,3,10,Astral Spirit > Natural Order > Astral Spirit > Natural Order > Astral Spirit > Natural Order > Astral Spirit > Natural Order > Echo Stomp > Echo Stomp
+Legion Commander,2,5,Overwhelming Odds > Moment of Courage > Overwhelming Odds > Press The Attack > Overwhelming Odds > Duel > Overwhelming Odds > Moment of Courage > Moment of Courage > Moment of Courage
+Legion Commander,3,50,Overwhelming Odds > Moment of Courage > Overwhelming Odds > Press The Attack > Overwhelming Odds > Duel > Overwhelming Odds > Moment of Courage > Moment of Courage > Moment of Courage
+Techies,4,21,Blast Off! > Reactive Tazer > Blast Off! > Reactive Tazer > Blast Off! > Proximity Mines > Blast Off! > Reactive Tazer > Reactive Tazer > Sticky Bomb
+Techies,5,12,Blast Off! > Reactive Tazer > Blast Off! > Reactive Tazer > Blast Off! > Proximity Mines > Blast Off! > Reactive Tazer > Reactive Tazer > Sticky Bomb
+Ember Spirit,2,46,Flame Guard > Sleight of Fist > Flame Guard > Searing Chains > Flame Guard > Fire Remnant > Flame Guard > Searing Chains > Searing Chains > Searing Chains
+Earth Spirit,2,7,Boulder Smash > Rolling Boulder > Boulder Smash > Geomagnetic Grip > Boulder Smash > Magnetize > Boulder Smash > Geomagnetic Grip > Geomagnetic Grip > Geomagnetic Grip
+Earth Spirit,4,8,Boulder Smash > Rolling Boulder > Boulder Smash > Geomagnetic Grip > Boulder Smash > Magnetize > Boulder Smash > Geomagnetic Grip > Geomagnetic Grip > Geomagnetic Grip
+Underlord,3,8,Firestorm > Pit of Malice > Firestorm > Atrophy Aura > Firestorm > Fiend's Gate > Firestorm > Pit of Malice > Pit of Malice > Pit of Malice
+Phoenix,2,12,Fire Spirits > Icarus Dive > Fire Spirits > Icarus Dive > Fire Spirits > Supernova > Fire Spirits > Icarus Dive > Icarus Dive > +25% Icarus Dive Slow
+Phoenix,3,10,Fire Spirits > Icarus Dive > Fire Spirits > Icarus Dive > Fire Spirits > Supernova > Fire Spirits > Icarus Dive > Icarus Dive > Sun Ray
+Phoenix,4,18,Fire Spirits > Icarus Dive > Fire Spirits > Icarus Dive > Fire Spirits > Supernova > Fire Spirits > Icarus Dive > Icarus Dive > Sun Ray
+Phoenix,5,12,Fire Spirits > Icarus Dive > Fire Spirits > Icarus Dive > Fire Spirits > Supernova > Fire Spirits > Icarus Dive > Icarus Dive > Sun Ray
+Oracle,4,9,Fortune's End > Purifying Flames > Purifying Flames > Fate's Edict > Purifying Flames > False Promise > Purifying Flames > Fortune's End > Fortune's End > Fortune's End
+Oracle,5,64,Fortune's End > Purifying Flames > Purifying Flames > Fate's Edict > Purifying Flames > False Promise > Purifying Flames > Fortune's End > Fortune's End > Fortune's End
+Winter Wyvern,5,25,Arctic Burn > Cold Embrace > Arctic Burn > Splinter Blast > Arctic Burn > Winter's Curse > Arctic Burn > Arctic Burn > Splinter Blast > Splinter Blast
+Arc Warden,1,5,Spark Wraith > Flux > Spark Wraith > Flux > Spark Wraith > Tempest Double > Spark Wraith > Magnetic Field > Flux > Flux
+Arc Warden,2,7,Spark Wraith > Flux > Spark Wraith > Flux > Spark Wraith > Tempest Double > Spark Wraith > Flux > Flux > Magnetic Field
+Arc Warden,4,6,Spark Wraith > Flux > Spark Wraith > Flux > Spark Wraith > Tempest Double > Spark Wraith > Flux > Flux > Magnetic Field
+Monkey King,1,32,Boundless Strike > Jingu Mastery > Jingu Mastery > Tree Dance > Tree Dance > Tree Dance > Tree Dance > Wukong's Command > Boundless Strike > Boundless Strike
+Monkey King,2,5,Boundless Strike > Jingu Mastery > Jingu Mastery > Boundless Strike > Jingu Mastery > Wukong's Command > Jingu Mastery > Tree Dance > Boundless Strike > Boundless Strike
+Monkey King,4,5,Tree Dance > Boundless Strike > Tree Dance > Boundless Strike > Tree Dance > Wukong's Command > Tree Dance > Boundless Strike > Boundless Strike > Jingu Mastery
+Dark Willow,4,28,Bramble Maze > Shadow Realm > Bramble Maze > Cursed Crown > Bramble Maze > Bedlam > Bramble Maze > Shadow Realm > Shadow Realm > Shadow Realm
+Dark Willow,5,13,Bramble Maze > Shadow Realm > Bramble Maze > Cursed Crown > Bramble Maze > Bedlam > Bramble Maze > Shadow Realm > Shadow Realm > Shadow Realm
+Pangolier,2,29,Swashbuckle > Shield Crash > Swashbuckle > Shield Crash > Swashbuckle > Rolling Thunder > Swashbuckle > Shield Crash > Shield Crash > Lucky Shot
+Pangolier,3,6,Swashbuckle > Shield Crash > Swashbuckle > Shield Crash > Swashbuckle > Rolling Thunder > Swashbuckle > Shield Crash > Shield Crash > Lucky Shot
+Grimstroke,4,21,Stroke of Fate > Ink Swell > Stroke of Fate > Phantom's Embrace > Stroke of Fate > Soulbind > Stroke of Fate > Phantom's Embrace > Phantom's Embrace > Phantom's Embrace
+Grimstroke,5,11,Stroke of Fate > Ink Swell > Stroke of Fate > Phantom's Embrace > Stroke of Fate > Soulbind > Stroke of Fate > Phantom's Embrace > Phantom's Embrace > Phantom's Embrace
+Hoodwink,4,39,Bushwhack > Acorn Shot > Bushwhack > Scurry > Bushwhack > Sharpshooter > Bushwhack > Acorn Shot > Acorn Shot > Acorn Shot
+Hoodwink,5,27,Bushwhack > Acorn Shot > Bushwhack > Scurry > Bushwhack > Sharpshooter > Bushwhack > Acorn Shot > Acorn Shot > Acorn Shot
+Void Spirit,1,10,Resonant Pulse > Aether Remnant > Resonant Pulse > Dissimilate > Resonant Pulse > Astral Step > Resonant Pulse > Aether Remnant > Aether Remnant > Aether Remnant
+Void Spirit,2,23,Resonant Pulse > Aether Remnant > Resonant Pulse > Dissimilate > Resonant Pulse > Astral Step > Resonant Pulse > Dissimilate > Dissimilate > Dissimilate
+Void Spirit,3,7,Resonant Pulse > Aether Remnant > Resonant Pulse > Dissimilate > Resonant Pulse > Astral Step > Resonant Pulse > Aether Remnant > Aether Remnant > Aether Remnant
+Snapfire,2,9,Scatterblast > Firesnap Cookie > Scatterblast > Firesnap Cookie > Scatterblast > Mortimer Kisses > Scatterblast > Firesnap Cookie > Firesnap Cookie > Lil' Shredder
+Snapfire,3,7,Scatterblast > Firesnap Cookie > Scatterblast > Firesnap Cookie > Scatterblast > Mortimer Kisses > Scatterblast > Firesnap Cookie > Firesnap Cookie > Lil' Shredder
+Snapfire,4,7,Scatterblast > Firesnap Cookie > Scatterblast > Firesnap Cookie > Scatterblast > Mortimer Kisses > Scatterblast > Firesnap Cookie > Firesnap Cookie > Lil' Shredder
+Snapfire,5,7,Lil' Shredder > Scatterblast > Firesnap Cookie > Scatterblast > Scatterblast > Mortimer Kisses > Scatterblast > Firesnap Cookie > Firesnap Cookie > Firesnap Cookie
+Mars,2,6,God's Rebuke > Spear of Mars > Spear of Mars > God's Rebuke > Spear of Mars > Arena Of Blood > Spear of Mars > God's Rebuke > God's Rebuke > +1.5 Mana Regen
+Mars,3,33,God's Rebuke > Spear of Mars > Spear of Mars > God's Rebuke > Spear of Mars > Arena Of Blood > Spear of Mars > God's Rebuke > God's Rebuke > Bulwark
+Ring Master,4,34,Impalement Arts > Tame the Beasts > Tame the Beasts > Escape Act > Tame the Beasts > Wheel of Wonder > Tame the Beasts > Impalement Arts > Impalement Arts > Impalement Arts
+Ring Master,5,37,Impalement Arts > Tame the Beasts > Tame the Beasts > Escape Act > Tame the Beasts > Wheel of Wonder > Tame the Beasts > Impalement Arts > Impalement Arts > Impalement Arts
+Dawnbreaker,2,12,Celestial Hammer > Starbreaker > Celestial Hammer > Luminosity > Celestial Hammer > Solar Guardian > Celestial Hammer > Starbreaker > Starbreaker > Starbreaker
+Dawnbreaker,3,109,Celestial Hammer > Starbreaker > Celestial Hammer > Luminosity > Celestial Hammer > Solar Guardian > Celestial Hammer > Starbreaker > Starbreaker > Starbreaker
+Dawnbreaker,4,8,Celestial Hammer > Starbreaker > Celestial Hammer > Luminosity > Celestial Hammer > Solar Guardian > Celestial Hammer > Starbreaker > Starbreaker > Starbreaker
+Marci,1,6,Dispose > Rebound > Rebound > Bodyguard > Rebound > Unleash > Rebound > Bodyguard > Bodyguard > Bodyguard
+Marci,2,20,Dispose > Rebound > Rebound > Dispose > Rebound > Unleash > Rebound > Dispose > Dispose > Bodyguard
+Marci,3,8,Dispose > Rebound > Rebound > Bodyguard > Rebound > Unleash > Rebound > Bodyguard > Bodyguard > Bodyguard
+Marci,4,7,Dispose > Rebound > Rebound > Bodyguard > Rebound > Unleash > Rebound > Bodyguard > Bodyguard > Bodyguard
+Marci,5,6,Dispose > Rebound > Rebound > Bodyguard > Rebound > Unleash > Rebound > Bodyguard > Bodyguard > Bodyguard
+Primal Beast,2,35,Trample > Onslaught > Trample > Onslaught > Trample > Pulverize > Trample > Onslaught > Onslaught > Uproar
+Primal Beast,3,51,Trample > Onslaught > Trample > Onslaught > Trample > Pulverize > Trample > Onslaught > Onslaught > Uproar
+Muerta,1,17,Dead Shot > The Calling > Dead Shot > Gunslinger > Dead Shot > Pierce the Veil > Dead Shot > Gunslinger > Gunslinger > Gunslinger
+Muerta,4,8,Dead Shot > The Calling > Dead Shot > The Calling > Dead Shot > Pierce the Veil > Dead Shot > The Calling > The Calling > Gunslinger

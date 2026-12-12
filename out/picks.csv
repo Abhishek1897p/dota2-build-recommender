@@ -1,0 +1,741 @@
+pick,hero,pos
+Abaddon (1),Abaddon,1
+Abaddon (2),Abaddon,2
+Abaddon (3),Abaddon,3
+Abaddon (4),Abaddon,4
+Abaddon (5),Abaddon,5
+Abaddon (any),Abaddon,any
+Alchemist (1),Alchemist,1
+Alchemist (2),Alchemist,2
+Alchemist (3),Alchemist,3
+Alchemist (4),Alchemist,4
+Alchemist (5),Alchemist,5
+Alchemist (any),Alchemist,any
+Ancient Apparition (1),Ancient Apparition,1
+Ancient Apparition (2),Ancient Apparition,2
+Ancient Apparition (3),Ancient Apparition,3
+Ancient Apparition (4),Ancient Apparition,4
+Ancient Apparition (5),Ancient Apparition,5
+Ancient Apparition (any),Ancient Apparition,any
+Anti-Mage (1),Anti-Mage,1
+Anti-Mage (2),Anti-Mage,2
+Anti-Mage (3),Anti-Mage,3
+Anti-Mage (4),Anti-Mage,4
+Anti-Mage (5),Anti-Mage,5
+Anti-Mage (any),Anti-Mage,any
+Arc Warden (1),Arc Warden,1
+Arc Warden (2),Arc Warden,2
+Arc Warden (3),Arc Warden,3
+Arc Warden (4),Arc Warden,4
+Arc Warden (5),Arc Warden,5
+Arc Warden (any),Arc Warden,any
+Axe (1),Axe,1
+Axe (2),Axe,2
+Axe (3),Axe,3
+Axe (4),Axe,4
+Axe (5),Axe,5
+Axe (any),Axe,any
+Bane (2),Bane,2
+Bane (3),Bane,3
+Bane (4),Bane,4
+Bane (5),Bane,5
+Bane (any),Bane,any
+Batrider (1),Batrider,1
+Batrider (2),Batrider,2
+Batrider (3),Batrider,3
+Batrider (4),Batrider,4
+Batrider (5),Batrider,5
+Batrider (any),Batrider,any
+Beastmaster (1),Beastmaster,1
+Beastmaster (2),Beastmaster,2
+Beastmaster (3),Beastmaster,3
+Beastmaster (4),Beastmaster,4
+Beastmaster (5),Beastmaster,5
+Beastmaster (any),Beastmaster,any
+Bloodseeker (1),Bloodseeker,1
+Bloodseeker (2),Bloodseeker,2
+Bloodseeker (3),Bloodseeker,3
+Bloodseeker (4),Bloodseeker,4
+Bloodseeker (5),Bloodseeker,5
+Bloodseeker (any),Bloodseeker,any
+Bounty Hunter (1),Bounty Hunter,1
+Bounty Hunter (2),Bounty Hunter,2
+Bounty Hunter (3),Bounty Hunter,3
+Bounty Hunter (4),Bounty Hunter,4
+Bounty Hunter (5),Bounty Hunter,5
+Bounty Hunter (any),Bounty Hunter,any
+Brewmaster (1),Brewmaster,1
+Brewmaster (2),Brewmaster,2
+Brewmaster (3),Brewmaster,3
+Brewmaster (4),Brewmaster,4
+Brewmaster (5),Brewmaster,5
+Brewmaster (any),Brewmaster,any
+Bristleback (1),Bristleback,1
+Bristleback (2),Bristleback,2
+Bristleback (3),Bristleback,3
+Bristleback (4),Bristleback,4
+Bristleback (5),Bristleback,5
+Bristleback (any),Bristleback,any
+Broodmother (1),Broodmother,1
+Broodmother (2),Broodmother,2
+Broodmother (3),Broodmother,3
+Broodmother (4),Broodmother,4
+Broodmother (any),Broodmother,any
+Centaur Warrunner (1),Centaur Warrunner,1
+Centaur Warrunner (2),Centaur Warrunner,2
+Centaur Warrunner (3),Centaur Warrunner,3
+Centaur Warrunner (4),Centaur Warrunner,4
+Centaur Warrunner (5),Centaur Warrunner,5
+Centaur Warrunner (any),Centaur Warrunner,any
+Chaos Knight (1),Chaos Knight,1
+Chaos Knight (2),Chaos Knight,2
+Chaos Knight (3),Chaos Knight,3
+Chaos Knight (4),Chaos Knight,4
+Chaos Knight (5),Chaos Knight,5
+Chaos Knight (any),Chaos Knight,any
+Chen (1),Chen,1
+Chen (3),Chen,3
+Chen (4),Chen,4
+Chen (5),Chen,5
+Chen (any),Chen,any
+Clinkz (1),Clinkz,1
+Clinkz (2),Clinkz,2
+Clinkz (3),Clinkz,3
+Clinkz (4),Clinkz,4
+Clinkz (5),Clinkz,5
+Clinkz (any),Clinkz,any
+Clockwerk (1),Clockwerk,1
+Clockwerk (2),Clockwerk,2
+Clockwerk (3),Clockwerk,3
+Clockwerk (4),Clockwerk,4
+Clockwerk (5),Clockwerk,5
+Clockwerk (any),Clockwerk,any
+Crystal Maiden (1),Crystal Maiden,1
+Crystal Maiden (2),Crystal Maiden,2
+Crystal Maiden (3),Crystal Maiden,3
+Crystal Maiden (4),Crystal Maiden,4
+Crystal Maiden (5),Crystal Maiden,5
+Crystal Maiden (any),Crystal Maiden,any
+Dark Seer (1),Dark Seer,1
+Dark Seer (2),Dark Seer,2
+Dark Seer (3),Dark Seer,3
+Dark Seer (4),Dark Seer,4
+Dark Seer (5),Dark Seer,5
+Dark Seer (any),Dark Seer,any
+Dark Willow (1),Dark Willow,1
+Dark Willow (2),Dark Willow,2
+Dark Willow (3),Dark Willow,3
+Dark Willow (4),Dark Willow,4
+Dark Willow (5),Dark Willow,5
+Dark Willow (any),Dark Willow,any
+Dawnbreaker (1),Dawnbreaker,1
+Dawnbreaker (2),Dawnbreaker,2
+Dawnbreaker (3),Dawnbreaker,3
+Dawnbreaker (4),Dawnbreaker,4
+Dawnbreaker (5),Dawnbreaker,5
+Dawnbreaker (any),Dawnbreaker,any
+Dazzle (1),Dazzle,1
+Dazzle (2),Dazzle,2
+Dazzle (3),Dazzle,3
+Dazzle (4),Dazzle,4
+Dazzle (5),Dazzle,5
+Dazzle (any),Dazzle,any
+Death Prophet (1),Death Prophet,1
+Death Prophet (2),Death Prophet,2
+Death Prophet (3),Death Prophet,3
+Death Prophet (4),Death Prophet,4
+Death Prophet (5),Death Prophet,5
+Death Prophet (any),Death Prophet,any
+Disruptor (1),Disruptor,1
+Disruptor (2),Disruptor,2
+Disruptor (3),Disruptor,3
+Disruptor (4),Disruptor,4
+Disruptor (5),Disruptor,5
+Disruptor (any),Disruptor,any
+Doom (1),Doom,1
+Doom (2),Doom,2
+Doom (3),Doom,3
+Doom (4),Doom,4
+Doom (5),Doom,5
+Doom (any),Doom,any
+Dragon Knight (1),Dragon Knight,1
+Dragon Knight (2),Dragon Knight,2
+Dragon Knight (3),Dragon Knight,3
+Dragon Knight (4),Dragon Knight,4
+Dragon Knight (any),Dragon Knight,any
+Drow Ranger (1),Drow Ranger,1
+Drow Ranger (2),Drow Ranger,2
+Drow Ranger (3),Drow Ranger,3
+Drow Ranger (4),Drow Ranger,4
+Drow Ranger (5),Drow Ranger,5
+Drow Ranger (any),Drow Ranger,any
+Earth Spirit (1),Earth Spirit,1
+Earth Spirit (2),Earth Spirit,2
+Earth Spirit (3),Earth Spirit,3
+Earth Spirit (4),Earth Spirit,4
+Earth Spirit (5),Earth Spirit,5
+Earth Spirit (any),Earth Spirit,any
+Earthshaker (1),Earthshaker,1
+Earthshaker (2),Earthshaker,2
+Earthshaker (3),Earthshaker,3
+Earthshaker (4),Earthshaker,4
+Earthshaker (5),Earthshaker,5
+Earthshaker (any),Earthshaker,any
+Elder Titan (1),Elder Titan,1
+Elder Titan (2),Elder Titan,2
+Elder Titan (3),Elder Titan,3
+Elder Titan (4),Elder Titan,4
+Elder Titan (5),Elder Titan,5
+Elder Titan (any),Elder Titan,any
+Ember Spirit (1),Ember Spirit,1
+Ember Spirit (2),Ember Spirit,2
+Ember Spirit (3),Ember Spirit,3
+Ember Spirit (4),Ember Spirit,4
+Ember Spirit (5),Ember Spirit,5
+Ember Spirit (any),Ember Spirit,any
+Enchantress (1),Enchantress,1
+Enchantress (2),Enchantress,2
+Enchantress (3),Enchantress,3
+Enchantress (4),Enchantress,4
+Enchantress (5),Enchantress,5
+Enchantress (any),Enchantress,any
+Enigma (1),Enigma,1
+Enigma (2),Enigma,2
+Enigma (3),Enigma,3
+Enigma (4),Enigma,4
+Enigma (5),Enigma,5
+Enigma (any),Enigma,any
+Faceless Void (1),Faceless Void,1
+Faceless Void (2),Faceless Void,2
+Faceless Void (3),Faceless Void,3
+Faceless Void (4),Faceless Void,4
+Faceless Void (5),Faceless Void,5
+Faceless Void (any),Faceless Void,any
+Grimstroke (1),Grimstroke,1
+Grimstroke (2),Grimstroke,2
+Grimstroke (3),Grimstroke,3
+Grimstroke (4),Grimstroke,4
+Grimstroke (5),Grimstroke,5
+Grimstroke (any),Grimstroke,any
+Gyrocopter (1),Gyrocopter,1
+Gyrocopter (2),Gyrocopter,2
+Gyrocopter (3),Gyrocopter,3
+Gyrocopter (4),Gyrocopter,4
+Gyrocopter (5),Gyrocopter,5
+Gyrocopter (any),Gyrocopter,any
+Hoodwink (1),Hoodwink,1
+Hoodwink (2),Hoodwink,2
+Hoodwink (3),Hoodwink,3
+Hoodwink (4),Hoodwink,4
+Hoodwink (5),Hoodwink,5
+Hoodwink (any),Hoodwink,any
+Huskar (1),Huskar,1
+Huskar (2),Huskar,2
+Huskar (3),Huskar,3
+Huskar (4),Huskar,4
+Huskar (5),Huskar,5
+Huskar (any),Huskar,any
+Invoker (1),Invoker,1
+Invoker (2),Invoker,2
+Invoker (3),Invoker,3
+Invoker (4),Invoker,4
+Invoker (5),Invoker,5
+Invoker (any),Invoker,any
+Io (1),Io,1
+Io (2),Io,2
+Io (3),Io,3
+Io (4),Io,4
+Io (5),Io,5
+Io (any),Io,any
+Jakiro (1),Jakiro,1
+Jakiro (2),Jakiro,2
+Jakiro (3),Jakiro,3
+Jakiro (4),Jakiro,4
+Jakiro (5),Jakiro,5
+Jakiro (any),Jakiro,any
+Juggernaut (1),Juggernaut,1
+Juggernaut (2),Juggernaut,2
+Juggernaut (3),Juggernaut,3
+Juggernaut (4),Juggernaut,4
+Juggernaut (5),Juggernaut,5
+Juggernaut (any),Juggernaut,any
+Keeper of the Light (1),Keeper of the Light,1
+Keeper of the Light (2),Keeper of the Light,2
+Keeper of the Light (3),Keeper of the Light,3
+Keeper of the Light (4),Keeper of the Light,4
+Keeper of the Light (5),Keeper of the Light,5
+Keeper of the Light (any),Keeper of the Light,any
+Kunkka (1),Kunkka,1
+Kunkka (2),Kunkka,2
+Kunkka (3),Kunkka,3
+Kunkka (4),Kunkka,4
+Kunkka (5),Kunkka,5
+Kunkka (any),Kunkka,any
+Legion Commander (1),Legion Commander,1
+Legion Commander (2),Legion Commander,2
+Legion Commander (3),Legion Commander,3
+Legion Commander (4),Legion Commander,4
+Legion Commander (5),Legion Commander,5
+Legion Commander (any),Legion Commander,any
+Leshrac (1),Leshrac,1
+Leshrac (2),Leshrac,2
+Leshrac (3),Leshrac,3
+Leshrac (4),Leshrac,4
+Leshrac (5),Leshrac,5
+Leshrac (any),Leshrac,any
+Lich (1),Lich,1
+Lich (2),Lich,2
+Lich (3),Lich,3
+Lich (4),Lich,4
+Lich (5),Lich,5
+Lich (any),Lich,any
+Lifestealer (1),Lifestealer,1
+Lifestealer (2),Lifestealer,2
+Lifestealer (3),Lifestealer,3
+Lifestealer (4),Lifestealer,4
+Lifestealer (5),Lifestealer,5
+Lifestealer (any),Lifestealer,any
+Lina (1),Lina,1
+Lina (2),Lina,2
+Lina (3),Lina,3
+Lina (4),Lina,4
+Lina (5),Lina,5
+Lina (any),Lina,any
+Lion (1),Lion,1
+Lion (2),Lion,2
+Lion (3),Lion,3
+Lion (4),Lion,4
+Lion (5),Lion,5
+Lion (any),Lion,any
+Lone Druid (1),Lone Druid,1
+Lone Druid (2),Lone Druid,2
+Lone Druid (3),Lone Druid,3
+Lone Druid (4),Lone Druid,4
+Lone Druid (5),Lone Druid,5
+Lone Druid (any),Lone Druid,any
+Luna (1),Luna,1
+Luna (2),Luna,2
+Luna (3),Luna,3
+Luna (4),Luna,4
+Luna (5),Luna,5
+Luna (any),Luna,any
+Lycan (1),Lycan,1
+Lycan (2),Lycan,2
+Lycan (3),Lycan,3
+Lycan (4),Lycan,4
+Lycan (5),Lycan,5
+Lycan (any),Lycan,any
+Magnus (1),Magnus,1
+Magnus (2),Magnus,2
+Magnus (3),Magnus,3
+Magnus (4),Magnus,4
+Magnus (5),Magnus,5
+Magnus (any),Magnus,any
+Marci (1),Marci,1
+Marci (2),Marci,2
+Marci (3),Marci,3
+Marci (4),Marci,4
+Marci (5),Marci,5
+Marci (any),Marci,any
+Mars (1),Mars,1
+Mars (2),Mars,2
+Mars (3),Mars,3
+Mars (4),Mars,4
+Mars (5),Mars,5
+Mars (any),Mars,any
+Medusa (1),Medusa,1
+Medusa (2),Medusa,2
+Medusa (3),Medusa,3
+Medusa (4),Medusa,4
+Medusa (5),Medusa,5
+Medusa (any),Medusa,any
+Meepo (1),Meepo,1
+Meepo (2),Meepo,2
+Meepo (3),Meepo,3
+Meepo (4),Meepo,4
+Meepo (5),Meepo,5
+Meepo (any),Meepo,any
+Mirana (1),Mirana,1
+Mirana (2),Mirana,2
+Mirana (3),Mirana,3
+Mirana (4),Mirana,4
+Mirana (5),Mirana,5
+Mirana (any),Mirana,any
+Monkey King (1),Monkey King,1
+Monkey King (2),Monkey King,2
+Monkey King (3),Monkey King,3
+Monkey King (4),Monkey King,4
+Monkey King (5),Monkey King,5
+Monkey King (any),Monkey King,any
+Morphling (1),Morphling,1
+Morphling (2),Morphling,2
+Morphling (3),Morphling,3
+Morphling (4),Morphling,4
+Morphling (5),Morphling,5
+Morphling (any),Morphling,any
+Muerta (1),Muerta,1
+Muerta (2),Muerta,2
+Muerta (3),Muerta,3
+Muerta (4),Muerta,4
+Muerta (5),Muerta,5
+Muerta (any),Muerta,any
+Naga Siren (1),Naga Siren,1
+Naga Siren (2),Naga Siren,2
+Naga Siren (3),Naga Siren,3
+Naga Siren (4),Naga Siren,4
+Naga Siren (5),Naga Siren,5
+Naga Siren (any),Naga Siren,any
+Nature's Prophet (1),Nature's Prophet,1
+Nature's Prophet (2),Nature's Prophet,2
+Nature's Prophet (3),Nature's Prophet,3
+Nature's Prophet (4),Nature's Prophet,4
+Nature's Prophet (5),Nature's Prophet,5
+Nature's Prophet (any),Nature's Prophet,any
+Necrophos (1),Necrophos,1
+Necrophos (2),Necrophos,2
+Necrophos (3),Necrophos,3
+Necrophos (4),Necrophos,4
+Necrophos (5),Necrophos,5
+Necrophos (any),Necrophos,any
+Night Stalker (1),Night Stalker,1
+Night Stalker (2),Night Stalker,2
+Night Stalker (3),Night Stalker,3
+Night Stalker (4),Night Stalker,4
+Night Stalker (5),Night Stalker,5
+Night Stalker (any),Night Stalker,any
+Nyx Assassin (1),Nyx Assassin,1
+Nyx Assassin (2),Nyx Assassin,2
+Nyx Assassin (3),Nyx Assassin,3
+Nyx Assassin (4),Nyx Assassin,4
+Nyx Assassin (5),Nyx Assassin,5
+Nyx Assassin (any),Nyx Assassin,any
+Ogre Magi (1),Ogre Magi,1
+Ogre Magi (2),Ogre Magi,2
+Ogre Magi (3),Ogre Magi,3
+Ogre Magi (4),Ogre Magi,4
+Ogre Magi (5),Ogre Magi,5
+Ogre Magi (any),Ogre Magi,any
+Omniknight (1),Omniknight,1
+Omniknight (2),Omniknight,2
+Omniknight (3),Omniknight,3
+Omniknight (4),Omniknight,4
+Omniknight (5),Omniknight,5
+Omniknight (any),Omniknight,any
+Oracle (1),Oracle,1
+Oracle (2),Oracle,2
+Oracle (3),Oracle,3
+Oracle (4),Oracle,4
+Oracle (5),Oracle,5
+Oracle (any),Oracle,any
+Outworld Devourer (1),Outworld Devourer,1
+Outworld Devourer (2),Outworld Devourer,2
+Outworld Devourer (3),Outworld Devourer,3
+Outworld Devourer (4),Outworld Devourer,4
+Outworld Devourer (5),Outworld Devourer,5
+Outworld Devourer (any),Outworld Devourer,any
+Pangolier (1),Pangolier,1
+Pangolier (2),Pangolier,2
+Pangolier (3),Pangolier,3
+Pangolier (4),Pangolier,4
+Pangolier (5),Pangolier,5
+Pangolier (any),Pangolier,any
+Phantom Assassin (1),Phantom Assassin,1
+Phantom Assassin (2),Phantom Assassin,2
+Phantom Assassin (3),Phantom Assassin,3
+Phantom Assassin (4),Phantom Assassin,4
+Phantom Assassin (5),Phantom Assassin,5
+Phantom Assassin (any),Phantom Assassin,any
+Phantom Lancer (1),Phantom Lancer,1
+Phantom Lancer (2),Phantom Lancer,2
+Phantom Lancer (3),Phantom Lancer,3
+Phantom Lancer (4),Phantom Lancer,4
+Phantom Lancer (5),Phantom Lancer,5
+Phantom Lancer (any),Phantom Lancer,any
+Phoenix (2),Phoenix,2
+Phoenix (3),Phoenix,3
+Phoenix (4),Phoenix,4
+Phoenix (5),Phoenix,5
+Phoenix (any),Phoenix,any
+Primal Beast (1),Primal Beast,1
+Primal Beast (2),Primal Beast,2
+Primal Beast (3),Primal Beast,3
+Primal Beast (4),Primal Beast,4
+Primal Beast (5),Primal Beast,5
+Primal Beast (any),Primal Beast,any
+Puck (1),Puck,1
+Puck (2),Puck,2
+Puck (3),Puck,3
+Puck (4),Puck,4
+Puck (5),Puck,5
+Puck (any),Puck,any
+Pudge (1),Pudge,1
+Pudge (2),Pudge,2
+Pudge (3),Pudge,3
+Pudge (4),Pudge,4
+Pudge (5),Pudge,5
+Pudge (any),Pudge,any
+Pugna (1),Pugna,1
+Pugna (2),Pugna,2
+Pugna (3),Pugna,3
+Pugna (4),Pugna,4
+Pugna (5),Pugna,5
+Pugna (any),Pugna,any
+Queen of Pain (1),Queen of Pain,1
+Queen of Pain (2),Queen of Pain,2
+Queen of Pain (3),Queen of Pain,3
+Queen of Pain (4),Queen of Pain,4
+Queen of Pain (5),Queen of Pain,5
+Queen of Pain (any),Queen of Pain,any
+Razor (1),Razor,1
+Razor (2),Razor,2
+Razor (3),Razor,3
+Razor (4),Razor,4
+Razor (5),Razor,5
+Razor (any),Razor,any
+Riki (1),Riki,1
+Riki (2),Riki,2
+Riki (3),Riki,3
+Riki (4),Riki,4
+Riki (5),Riki,5
+Riki (any),Riki,any
+Ring Master (1),Ring Master,1
+Ring Master (2),Ring Master,2
+Ring Master (3),Ring Master,3
+Ring Master (4),Ring Master,4
+Ring Master (5),Ring Master,5
+Ring Master (any),Ring Master,any
+Rubick (1),Rubick,1
+Rubick (2),Rubick,2
+Rubick (3),Rubick,3
+Rubick (4),Rubick,4
+Rubick (5),Rubick,5
+Rubick (any),Rubick,any
+Sand King (1),Sand King,1
+Sand King (2),Sand King,2
+Sand King (3),Sand King,3
+Sand King (4),Sand King,4
+Sand King (5),Sand King,5
+Sand King (any),Sand King,any
+Shadow Demon (1),Shadow Demon,1
+Shadow Demon (2),Shadow Demon,2
+Shadow Demon (3),Shadow Demon,3
+Shadow Demon (4),Shadow Demon,4
+Shadow Demon (5),Shadow Demon,5
+Shadow Demon (any),Shadow Demon,any
+Shadow Fiend (1),Shadow Fiend,1
+Shadow Fiend (2),Shadow Fiend,2
+Shadow Fiend (3),Shadow Fiend,3
+Shadow Fiend (4),Shadow Fiend,4
+Shadow Fiend (5),Shadow Fiend,5
+Shadow Fiend (any),Shadow Fiend,any
+Shadow Shaman (1),Shadow Shaman,1
+Shadow Shaman (2),Shadow Shaman,2
+Shadow Shaman (3),Shadow Shaman,3
+Shadow Shaman (4),Shadow Shaman,4
+Shadow Shaman (5),Shadow Shaman,5
+Shadow Shaman (any),Shadow Shaman,any
+Silencer (1),Silencer,1
+Silencer (2),Silencer,2
+Silencer (3),Silencer,3
+Silencer (4),Silencer,4
+Silencer (5),Silencer,5
+Silencer (any),Silencer,any
+Skywrath Mage (1),Skywrath Mage,1
+Skywrath Mage (2),Skywrath Mage,2
+Skywrath Mage (3),Skywrath Mage,3
+Skywrath Mage (4),Skywrath Mage,4
+Skywrath Mage (5),Skywrath Mage,5
+Skywrath Mage (any),Skywrath Mage,any
+Slardar (1),Slardar,1
+Slardar (2),Slardar,2
+Slardar (3),Slardar,3
+Slardar (4),Slardar,4
+Slardar (5),Slardar,5
+Slardar (any),Slardar,any
+Slark (1),Slark,1
+Slark (2),Slark,2
+Slark (3),Slark,3
+Slark (4),Slark,4
+Slark (5),Slark,5
+Slark (any),Slark,any
+Snapfire (1),Snapfire,1
+Snapfire (2),Snapfire,2
+Snapfire (3),Snapfire,3
+Snapfire (4),Snapfire,4
+Snapfire (5),Snapfire,5
+Snapfire (any),Snapfire,any
+Sniper (1),Sniper,1
+Sniper (2),Sniper,2
+Sniper (3),Sniper,3
+Sniper (4),Sniper,4
+Sniper (5),Sniper,5
+Sniper (any),Sniper,any
+Spectre (1),Spectre,1
+Spectre (2),Spectre,2
+Spectre (3),Spectre,3
+Spectre (4),Spectre,4
+Spectre (5),Spectre,5
+Spectre (any),Spectre,any
+Spirit Breaker (1),Spirit Breaker,1
+Spirit Breaker (2),Spirit Breaker,2
+Spirit Breaker (3),Spirit Breaker,3
+Spirit Breaker (4),Spirit Breaker,4
+Spirit Breaker (5),Spirit Breaker,5
+Spirit Breaker (any),Spirit Breaker,any
+Storm Spirit (1),Storm Spirit,1
+Storm Spirit (2),Storm Spirit,2
+Storm Spirit (3),Storm Spirit,3
+Storm Spirit (4),Storm Spirit,4
+Storm Spirit (any),Storm Spirit,any
+Sven (1),Sven,1
+Sven (2),Sven,2
+Sven (3),Sven,3
+Sven (4),Sven,4
+Sven (5),Sven,5
+Sven (any),Sven,any
+Techies (2),Techies,2
+Techies (3),Techies,3
+Techies (4),Techies,4
+Techies (5),Techies,5
+Techies (any),Techies,any
+Templar Assassin (1),Templar Assassin,1
+Templar Assassin (2),Templar Assassin,2
+Templar Assassin (3),Templar Assassin,3
+Templar Assassin (4),Templar Assassin,4
+Templar Assassin (5),Templar Assassin,5
+Templar Assassin (any),Templar Assassin,any
+Terrorblade (1),Terrorblade,1
+Terrorblade (2),Terrorblade,2
+Terrorblade (3),Terrorblade,3
+Terrorblade (4),Terrorblade,4
+Terrorblade (5),Terrorblade,5
+Terrorblade (any),Terrorblade,any
+Tidehunter (1),Tidehunter,1
+Tidehunter (2),Tidehunter,2
+Tidehunter (3),Tidehunter,3
+Tidehunter (4),Tidehunter,4
+Tidehunter (5),Tidehunter,5
+Tidehunter (any),Tidehunter,any
+Timbersaw (1),Timbersaw,1
+Timbersaw (2),Timbersaw,2
+Timbersaw (3),Timbersaw,3
+Timbersaw (4),Timbersaw,4
+Timbersaw (5),Timbersaw,5
+Timbersaw (any),Timbersaw,any
+Tinker (1),Tinker,1
+Tinker (2),Tinker,2
+Tinker (3),Tinker,3
+Tinker (4),Tinker,4
+Tinker (5),Tinker,5
+Tinker (any),Tinker,any
+Tiny (1),Tiny,1
+Tiny (2),Tiny,2
+Tiny (3),Tiny,3
+Tiny (4),Tiny,4
+Tiny (5),Tiny,5
+Tiny (any),Tiny,any
+Treant Protector (1),Treant Protector,1
+Treant Protector (2),Treant Protector,2
+Treant Protector (3),Treant Protector,3
+Treant Protector (4),Treant Protector,4
+Treant Protector (5),Treant Protector,5
+Treant Protector (any),Treant Protector,any
+Troll Warlord (1),Troll Warlord,1
+Troll Warlord (2),Troll Warlord,2
+Troll Warlord (3),Troll Warlord,3
+Troll Warlord (5),Troll Warlord,5
+Troll Warlord (any),Troll Warlord,any
+Tusk (1),Tusk,1
+Tusk (2),Tusk,2
+Tusk (3),Tusk,3
+Tusk (4),Tusk,4
+Tusk (5),Tusk,5
+Tusk (any),Tusk,any
+Underlord (1),Underlord,1
+Underlord (2),Underlord,2
+Underlord (3),Underlord,3
+Underlord (4),Underlord,4
+Underlord (5),Underlord,5
+Underlord (any),Underlord,any
+Undying (1),Undying,1
+Undying (2),Undying,2
+Undying (3),Undying,3
+Undying (4),Undying,4
+Undying (5),Undying,5
+Undying (any),Undying,any
+Ursa (1),Ursa,1
+Ursa (2),Ursa,2
+Ursa (3),Ursa,3
+Ursa (4),Ursa,4
+Ursa (5),Ursa,5
+Ursa (any),Ursa,any
+Vengeful Spirit (1),Vengeful Spirit,1
+Vengeful Spirit (2),Vengeful Spirit,2
+Vengeful Spirit (3),Vengeful Spirit,3
+Vengeful Spirit (4),Vengeful Spirit,4
+Vengeful Spirit (5),Vengeful Spirit,5
+Vengeful Spirit (any),Vengeful Spirit,any
+Venomancer (1),Venomancer,1
+Venomancer (2),Venomancer,2
+Venomancer (3),Venomancer,3
+Venomancer (4),Venomancer,4
+Venomancer (5),Venomancer,5
+Venomancer (any),Venomancer,any
+Viper (1),Viper,1
+Viper (2),Viper,2
+Viper (3),Viper,3
+Viper (4),Viper,4
+Viper (5),Viper,5
+Viper (any),Viper,any
+Visage (1),Visage,1
+Visage (2),Visage,2
+Visage (3),Visage,3
+Visage (4),Visage,4
+Visage (5),Visage,5
+Visage (any),Visage,any
+Void Spirit (1),Void Spirit,1
+Void Spirit (2),Void Spirit,2
+Void Spirit (3),Void Spirit,3
+Void Spirit (4),Void Spirit,4
+Void Spirit (5),Void Spirit,5
+Void Spirit (any),Void Spirit,any
+Warlock (3),Warlock,3
+Warlock (4),Warlock,4
+Warlock (5),Warlock,5
+Warlock (any),Warlock,any
+Weaver (1),Weaver,1
+Weaver (2),Weaver,2
+Weaver (3),Weaver,3
+Weaver (4),Weaver,4
+Weaver (5),Weaver,5
+Weaver (any),Weaver,any
+Windranger (1),Windranger,1
+Windranger (2),Windranger,2
+Windranger (3),Windranger,3
+Windranger (4),Windranger,4
+Windranger (5),Windranger,5
+Windranger (any),Windranger,any
+Winter Wyvern (1),Winter Wyvern,1
+Winter Wyvern (2),Winter Wyvern,2
+Winter Wyvern (3),Winter Wyvern,3
+Winter Wyvern (4),Winter Wyvern,4
+Winter Wyvern (5),Winter Wyvern,5
+Winter Wyvern (any),Winter Wyvern,any
+Witch Doctor (1),Witch Doctor,1
+Witch Doctor (2),Witch Doctor,2
+Witch Doctor (3),Witch Doctor,3
+Witch Doctor (4),Witch Doctor,4
+Witch Doctor (5),Witch Doctor,5
+Witch Doctor (any),Witch Doctor,any
+Wraith King (1),Wraith King,1
+Wraith King (2),Wraith King,2
+Wraith King (3),Wraith King,3
+Wraith King (4),Wraith King,4
+Wraith King (5),Wraith King,5
+Wraith King (any),Wraith King,any
+Zeus (1),Zeus,1
+Zeus (2),Zeus,2
+Zeus (3),Zeus,3
+Zeus (4),Zeus,4
+Zeus (5),Zeus,5
+Zeus (any),Zeus,any

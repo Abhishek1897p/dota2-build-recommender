@@ -1,0 +1,1682 @@
+hero_id,hero,pos,tier,kind,item_id,item,games,win_rate,share_in_tier,lift_vs_tier,confidence
+1,Anti-Mage,1,1,artifact,577,Possessed Mask,42,0.4762,0.4286,0.0264,Low
+1,Anti-Mage,1,2,artifact,334,Imp Claw,116,0.5948,0.2922,0.0425,Low
+1,Anti-Mage,1,2,artifact,950,Defiant Shell,89,0.5393,0.2242,0.0034,Low
+1,Anti-Mage,1,2,artifact,1603,Gunpowder Gauntlet,100,0.51,0.2519,-0.016,Low
+1,Anti-Mage,1,2,artifact,1157,Safety Bubble,54,0.4444,0.136,-0.0465,Low
+1,Anti-Mage,1,3,artifact,911,Revenant's Brooch,131,0.5954,0.2604,0.0396,Low
+1,Anti-Mage,1,3,artifact,1605,Serrated Shiv,143,0.5594,0.2843,0.0138,Low
+1,Anti-Mage,1,3,artifact,1882,Vile Phial,126,0.4921,0.2505,-0.0349,Low
+2,Axe,3,1,artifact,565,Chipped Vest,83,0.3976,0.522,0.0166,Low
+2,Axe,3,2,artifact,1157,Safety Bubble,73,0.4795,0.208,0.0478,Low
+2,Axe,3,2,artifact,1640,Jidi Pollen Bag,40,0.425,0.114,0.0116,Low
+2,Axe,3,2,artifact,1599,Mana Draught,40,0.375,0.114,-0.0106,Low
+2,Axe,3,2,artifact,1603,Gunpowder Gauntlet,36,0.3333,0.1026,-0.0274,Low
+2,Axe,3,2,artifact,950,Defiant Shell,41,0.3171,0.1168,-0.0368,Low
+2,Axe,3,3,artifact,676,Ceremonial Robe,48,0.5,0.1231,0.0163,Low
+2,Axe,3,3,artifact,1720,Idol of Scree'auk,36,0.5,0.0923,0.014,Low
+2,Axe,3,3,artifact,2190,Dandelion Amulet,72,0.4861,0.1846,0.0115,Low
+2,Axe,3,3,artifact,1168,Rattlecage,83,0.4458,0.2128,-0.013,Low
+2,Axe,3,3,artifact,1860,Prophet's Pendulum,62,0.4355,0.159,-0.0173,Low
+5,Crystal Maiden,5,1,artifact,840,Tumbler's Toy,43,0.3488,0.3981,0.0114,Low
+5,Crystal Maiden,5,2,artifact,1157,Safety Bubble,72,0.4583,0.2057,0.0648,Low
+5,Crystal Maiden,5,2,artifact,1859,Spellslinger,87,0.3908,0.2486,0.0268,Low
+5,Crystal Maiden,5,2,artifact,1599,Mana Draught,71,0.3099,0.2029,-0.0227,Low
+5,Crystal Maiden,5,2,artifact,675,Psychic Headband,45,0.2667,0.1286,-0.0388,Low
+5,Crystal Maiden,5,3,artifact,1863,Harmonizer,38,0.5,0.1597,0.0327,Low
+5,Crystal Maiden,5,3,artifact,1860,Prophet's Pendulum,30,0.4667,0.1261,0.0159,Low
+5,Crystal Maiden,5,3,artifact,676,Ceremonial Robe,55,0.3636,0.2311,-0.0318,Low
+5,Crystal Maiden,5,3,artifact,2190,Dandelion Amulet,38,0.3421,0.1597,-0.0355,Low
+6,Drow Ranger,1,2,artifact,1603,Gunpowder Gauntlet,44,0.4545,0.2167,0.0145,Low
+6,Drow Ranger,1,2,artifact,1599,Mana Draught,31,0.4194,0.1527,-0.0016,Low
+6,Drow Ranger,1,2,artifact,334,Imp Claw,64,0.375,0.3153,-0.0273,Low
+6,Drow Ranger,1,3,artifact,911,Revenant's Brooch,71,0.5775,0.2971,0.0221,Low
+6,Drow Ranger,1,3,artifact,1882,Vile Phial,45,0.5333,0.1883,-0.003,Low
+6,Drow Ranger,1,3,artifact,1605,Serrated Shiv,69,0.4928,0.2887,-0.0272,Low
+7,Earthshaker,2,1,artifact,840,Tumbler's Toy,47,0.383,0.4845,0.0257,Low
+7,Earthshaker,2,2,artifact,1599,Mana Draught,84,0.5238,0.108,0.0423,Low
+7,Earthshaker,2,2,artifact,334,Imp Claw,254,0.4843,0.3265,0.0234,Low
+7,Earthshaker,2,2,artifact,1859,Spellslinger,42,0.5,0.054,0.02,Low
+7,Earthshaker,2,2,artifact,1603,Gunpowder Gauntlet,205,0.4585,0.2635,0.0018,Low
+7,Earthshaker,2,2,artifact,1157,Safety Bubble,51,0.451,0.0656,-0.0027,Low
+7,Earthshaker,2,2,artifact,1873,Partisan's Brand,67,0.3881,0.0861,-0.0391,Low
+7,Earthshaker,2,3,artifact,911,Revenant's Brooch,49,0.551,0.1153,0.0363,Low
+7,Earthshaker,2,3,artifact,1860,Prophet's Pendulum,34,0.5294,0.08,0.021,Low
+7,Earthshaker,2,3,artifact,1605,Serrated Shiv,36,0.5,0.0847,0.0094,Low
+7,Earthshaker,2,3,artifact,1862,Enchanter's Bauble,55,0.4909,0.1294,0.0069,Low
+7,Earthshaker,2,3,artifact,2190,Dandelion Amulet,38,0.4474,0.0894,-0.0131,Low
+7,Earthshaker,2,3,artifact,1863,Harmonizer,45,0.4222,0.1059,-0.0263,Low
+7,Earthshaker,2,3,artifact,676,Ceremonial Robe,107,0.4299,0.2518,-0.0325,Low
+7,Earthshaker,3,2,artifact,334,Imp Claw,55,0.4909,0.2391,0.0248,Low
+7,Earthshaker,3,2,artifact,1603,Gunpowder Gauntlet,61,0.377,0.2652,-0.0365,Low
+7,Earthshaker,3,3,artifact,676,Ceremonial Robe,48,0.375,0.3333,-0.0544,Low
+7,Earthshaker,4,1,artifact,840,Tumbler's Toy,31,0.3871,0.5254,-0.001,Low
+7,Earthshaker,4,2,artifact,1157,Safety Bubble,30,0.4667,0.1531,0.0258,Low
+7,Earthshaker,4,2,artifact,1599,Mana Draught,38,0.2895,0.1939,-0.0468,Low
+7,Earthshaker,4,3,artifact,676,Ceremonial Robe,36,0.3889,0.2156,-0.0026,Low
+7,Earthshaker,4,3,artifact,1862,Enchanter's Bauble,34,0.3824,0.2036,-0.0052,Low
+8,Juggernaut,1,2,artifact,1603,Gunpowder Gauntlet,75,0.44,0.2717,0.0314,Low
+8,Juggernaut,1,2,artifact,950,Defiant Shell,79,0.4051,0.2862,0.0106,Low
+8,Juggernaut,1,2,artifact,334,Imp Claw,76,0.2895,0.2754,-0.0592,Low
+8,Juggernaut,1,3,artifact,1882,Vile Phial,55,0.5091,0.1993,0.0237,Low
+8,Juggernaut,1,3,artifact,1605,Serrated Shiv,81,0.4568,0.2935,-0.0043,Low
+8,Juggernaut,1,3,artifact,911,Revenant's Brooch,102,0.402,0.3696,-0.0415,Low
+9,Mirana,4,2,artifact,675,Psychic Headband,30,0.4667,0.1429,0.0179,Low
+9,Mirana,4,2,artifact,1157,Safety Bubble,47,0.3617,0.2238,-0.0278,Low
+10,Morphling,1,2,artifact,334,Imp Claw,64,0.4844,0.25,0.0329,Low
+10,Morphling,1,2,artifact,950,Defiant Shell,45,0.4222,0.1758,-0.0017,Low
+10,Morphling,1,2,artifact,1599,Mana Draught,36,0.3889,0.1406,-0.0154,Low
+10,Morphling,1,2,artifact,1603,Gunpowder Gauntlet,64,0.3906,0.25,-0.0197,Low
+10,Morphling,1,3,artifact,911,Revenant's Brooch,68,0.4853,0.2869,0.0098,Low
+10,Morphling,1,3,artifact,1882,Vile Phial,51,0.4706,0.2152,0.0011,Low
+10,Morphling,1,3,artifact,1605,Serrated Shiv,80,0.4,0.3376,-0.0421,Low
+11,Shadow Fiend,2,1,artifact,840,Tumbler's Toy,31,0.3548,0.5082,0.0103,Low
+11,Shadow Fiend,2,2,artifact,1873,Partisan's Brand,36,0.4722,0.1674,0.0478,Low
+11,Shadow Fiend,2,2,artifact,1599,Mana Draught,45,0.4,0.2093,0.0198,Low
+11,Shadow Fiend,2,3,artifact,676,Ceremonial Robe,48,0.4792,0.2353,0.0186,Low
+12,Phantom Lancer,1,1,artifact,577,Possessed Mask,34,0.4118,0.4658,0.017,Low
+12,Phantom Lancer,1,2,artifact,1157,Safety Bubble,35,0.4571,0.1003,0.0396,Low
+12,Phantom Lancer,1,2,artifact,1601,Crippling Crossbow,33,0.4242,0.0946,0.0251,Low
+12,Phantom Lancer,1,2,artifact,1603,Gunpowder Gauntlet,77,0.3766,0.2206,0.0095,Low
+12,Phantom Lancer,1,2,artifact,950,Defiant Shell,57,0.3684,0.1633,0.0039,Low
+12,Phantom Lancer,1,2,artifact,334,Imp Claw,102,0.3235,0.2923,-0.0252,Low
+12,Phantom Lancer,1,3,artifact,1605,Serrated Shiv,92,0.4565,0.2788,0.0229,Low
+12,Phantom Lancer,1,3,artifact,911,Revenant's Brooch,103,0.4175,0.3121,-0.0025,Low
+12,Phantom Lancer,1,3,artifact,1882,Vile Phial,79,0.3924,0.2394,-0.0176,Low
+13,Puck,2,2,artifact,334,Imp Claw,40,0.4,0.1747,0.0109,Low
+13,Puck,2,2,artifact,1603,Gunpowder Gauntlet,50,0.38,0.2183,0.0022,Low
+13,Puck,2,3,artifact,1605,Serrated Shiv,40,0.525,0.202,0.0156,Low
+13,Puck,2,3,artifact,911,Revenant's Brooch,42,0.3571,0.2121,-0.0606,Low
+14,Pudge,2,3,artifact,676,Ceremonial Robe,31,0.5161,0.2366,0.0339,Low
+14,Pudge,3,2,artifact,1157,Safety Bubble,62,0.3226,0.251,-0.0366,Low
+14,Pudge,3,3,artifact,1168,Rattlecage,42,0.5476,0.1818,0.0326,Low
+14,Pudge,3,3,artifact,676,Ceremonial Robe,35,0.5429,0.1515,0.0275,Low
+14,Pudge,3,3,artifact,1860,Prophet's Pendulum,37,0.5405,0.1602,0.0274,Low
+14,Pudge,3,3,artifact,2190,Dandelion Amulet,30,0.3667,0.1299,-0.0411,Low
+14,Pudge,4,1,artifact,840,Tumbler's Toy,81,0.4691,0.3682,0.0259,Low
+14,Pudge,4,1,artifact,565,Chipped Vest,31,0.4839,0.1409,0.0217,Low
+14,Pudge,4,1,artifact,1638,Dormant Curio,37,0.2973,0.1682,-0.0553,Low
+14,Pudge,4,2,artifact,1640,Jidi Pollen Bag,63,0.4444,0.116,0.0342,Low
+14,Pudge,4,2,artifact,1599,Mana Draught,71,0.4225,0.1308,0.0232,Low
+14,Pudge,4,2,artifact,1719,Metamorphic Mandible,60,0.4167,0.1105,0.0183,Low
+14,Pudge,4,2,artifact,675,Psychic Headband,82,0.4024,0.151,0.012,Low
+14,Pudge,4,2,artifact,1157,Safety Bubble,115,0.3478,0.2118,-0.0246,Low
+14,Pudge,4,2,artifact,1916,Brick,33,0.303,0.0608,-0.0318,Low
+14,Pudge,4,2,artifact,1601,Crippling Crossbow,47,0.2766,0.0866,-0.0516,Low
+14,Pudge,4,3,artifact,1720,Idol of Scree'auk,55,0.5091,0.1385,0.0476,Low
+14,Pudge,4,3,artifact,676,Ceremonial Robe,68,0.4412,0.1713,0.0133,Low
+14,Pudge,4,3,artifact,2190,Dandelion Amulet,59,0.4407,0.1486,0.0122,Low
+14,Pudge,4,3,artifact,1860,Prophet's Pendulum,72,0.3889,0.1814,-0.0173,Low
+14,Pudge,4,3,artifact,1168,Rattlecage,56,0.375,0.1411,-0.0228,Low
+14,Pudge,4,3,artifact,1862,Enchanter's Bauble,39,0.359,0.0982,-0.0259,Low
+14,Pudge,5,1,artifact,840,Tumbler's Toy,57,0.2982,0.3958,-0.0039,Low
+14,Pudge,5,2,artifact,1599,Mana Draught,44,0.5,0.1272,0.0555,Low
+14,Pudge,5,2,artifact,1640,Jidi Pollen Bag,41,0.439,0.1185,0.0259,Low
+14,Pudge,5,2,artifact,1157,Safety Bubble,75,0.3733,0.2168,-0.0049,Low
+14,Pudge,5,2,artifact,675,Psychic Headband,54,0.2963,0.1561,-0.0442,Low
+14,Pudge,5,2,artifact,1916,Brick,32,0.25,0.0925,-0.0513,Low
+14,Pudge,5,3,artifact,1168,Rattlecage,37,0.5946,0.1381,0.0767,Low
+14,Pudge,5,3,artifact,2190,Dandelion Amulet,56,0.4464,0.209,0.017,Low
+14,Pudge,5,3,artifact,1860,Prophet's Pendulum,46,0.4348,0.1716,0.0099,Low
+14,Pudge,5,3,artifact,1720,Idol of Scree'auk,30,0.3667,0.1119,-0.0178,Low
+14,Pudge,5,3,artifact,676,Ceremonial Robe,47,0.3404,0.1754,-0.0357,Low
+16,Sand King,2,2,artifact,1157,Safety Bubble,68,0.5588,0.1206,0.0666,Low
+16,Sand King,2,2,artifact,1873,Partisan's Brand,59,0.5254,0.1046,0.0445,Low
+16,Sand King,2,2,artifact,1599,Mana Draught,79,0.4937,0.1401,0.0309,Low
+16,Sand King,2,2,artifact,1859,Spellslinger,37,0.4865,0.0656,0.0184,Low
+16,Sand King,2,2,artifact,334,Imp Claw,89,0.427,0.1578,-0.0104,Low
+16,Sand King,2,2,artifact,1603,Gunpowder Gauntlet,101,0.4257,0.1791,-0.0117,Low
+16,Sand King,2,2,artifact,1640,Jidi Pollen Bag,37,0.2973,0.0656,-0.0621,Low
+16,Sand King,2,3,artifact,676,Ceremonial Robe,88,0.5795,0.1814,0.0553,Low
+16,Sand King,2,3,artifact,1860,Prophet's Pendulum,41,0.6098,0.0845,0.0527,Low
+16,Sand King,2,3,artifact,2190,Dandelion Amulet,34,0.5588,0.0701,0.0267,Low
+16,Sand King,2,3,artifact,1863,Harmonizer,81,0.4938,0.167,0.0006,Low
+16,Sand King,2,3,artifact,1862,Enchanter's Bauble,32,0.4375,0.066,-0.0216,Low
+16,Sand King,2,3,artifact,911,Revenant's Brooch,95,0.4105,0.1959,-0.0539,Low
+16,Sand King,3,2,artifact,1157,Safety Bubble,49,0.5918,0.1314,0.0833,Low
+16,Sand King,3,2,artifact,1599,Mana Draught,39,0.4103,0.1046,-0.0058,Low
+16,Sand King,3,2,artifact,1603,Gunpowder Gauntlet,64,0.4062,0.1716,-0.0097,Low
+16,Sand King,3,2,artifact,334,Imp Claw,57,0.4035,0.1528,-0.0107,Low
+16,Sand King,3,2,artifact,1873,Partisan's Brand,51,0.3529,0.1367,-0.0357,Low
+16,Sand King,3,3,artifact,911,Revenant's Brooch,63,0.5079,0.1775,0.0303,Low
+16,Sand King,3,3,artifact,2190,Dandelion Amulet,30,0.4667,0.0845,0.0049,Low
+16,Sand King,3,3,artifact,676,Ceremonial Robe,72,0.4444,0.2028,-0.0054,Low
+16,Sand King,3,3,artifact,1863,Harmonizer,47,0.3617,0.1324,-0.0445,Low
+17,Storm Spirit,2,2,artifact,1859,Spellslinger,97,0.4536,0.2156,0.0354,Low
+17,Storm Spirit,2,2,artifact,1599,Mana Draught,147,0.4286,0.3267,0.0213,Low
+17,Storm Spirit,2,2,artifact,1603,Gunpowder Gauntlet,54,0.4074,0.12,0.0038,Low
+17,Storm Spirit,2,2,artifact,1873,Partisan's Brand,61,0.3607,0.1356,-0.0216,Low
+17,Storm Spirit,2,3,artifact,1862,Enchanter's Bauble,47,0.5532,0.1403,0.0135,Low
+17,Storm Spirit,2,3,artifact,676,Ceremonial Robe,73,0.5342,0.2179,0.0053,Low
+17,Storm Spirit,2,3,artifact,911,Revenant's Brooch,56,0.5179,0.1672,-0.004,Low
+17,Storm Spirit,2,3,artifact,1863,Harmonizer,59,0.5085,0.1761,-0.0091,Low
+18,Sven,1,2,artifact,950,Defiant Shell,258,0.4496,0.2952,0.0172,Low
+18,Sven,1,2,artifact,334,Imp Claw,310,0.429,0.3547,-0.0,Low
+18,Sven,1,2,artifact,1603,Gunpowder Gauntlet,243,0.3951,0.278,-0.0282,Low
+18,Sven,1,3,artifact,911,Revenant's Brooch,211,0.436,0.3328,0.0248,Low
+18,Sven,1,3,artifact,1860,Prophet's Pendulum,43,0.4186,0.0678,0.0061,Low
+18,Sven,1,3,artifact,1882,Vile Phial,83,0.4096,0.1309,0.0027,Low
+18,Sven,1,3,artifact,1720,Idol of Scree'auk,30,0.3667,0.0473,-0.0145,Low
+18,Sven,1,3,artifact,1605,Serrated Shiv,188,0.3617,0.2965,-0.0345,Low
+19,Tiny,1,2,artifact,334,Imp Claw,53,0.3774,0.3533,0.0089,Low
+19,Tiny,1,2,artifact,1603,Gunpowder Gauntlet,39,0.359,0.26,-0.0004,Low
+19,Tiny,1,2,artifact,950,Defiant Shell,39,0.2564,0.26,-0.0454,Low
+19,Tiny,1,3,artifact,911,Revenant's Brooch,35,0.5143,0.3398,0.0359,Low
+19,Tiny,1,3,artifact,1605,Serrated Shiv,34,0.3824,0.3301,-0.0181,Low
+19,Tiny,2,2,artifact,334,Imp Claw,49,0.3265,0.2678,-0.0034,Low
+19,Tiny,2,2,artifact,1603,Gunpowder Gauntlet,51,0.2549,0.2787,-0.0396,Low
+19,Tiny,2,3,artifact,911,Revenant's Brooch,32,0.2812,0.2735,-0.0437,Low
+21,Windranger,1,2,artifact,1599,Mana Draught,30,0.5333,0.2542,0.0125,Low
+21,Windranger,1,2,artifact,334,Imp Claw,40,0.45,0.339,-0.0222,Low
+21,Windranger,1,3,artifact,1605,Serrated Shiv,49,0.4898,0.3141,0.0298,Low
+21,Windranger,1,3,artifact,911,Revenant's Brooch,54,0.4259,0.3462,-0.0018,Low
+21,Windranger,1,3,artifact,1882,Vile Phial,40,0.425,0.2564,-0.002,Low
+21,Windranger,2,3,artifact,911,Revenant's Brooch,33,0.4848,0.3204,-0.008,Low
+21,Windranger,2,3,artifact,1605,Serrated Shiv,34,0.4706,0.3301,-0.0139,Low
+21,Windranger,3,2,artifact,1603,Gunpowder Gauntlet,36,0.5,0.3333,-0.0039,Low
+21,Windranger,3,3,artifact,1605,Serrated Shiv,31,0.4516,0.3263,-0.0044,Low
+21,Windranger,4,1,artifact,840,Tumbler's Toy,32,0.4375,0.2909,-0.0173,Low
+21,Windranger,4,2,artifact,675,Psychic Headband,50,0.54,0.108,0.0475,Low
+21,Windranger,4,2,artifact,1603,Gunpowder Gauntlet,58,0.4828,0.1253,0.0203,Low
+21,Windranger,4,2,artifact,1599,Mana Draught,65,0.4615,0.1404,0.0094,Low
+21,Windranger,4,2,artifact,334,Imp Claw,72,0.4306,0.1555,-0.0085,Low
+21,Windranger,4,2,artifact,1157,Safety Bubble,58,0.3966,0.1253,-0.026,Low
+21,Windranger,4,2,artifact,1601,Crippling Crossbow,44,0.3864,0.095,-0.0274,Low
+21,Windranger,4,3,artifact,1882,Vile Phial,79,0.519,0.2124,0.0363,Low
+21,Windranger,4,3,artifact,911,Revenant's Brooch,88,0.4318,0.2366,-0.0178,Low
+21,Windranger,4,3,artifact,1605,Serrated Shiv,104,0.4231,0.2796,-0.0247,Low
+22,Zeus,2,2,artifact,1859,Spellslinger,31,0.4839,0.3298,0.0753,Low
+22,Zeus,4,2,artifact,1859,Spellslinger,54,0.463,0.2755,0.0523,Low
+22,Zeus,4,2,artifact,1599,Mana Draught,52,0.3462,0.2653,-0.0082,Low
+22,Zeus,4,3,artifact,1863,Harmonizer,30,0.4333,0.219,0.0284,Low
+22,Zeus,4,3,artifact,1862,Enchanter's Bauble,41,0.3415,0.2993,-0.0073,Low
+22,Zeus,5,2,artifact,1599,Mana Draught,30,0.5,0.3448,0.0237,Low
+23,Kunkka,2,2,artifact,334,Imp Claw,69,0.4638,0.3833,0.0015,Low
+23,Kunkka,2,2,artifact,1603,Gunpowder Gauntlet,43,0.4186,0.2389,-0.0197,Low
+23,Kunkka,3,2,artifact,334,Imp Claw,68,0.4559,0.2906,0.014,Low
+23,Kunkka,3,2,artifact,1603,Gunpowder Gauntlet,60,0.3833,0.2564,-0.0263,Low
+23,Kunkka,3,3,artifact,676,Ceremonial Robe,40,0.375,0.2564,0.0043,Low
+26,Lion,4,1,artifact,840,Tumbler's Toy,46,0.4783,0.3898,0.018,Low
+26,Lion,4,2,artifact,1157,Safety Bubble,69,0.4058,0.2339,0.0211,Low
+26,Lion,4,2,artifact,1859,Spellslinger,33,0.3939,0.1119,0.0097,Low
+26,Lion,4,2,artifact,675,Psychic Headband,48,0.2917,0.1627,-0.0381,Low
+26,Lion,4,3,artifact,2190,Dandelion Amulet,30,0.6333,0.1911,0.0584,Low
+26,Lion,5,1,artifact,840,Tumbler's Toy,74,0.4054,0.4684,0.0153,Low
+26,Lion,5,2,artifact,1603,Gunpowder Gauntlet,35,0.4857,0.0856,0.048,Low
+26,Lion,5,2,artifact,1859,Spellslinger,41,0.4146,0.1002,0.0205,Low
+26,Lion,5,2,artifact,1157,Safety Bubble,92,0.3913,0.2249,0.0143,Low
+26,Lion,5,2,artifact,1873,Partisan's Brand,33,0.303,0.0807,-0.0263,Low
+26,Lion,5,2,artifact,675,Psychic Headband,84,0.3214,0.2054,-0.0299,Low
+26,Lion,5,3,artifact,1860,Prophet's Pendulum,31,0.5161,0.1276,0.0306,Low
+26,Lion,5,3,artifact,1862,Enchanter's Bauble,33,0.3939,0.1358,-0.0168,Low
+26,Lion,5,3,artifact,676,Ceremonial Robe,40,0.375,0.1646,-0.0272,Low
+26,Lion,5,3,artifact,2190,Dandelion Amulet,47,0.3617,0.1934,-0.0361,Low
+27,Shadow Shaman,4,2,artifact,675,Psychic Headband,33,0.5152,0.2129,0.015,Low
+27,Shadow Shaman,4,2,artifact,1599,Mana Draught,31,0.5161,0.2,0.0148,Low
+27,Shadow Shaman,4,2,artifact,1157,Safety Bubble,40,0.4,0.2581,-0.0344,Low
+27,Shadow Shaman,5,1,artifact,840,Tumbler's Toy,68,0.4412,0.4658,0.0371,Low
+27,Shadow Shaman,5,2,artifact,1599,Mana Draught,51,0.549,0.1925,0.0524,Low
+27,Shadow Shaman,5,2,artifact,1859,Spellslinger,38,0.4474,0.1434,0.0009,Low
+27,Shadow Shaman,5,2,artifact,1157,Safety Bubble,61,0.4262,0.2302,-0.0105,Low
+27,Shadow Shaman,5,2,artifact,675,Psychic Headband,61,0.3934,0.2302,-0.0285,Low
+27,Shadow Shaman,5,3,artifact,2190,Dandelion Amulet,41,0.5366,0.233,0.0216,Low
+27,Shadow Shaman,5,3,artifact,1860,Prophet's Pendulum,31,0.3226,0.1761,-0.0636,Low
+28,Slardar,3,2,artifact,334,Imp Claw,33,0.5455,0.2215,0.0488,Low
+28,Slardar,3,2,artifact,1603,Gunpowder Gauntlet,38,0.4474,0.255,0.0106,Low
+28,Slardar,3,2,artifact,950,Defiant Shell,30,0.4,0.2013,-0.0086,Low
+29,Tidehunter,3,2,artifact,1599,Mana Draught,33,0.4848,0.1218,0.0417,Low
+29,Tidehunter,3,2,artifact,1157,Safety Bubble,35,0.4571,0.1292,0.0317,Low
+29,Tidehunter,3,2,artifact,1603,Gunpowder Gauntlet,59,0.322,0.2177,-0.0314,Low
+29,Tidehunter,3,2,artifact,334,Imp Claw,47,0.2979,0.1734,-0.0398,Low
+29,Tidehunter,3,3,artifact,1168,Rattlecage,31,0.4839,0.1527,0.0268,Low
+29,Tidehunter,3,3,artifact,2190,Dandelion Amulet,30,0.4667,0.1478,0.0198,Low
+30,Witch Doctor,4,2,artifact,1157,Safety Bubble,42,0.381,0.3134,-0.0169,Low
+30,Witch Doctor,5,1,artifact,840,Tumbler's Toy,77,0.2597,0.4118,-0.0371,Low
+30,Witch Doctor,5,2,artifact,1859,Spellslinger,53,0.5283,0.1123,0.0614,Low
+30,Witch Doctor,5,2,artifact,1719,Metamorphic Mandible,34,0.5294,0.072,0.0488,Low
+30,Witch Doctor,5,2,artifact,1599,Mana Draught,65,0.3692,0.1377,-0.0224,Low
+30,Witch Doctor,5,2,artifact,1157,Safety Bubble,123,0.374,0.2606,-0.0248,Low
+30,Witch Doctor,5,2,artifact,675,Psychic Headband,101,0.3564,0.214,-0.0351,Low
+30,Witch Doctor,5,3,artifact,676,Ceremonial Robe,49,0.4898,0.1508,0.0323,Low
+30,Witch Doctor,5,3,artifact,1860,Prophet's Pendulum,62,0.4516,0.1908,0.0149,Low
+30,Witch Doctor,5,3,artifact,1863,Harmonizer,31,0.4516,0.0954,0.0103,Low
+30,Witch Doctor,5,3,artifact,1862,Enchanter's Bauble,36,0.4444,0.1108,0.0083,Low
+30,Witch Doctor,5,3,artifact,1720,Idol of Scree'auk,36,0.3889,0.1108,-0.015,Low
+30,Witch Doctor,5,3,artifact,2190,Dandelion Amulet,63,0.3175,0.1938,-0.0597,Low
+31,Lich,5,1,artifact,840,Tumbler's Toy,69,0.4348,0.4367,-0.0085,Low
+31,Lich,5,2,artifact,1599,Mana Draught,32,0.4688,0.0874,0.0432,Low
+31,Lich,5,2,artifact,1873,Partisan's Brand,45,0.4,0.123,0.0199,Low
+31,Lich,5,2,artifact,1859,Spellslinger,49,0.3878,0.1339,0.0148,Low
+31,Lich,5,2,artifact,675,Psychic Headband,63,0.381,0.1721,0.0128,Low
+31,Lich,5,2,artifact,1157,Safety Bubble,96,0.375,0.2623,0.0112,Low
+31,Lich,5,3,artifact,1860,Prophet's Pendulum,49,0.5714,0.1571,0.0465,Low
+31,Lich,5,3,artifact,1862,Enchanter's Bauble,36,0.4167,0.1154,-0.0255,Low
+31,Lich,5,3,artifact,2190,Dandelion Amulet,54,0.4259,0.1731,-0.0268,Low
+31,Lich,5,3,artifact,676,Ceremonial Robe,75,0.3867,0.2404,-0.0545,Low
+32,Riki,1,2,artifact,950,Defiant Shell,38,0.5526,0.1467,0.0352,Low
+32,Riki,1,2,artifact,334,Imp Claw,70,0.5143,0.2703,0.0252,Low
+32,Riki,1,2,artifact,1603,Gunpowder Gauntlet,70,0.3429,0.2703,-0.0748,Low
+32,Riki,1,3,artifact,1605,Serrated Shiv,73,0.4795,0.323,0.0114,Low
+32,Riki,1,3,artifact,1882,Vile Phial,49,0.4694,0.2168,0.0046,Low
+32,Riki,1,3,artifact,911,Revenant's Brooch,73,0.4521,0.323,-0.0048,Low
+32,Riki,2,2,artifact,1603,Gunpowder Gauntlet,46,0.4348,0.2312,0.0133,Low
+32,Riki,2,2,artifact,334,Imp Claw,72,0.4028,0.3618,-0.0025,Low
+32,Riki,2,3,artifact,1605,Serrated Shiv,30,0.6333,0.2143,0.0607,Low
+32,Riki,2,3,artifact,1882,Vile Phial,35,0.4,0.25,-0.0294,Low
+32,Riki,2,3,artifact,911,Revenant's Brooch,47,0.4043,0.3357,-0.0325,Low
+34,Tinker,2,2,artifact,1859,Spellslinger,49,0.3061,0.3551,0.0367,Low
+35,Sniper,2,2,artifact,334,Imp Claw,102,0.4314,0.3238,0.0466,Low
+35,Sniper,2,2,artifact,1603,Gunpowder Gauntlet,98,0.3776,0.3111,0.0104,Low
+35,Sniper,2,2,artifact,950,Defiant Shell,40,0.25,0.127,-0.0497,Low
+35,Sniper,2,3,artifact,1882,Vile Phial,64,0.4844,0.2319,0.0299,Low
+35,Sniper,2,3,artifact,1605,Serrated Shiv,90,0.4333,0.3261,0.0014,Low
+35,Sniper,2,3,artifact,911,Revenant's Brooch,85,0.3412,0.308,-0.0567,Low
+36,Necrophos,2,2,artifact,1157,Safety Bubble,34,0.2647,0.2787,-0.0322,Low
+37,Warlock,5,2,artifact,1859,Spellslinger,38,0.5263,0.1467,0.0572,Low
+37,Warlock,5,2,artifact,1599,Mana Draught,46,0.4783,0.1776,0.0405,Low
+37,Warlock,5,2,artifact,1157,Safety Bubble,66,0.4242,0.2548,0.0173,Low
+37,Warlock,5,2,artifact,675,Psychic Headband,50,0.32,0.1931,-0.0369,Low
+38,Beastmaster,3,2,artifact,1599,Mana Draught,42,0.5952,0.1117,0.0483,Low
+38,Beastmaster,3,2,artifact,1601,Crippling Crossbow,51,0.549,0.1356,0.0301,Low
+38,Beastmaster,3,2,artifact,1157,Safety Bubble,61,0.4754,0.1622,-0.0077,Low
+38,Beastmaster,3,2,artifact,334,Imp Claw,32,0.375,0.0851,-0.0446,Low
+38,Beastmaster,3,2,artifact,1603,Gunpowder Gauntlet,49,0.3878,0.1303,-0.0503,Low
+38,Beastmaster,3,3,artifact,1860,Prophet's Pendulum,32,0.5625,0.1131,0.043,Low
+38,Beastmaster,3,3,artifact,911,Revenant's Brooch,33,0.4545,0.1166,0.0009,Low
+38,Beastmaster,3,3,artifact,676,Ceremonial Robe,38,0.3684,0.1343,-0.0362,Low
+38,Beastmaster,3,3,artifact,1605,Serrated Shiv,33,0.3333,0.1166,-0.0473,Low
+39,Queen of Pain,2,2,artifact,1157,Safety Bubble,65,0.4615,0.1404,0.024,Low
+39,Queen of Pain,2,2,artifact,1599,Mana Draught,100,0.45,0.216,0.0207,Low
+39,Queen of Pain,2,2,artifact,1873,Partisan's Brand,78,0.4487,0.1685,0.0181,Low
+39,Queen of Pain,2,2,artifact,1859,Spellslinger,70,0.4429,0.1512,0.0139,Low
+39,Queen of Pain,2,2,artifact,1603,Gunpowder Gauntlet,43,0.3953,0.0929,-0.0109,Low
+39,Queen of Pain,2,3,artifact,2190,Dandelion Amulet,38,0.5,0.1,0.0284,Low
+39,Queen of Pain,2,3,artifact,1860,Prophet's Pendulum,39,0.4872,0.1026,0.0232,Low
+39,Queen of Pain,2,3,artifact,676,Ceremonial Robe,101,0.4653,0.2658,0.0208,Low
+39,Queen of Pain,2,3,artifact,1863,Harmonizer,63,0.4444,0.1658,0.0057,Low
+39,Queen of Pain,2,3,artifact,1862,Enchanter's Bauble,43,0.3488,0.1132,-0.0395,Low
+40,Venomancer,4,2,artifact,1157,Safety Bubble,30,0.4333,0.2679,0.0051,Low
+40,Venomancer,5,2,artifact,1157,Safety Bubble,33,0.3636,0.2558,-0.0311,Low
+41,Faceless Void,1,2,artifact,334,Imp Claw,116,0.431,0.2667,0.0008,Low
+41,Faceless Void,1,2,artifact,1603,Gunpowder Gauntlet,138,0.4275,0.3172,-0.0017,Low
+41,Faceless Void,1,2,artifact,950,Defiant Shell,119,0.395,0.2736,-0.0246,Low
+41,Faceless Void,1,3,artifact,1605,Serrated Shiv,147,0.5646,0.3577,0.011,Low
+41,Faceless Void,1,3,artifact,911,Revenant's Brooch,108,0.5556,0.2628,0.0039,Low
+41,Faceless Void,1,3,artifact,1882,Vile Phial,86,0.5116,0.2092,-0.0242,Low
+42,Wraith King,1,2,artifact,334,Imp Claw,48,0.5,0.2927,0.0179,Low
+42,Wraith King,1,2,artifact,950,Defiant Shell,35,0.4857,0.2134,0.0092,Low
+42,Wraith King,1,2,artifact,1603,Gunpowder Gauntlet,61,0.4426,0.372,-0.0114,Low
+42,Wraith King,1,3,artifact,911,Revenant's Brooch,36,0.4722,0.3186,0.0236,Low
+42,Wraith King,1,3,artifact,1605,Serrated Shiv,33,0.3939,0.292,-0.0087,Low
+42,Wraith King,3,2,artifact,334,Imp Claw,43,0.4186,0.2402,0.0153,Low
+42,Wraith King,3,2,artifact,1603,Gunpowder Gauntlet,60,0.4,0.3352,0.0079,Low
+42,Wraith King,3,2,artifact,950,Defiant Shell,45,0.3778,0.2514,-0.0036,Low
+42,Wraith King,3,3,artifact,911,Revenant's Brooch,33,0.7273,0.2444,0.0771,Low
+42,Wraith King,3,3,artifact,1605,Serrated Shiv,33,0.5152,0.2444,-0.0072,Low
+44,Phantom Assassin,1,1,artifact,577,Possessed Mask,31,0.4839,0.4429,0.0157,Low
+44,Phantom Assassin,1,2,artifact,950,Defiant Shell,136,0.3824,0.2482,0.0207,Low
+44,Phantom Assassin,1,2,artifact,1603,Gunpowder Gauntlet,161,0.3789,0.2938,0.019,Low
+44,Phantom Assassin,1,2,artifact,334,Imp Claw,172,0.3547,0.3139,0.0005,Low
+44,Phantom Assassin,1,3,artifact,1882,Vile Phial,114,0.5263,0.2244,0.032,Low
+44,Phantom Assassin,1,3,artifact,1605,Serrated Shiv,154,0.487,0.3031,0.0051,Low
+44,Phantom Assassin,1,3,artifact,911,Revenant's Brooch,169,0.426,0.3327,-0.0419,Low
+46,Templar Assassin,1,2,artifact,1603,Gunpowder Gauntlet,38,0.3421,0.2639,-0.0052,Low
+46,Templar Assassin,1,2,artifact,334,Imp Claw,52,0.3269,0.3611,-0.0139,Low
+46,Templar Assassin,1,3,artifact,1605,Serrated Shiv,51,0.3137,0.4113,0.0281,Low
+46,Templar Assassin,1,3,artifact,911,Revenant's Brooch,30,0.2667,0.2419,0.0032,Low
+46,Templar Assassin,1,3,artifact,1882,Vile Phial,33,0.2121,0.2661,-0.0183,Low
+48,Luna,1,2,artifact,1157,Safety Bubble,36,0.6389,0.0687,0.1013,Low
+48,Luna,1,2,artifact,1599,Mana Draught,34,0.4706,0.0649,0.0298,Low
+48,Luna,1,2,artifact,1603,Gunpowder Gauntlet,130,0.4154,0.2481,0.0133,Low
+48,Luna,1,2,artifact,334,Imp Claw,161,0.3851,0.3073,-0.009,Low
+48,Luna,1,2,artifact,950,Defiant Shell,122,0.2869,0.2328,-0.0781,Low
+48,Luna,1,3,artifact,911,Revenant's Brooch,155,0.4323,0.3045,0.0253,Low
+48,Luna,1,3,artifact,1882,Vile Phial,106,0.3679,0.2083,-0.021,Low
+48,Luna,1,3,artifact,1605,Serrated Shiv,146,0.3356,0.2868,-0.0471,Low
+49,Dragon Knight,2,2,artifact,334,Imp Claw,33,0.3333,0.2683,0.0032,Low
+49,Dragon Knight,3,2,artifact,1603,Gunpowder Gauntlet,42,0.4524,0.2283,0.0279,Low
+49,Dragon Knight,3,2,artifact,334,Imp Claw,36,0.3333,0.1957,-0.0243,Low
+49,Dragon Knight,3,3,artifact,911,Revenant's Brooch,34,0.4706,0.2,0.0238,Low
+49,Dragon Knight,3,3,artifact,1860,Prophet's Pendulum,30,0.4,0.1765,-0.0044,Low
+50,Dazzle,5,1,artifact,1638,Dormant Curio,37,0.5676,0.1805,0.0173,Low
+50,Dazzle,5,1,artifact,840,Tumbler's Toy,71,0.5352,0.3463,0.0049,Low
+50,Dazzle,5,2,artifact,1599,Mana Draught,70,0.5,0.1268,0.0528,Low
+50,Dazzle,5,2,artifact,1916,Brick,30,0.4667,0.0543,0.0215,Low
+50,Dazzle,5,2,artifact,1859,Spellslinger,54,0.4444,0.0978,0.0182,Low
+50,Dazzle,5,2,artifact,1601,Crippling Crossbow,41,0.439,0.0743,0.0133,Low
+50,Dazzle,5,2,artifact,1719,Metamorphic Mandible,38,0.4211,0.0688,0.005,Low
+50,Dazzle,5,2,artifact,1157,Safety Bubble,137,0.4015,0.2482,-0.0058,Low
+50,Dazzle,5,2,artifact,1640,Jidi Pollen Bag,34,0.3824,0.0616,-0.011,Low
+50,Dazzle,5,2,artifact,675,Psychic Headband,109,0.3303,0.1975,-0.0543,Low
+50,Dazzle,5,3,artifact,1860,Prophet's Pendulum,50,0.4,0.1667,-0.0017,Low
+50,Dazzle,5,3,artifact,2190,Dandelion Amulet,48,0.3958,0.16,-0.0037,Low
+50,Dazzle,5,3,artifact,1917,Balmhook,79,0.3671,0.2633,-0.0222,Low
+52,Leshrac,2,2,artifact,1859,Spellslinger,30,0.3333,0.3226,-0.004,Low
+54,Lifestealer,1,2,artifact,950,Defiant Shell,108,0.4259,0.285,0.0188,Low
+54,Lifestealer,1,2,artifact,334,Imp Claw,91,0.3956,0.2401,-0.0018,Low
+54,Lifestealer,1,2,artifact,1603,Gunpowder Gauntlet,120,0.3833,0.3166,-0.0106,Low
+54,Lifestealer,1,3,artifact,1882,Vile Phial,87,0.5747,0.2472,0.0565,Low
+54,Lifestealer,1,3,artifact,911,Revenant's Brooch,107,0.4486,0.304,-0.0254,Low
+54,Lifestealer,1,3,artifact,1605,Serrated Shiv,101,0.4455,0.2869,-0.0269,Low
+55,Dark Seer,3,2,artifact,1157,Safety Bubble,38,0.3421,0.1735,-0.0238,Low
+55,Dark Seer,3,2,artifact,1873,Partisan's Brand,33,0.303,0.1507,-0.0375,Low
+55,Dark Seer,3,3,artifact,676,Ceremonial Robe,42,0.381,0.2246,-0.0263,Low
+55,Dark Seer,3,3,artifact,1860,Prophet's Pendulum,33,0.3636,0.1765,-0.0298,Low
+56,Clinkz,1,2,artifact,334,Imp Claw,62,0.5645,0.2995,0.0665,Low
+56,Clinkz,1,2,artifact,1599,Mana Draught,43,0.4419,0.2077,-0.0012,Low
+56,Clinkz,1,2,artifact,1603,Gunpowder Gauntlet,41,0.3659,0.1981,-0.0354,Low
+56,Clinkz,1,3,artifact,1882,Vile Phial,49,0.4082,0.2526,0.0107,Low
+56,Clinkz,1,3,artifact,911,Revenant's Brooch,69,0.3768,0.3557,-0.0057,Low
+56,Clinkz,1,3,artifact,1605,Serrated Shiv,54,0.3333,0.2784,-0.0277,Low
+57,Omniknight,3,2,artifact,1603,Gunpowder Gauntlet,143,0.5594,0.2798,0.0375,Low
+57,Omniknight,3,2,artifact,334,Imp Claw,136,0.5441,0.2661,0.0258,Low
+57,Omniknight,3,2,artifact,950,Defiant Shell,90,0.5111,0.1761,0.0015,Low
+57,Omniknight,3,3,artifact,1168,Rattlecage,43,0.5116,0.125,0.0403,Low
+57,Omniknight,3,3,artifact,1860,Prophet's Pendulum,58,0.431,0.1686,0.0036,Low
+57,Omniknight,3,3,artifact,2190,Dandelion Amulet,35,0.4286,0.1017,0.0017,Low
+57,Omniknight,3,3,artifact,1605,Serrated Shiv,56,0.3929,0.1628,-0.0167,Low
+57,Omniknight,3,3,artifact,911,Revenant's Brooch,44,0.3864,0.1279,-0.0178,Low
+60,Night Stalker,3,2,artifact,334,Imp Claw,97,0.5052,0.2573,0.048,Low
+60,Night Stalker,3,2,artifact,1603,Gunpowder Gauntlet,120,0.4,0.3183,-0.0228,Low
+60,Night Stalker,3,2,artifact,950,Defiant Shell,81,0.3951,0.2149,-0.0231,Low
+60,Night Stalker,3,3,artifact,1882,Vile Phial,53,0.6226,0.1779,0.0458,Low
+60,Night Stalker,3,3,artifact,1605,Serrated Shiv,73,0.4658,0.245,-0.0402,Low
+60,Night Stalker,3,3,artifact,911,Revenant's Brooch,64,0.4219,0.2148,-0.0627,Low
+61,Broodmother,2,2,artifact,334,Imp Claw,33,0.3636,0.3333,-0.004,Low
+62,Bounty Hunter,4,2,artifact,1599,Mana Draught,33,0.5758,0.0938,0.0617,Low
+62,Bounty Hunter,4,2,artifact,1601,Crippling Crossbow,41,0.4634,0.1165,0.0194,Low
+62,Bounty Hunter,4,2,artifact,1157,Safety Bubble,64,0.4219,0.1818,0.0008,Low
+62,Bounty Hunter,4,2,artifact,675,Psychic Headband,33,0.3939,0.0938,-0.0105,Low
+62,Bounty Hunter,4,2,artifact,1640,Jidi Pollen Bag,34,0.3824,0.0966,-0.0154,Low
+62,Bounty Hunter,4,2,artifact,1719,Metamorphic Mandible,32,0.3438,0.0909,-0.0299,Low
+62,Bounty Hunter,4,2,artifact,334,Imp Claw,35,0.3429,0.0994,-0.032,Low
+62,Bounty Hunter,4,3,artifact,1720,Idol of Scree'auk,37,0.4865,0.1823,0.0142,Low
+62,Bounty Hunter,4,3,artifact,2190,Dandelion Amulet,56,0.4286,0.2759,-0.013,Low
+62,Bounty Hunter,4,3,artifact,1860,Prophet's Pendulum,38,0.3947,0.1872,-0.0252,Low
+63,Weaver,1,2,artifact,334,Imp Claw,38,0.5,0.2969,0.0,Low
+63,Weaver,1,2,artifact,1603,Gunpowder Gauntlet,38,0.4211,0.2969,-0.0341,Low
+63,Weaver,1,3,artifact,911,Revenant's Brooch,47,0.4043,0.379,0.0044,Low
+63,Weaver,1,3,artifact,1882,Vile Phial,35,0.3143,0.2823,-0.0333,Low
+63,Weaver,4,2,artifact,1157,Safety Bubble,30,0.6,0.1807,0.0556,Low
+64,Jakiro,5,2,artifact,1157,Safety Bubble,36,0.4167,0.24,0.0349,Low
+64,Jakiro,5,2,artifact,675,Psychic Headband,30,0.3,0.2,-0.0125,Low
+65,Batrider,2,2,artifact,1157,Safety Bubble,33,0.303,0.1953,-0.023,Low
+66,Chen,5,2,artifact,1157,Safety Bubble,42,0.3571,0.2545,-0.0251,Low
+67,Spectre,1,2,artifact,334,Imp Claw,32,0.5625,0.173,0.0191,Low
+67,Spectre,1,2,artifact,1603,Gunpowder Gauntlet,49,0.4898,0.2649,-0.0117,Low
+67,Spectre,1,2,artifact,950,Defiant Shell,38,0.4474,0.2054,-0.0286,Low
+67,Spectre,1,3,artifact,911,Revenant's Brooch,54,0.7037,0.2045,0.0645,Low
+67,Spectre,1,3,artifact,1605,Serrated Shiv,73,0.6301,0.2765,0.03,Low
+67,Spectre,1,3,artifact,1882,Vile Phial,56,0.5179,0.2121,-0.0326,Low
+68,Ancient Apparition,5,1,artifact,1638,Dormant Curio,30,0.4333,0.2222,0.0264,Low
+68,Ancient Apparition,5,1,artifact,840,Tumbler's Toy,43,0.4186,0.3185,0.0257,Low
+68,Ancient Apparition,5,2,artifact,1599,Mana Draught,70,0.4,0.1737,0.0278,Low
+68,Ancient Apparition,5,2,artifact,1157,Safety Bubble,72,0.3889,0.1787,0.0216,Low
+68,Ancient Apparition,5,2,artifact,1873,Partisan's Brand,59,0.3729,0.1464,0.0111,Low
+68,Ancient Apparition,5,2,artifact,675,Psychic Headband,60,0.35,0.1489,-0.0013,Low
+68,Ancient Apparition,5,2,artifact,1859,Spellslinger,57,0.2982,0.1414,-0.0288,Low
+68,Ancient Apparition,5,3,artifact,1720,Idol of Scree'auk,32,0.5,0.1029,0.0282,Low
+68,Ancient Apparition,5,3,artifact,1860,Prophet's Pendulum,39,0.4615,0.1254,0.0148,Low
+68,Ancient Apparition,5,3,artifact,1862,Enchanter's Bauble,57,0.4386,0.1833,0.0058,Low
+68,Ancient Apparition,5,3,artifact,676,Ceremonial Robe,49,0.4286,0.1576,0.0005,Low
+68,Ancient Apparition,5,3,artifact,1863,Harmonizer,39,0.3846,0.1254,-0.0189,Low
+68,Ancient Apparition,5,3,artifact,2190,Dandelion Amulet,48,0.3333,0.1543,-0.0462,Low
+69,Doom,3,2,artifact,1157,Safety Bubble,34,0.2941,0.1581,-0.0203,Low
+69,Doom,3,3,artifact,676,Ceremonial Robe,35,0.4286,0.1613,-0.055,Low
+70,Ursa,1,2,artifact,950,Defiant Shell,44,0.4318,0.1732,0.0086,Low
+70,Ursa,1,2,artifact,334,Imp Claw,82,0.4268,0.3228,0.0084,Low
+70,Ursa,1,2,artifact,1603,Gunpowder Gauntlet,63,0.3968,0.248,-0.0092,Low
+70,Ursa,1,3,artifact,1605,Serrated Shiv,79,0.4304,0.3511,0.0213,Low
+70,Ursa,1,3,artifact,1882,Vile Phial,53,0.4151,0.2356,0.0101,Low
+70,Ursa,1,3,artifact,911,Revenant's Brooch,49,0.3061,0.2178,-0.0443,Low
+71,Spirit Breaker,4,2,artifact,1719,Metamorphic Mandible,49,0.5306,0.1082,0.0802,Low
+71,Spirit Breaker,4,2,artifact,334,Imp Claw,45,0.4222,0.0993,0.0254,Low
+71,Spirit Breaker,4,2,artifact,1916,Brick,30,0.4,0.0662,0.0118,Low
+71,Spirit Breaker,4,2,artifact,1601,Crippling Crossbow,33,0.3939,0.0728,0.0101,Low
+71,Spirit Breaker,4,2,artifact,1640,Jidi Pollen Bag,30,0.3667,0.0662,-0.0007,Low
+71,Spirit Breaker,4,2,artifact,950,Defiant Shell,51,0.3333,0.1126,-0.0178,Low
+71,Spirit Breaker,4,2,artifact,1603,Gunpowder Gauntlet,83,0.3253,0.1832,-0.0271,Low
+71,Spirit Breaker,4,2,artifact,1157,Safety Bubble,70,0.2429,0.1545,-0.0734,Low
+71,Spirit Breaker,4,3,artifact,676,Ceremonial Robe,49,0.6327,0.1639,0.0632,Low
+71,Spirit Breaker,4,3,artifact,2190,Dandelion Amulet,56,0.5893,0.1873,0.0445,Low
+71,Spirit Breaker,4,3,artifact,1720,Idol of Scree'auk,33,0.4848,0.1104,-0.008,Low
+71,Spirit Breaker,4,3,artifact,1860,Prophet's Pendulum,47,0.4255,0.1572,-0.0385,Low
+71,Spirit Breaker,4,3,artifact,1168,Rattlecage,32,0.3438,0.107,-0.0629,Low
+74,Invoker,2,1,artifact,840,Tumbler's Toy,59,0.4237,0.2878,0.0155,Low
+74,Invoker,2,1,artifact,1861,Stonefeather Satchel,34,0.3824,0.1659,-0.0052,Low
+74,Invoker,2,1,artifact,1638,Dormant Curio,63,0.3651,0.3073,-0.0167,Low
+74,Invoker,2,2,artifact,1859,Spellslinger,93,0.5161,0.1227,0.0637,Low
+74,Invoker,2,2,artifact,1599,Mana Draught,138,0.4855,0.1821,0.0494,Low
+74,Invoker,2,2,artifact,1873,Partisan's Brand,164,0.4268,0.2164,0.0066,Low
+74,Invoker,2,2,artifact,1719,Metamorphic Mandible,30,0.4333,0.0396,0.0057,Low
+74,Invoker,2,2,artifact,675,Psychic Headband,71,0.4225,0.0937,0.0025,Low
+74,Invoker,2,2,artifact,1157,Safety Bubble,99,0.404,0.1306,-0.0094,Low
+74,Invoker,2,2,artifact,334,Imp Claw,30,0.3333,0.0396,-0.0318,Low
+74,Invoker,2,2,artifact,1603,Gunpowder Gauntlet,57,0.2632,0.0752,-0.0826,Low
+74,Invoker,2,3,artifact,1860,Prophet's Pendulum,43,0.5349,0.0863,0.0561,Low
+74,Invoker,2,3,artifact,676,Ceremonial Robe,98,0.4694,0.1968,0.0369,Low
+74,Invoker,2,3,artifact,1862,Enchanter's Bauble,98,0.398,0.1968,-0.0104,Low
+74,Invoker,2,3,artifact,1863,Harmonizer,89,0.382,0.1787,-0.0203,Low
+74,Invoker,2,3,artifact,2190,Dandelion Amulet,65,0.3231,0.1305,-0.0512,Low
+74,Invoker,4,2,artifact,1599,Mana Draught,31,0.3226,0.2246,-0.0013,Low
+75,Silencer,5,2,artifact,1599,Mana Draught,32,0.6562,0.1608,0.062,Low
+75,Silencer,5,2,artifact,675,Psychic Headband,31,0.4839,0.1558,-0.0052,Low
+75,Silencer,5,2,artifact,1157,Safety Bubble,49,0.449,0.2462,-0.024,Low
+76,Outworld Devourer,2,2,artifact,1603,Gunpowder Gauntlet,40,0.475,0.2128,0.0385,Low
+76,Outworld Devourer,2,2,artifact,1157,Safety Bubble,44,0.4545,0.234,0.031,Low
+76,Outworld Devourer,2,3,artifact,911,Revenant's Brooch,38,0.5,0.2197,0.0137,Low
+77,Lycan,3,2,artifact,950,Defiant Shell,64,0.5625,0.2105,0.0277,Low
+77,Lycan,3,2,artifact,334,Imp Claw,76,0.5132,0.25,0.0,Low
+77,Lycan,3,2,artifact,1601,Crippling Crossbow,30,0.4667,0.0987,-0.0174,Low
+77,Lycan,3,2,artifact,1603,Gunpowder Gauntlet,80,0.45,0.2632,-0.0389,Low
+77,Lycan,3,3,artifact,1605,Serrated Shiv,45,0.4889,0.2679,0.0088,Low
+77,Lycan,3,3,artifact,1882,Vile Phial,36,0.4722,0.2143,0.0008,Low
+77,Lycan,3,3,artifact,911,Revenant's Brooch,41,0.4634,0.244,-0.0031,Low
+78,Brewmaster,3,2,artifact,1603,Gunpowder Gauntlet,33,0.4545,0.223,0.0088,Low
+79,Shadow Demon,4,1,artifact,840,Tumbler's Toy,40,0.4,0.5479,0.0438,Low
+79,Shadow Demon,4,2,artifact,1157,Safety Bubble,46,0.413,0.2674,0.0085,Low
+79,Shadow Demon,5,1,artifact,840,Tumbler's Toy,41,0.3171,0.4271,0.0114,Low
+79,Shadow Demon,5,2,artifact,675,Psychic Headband,53,0.3962,0.2398,0.0316,Low
+79,Shadow Demon,5,2,artifact,1859,Spellslinger,31,0.3548,0.1403,0.0077,Low
+79,Shadow Demon,5,2,artifact,1157,Safety Bubble,46,0.2391,0.2081,-0.0459,Low
+84,Ogre Magi,5,3,artifact,676,Ceremonial Robe,34,0.5,0.2556,0.035,Low
+85,Undying,5,2,artifact,1157,Safety Bubble,38,0.3421,0.2235,-0.0402,Low
+86,Rubick,4,1,artifact,840,Tumbler's Toy,128,0.3281,0.4981,-0.0075,Low
+86,Rubick,4,1,artifact,1638,Dormant Curio,56,0.3214,0.2179,-0.009,Low
+86,Rubick,4,2,artifact,1599,Mana Draught,131,0.4656,0.1719,0.0587,Low
+86,Rubick,4,2,artifact,675,Psychic Headband,158,0.4304,0.2073,0.0348,Low
+86,Rubick,4,2,artifact,1719,Metamorphic Mandible,45,0.4222,0.0591,0.0179,Low
+86,Rubick,4,2,artifact,1859,Spellslinger,124,0.3629,0.1627,-0.0154,Low
+86,Rubick,4,2,artifact,1873,Partisan's Brand,81,0.3333,0.1063,-0.0316,Low
+86,Rubick,4,2,artifact,1157,Safety Bubble,146,0.3288,0.1916,-0.0415,Low
+86,Rubick,4,3,artifact,1863,Harmonizer,76,0.3947,0.1542,0.0056,Low
+86,Rubick,4,3,artifact,676,Ceremonial Robe,88,0.3864,0.1785,0.0006,Low
+86,Rubick,4,3,artifact,2190,Dandelion Amulet,92,0.3696,0.1866,-0.0103,Low
+86,Rubick,4,3,artifact,1862,Enchanter's Bauble,105,0.3619,0.213,-0.0159,Low
+86,Rubick,4,3,artifact,1860,Prophet's Pendulum,59,0.339,0.1197,-0.0251,Low
+86,Rubick,5,1,artifact,840,Tumbler's Toy,41,0.2927,0.4316,-0.0104,Low
+86,Rubick,5,2,artifact,1859,Spellslinger,39,0.5897,0.1418,0.0847,Low
+86,Rubick,5,2,artifact,1599,Mana Draught,51,0.451,0.1855,0.0276,Low
+86,Rubick,5,2,artifact,1157,Safety Bubble,62,0.4032,0.2255,0.0038,Low
+86,Rubick,5,2,artifact,675,Psychic Headband,56,0.2679,0.2036,-0.0679,Low
+86,Rubick,5,3,artifact,2190,Dandelion Amulet,35,0.3714,0.1944,0.018,Low
+86,Rubick,5,3,artifact,676,Ceremonial Robe,31,0.3548,0.1722,0.0104,Low
+86,Rubick,5,3,artifact,1862,Enchanter's Bauble,32,0.3438,0.1778,0.0062,Low
+86,Rubick,5,3,artifact,1863,Harmonizer,32,0.3125,0.1778,-0.006,Low
+87,Disruptor,4,2,artifact,1157,Safety Bubble,36,0.5,0.3273,0.019,Low
+87,Disruptor,5,1,artifact,840,Tumbler's Toy,78,0.4615,0.3861,0.0158,Low
+87,Disruptor,5,2,artifact,1599,Mana Draught,52,0.5577,0.1354,0.0613,Low
+87,Disruptor,5,2,artifact,675,Psychic Headband,108,0.463,0.2812,0.0174,Low
+87,Disruptor,5,2,artifact,1859,Spellslinger,38,0.3684,0.099,-0.0298,Low
+87,Disruptor,5,2,artifact,1157,Safety Bubble,86,0.3721,0.224,-0.0414,Low
+87,Disruptor,5,3,artifact,676,Ceremonial Robe,51,0.5686,0.1796,0.0489,Low
+87,Disruptor,5,3,artifact,1860,Prophet's Pendulum,37,0.4595,0.1303,-0.0053,Low
+87,Disruptor,5,3,artifact,1862,Enchanter's Bauble,42,0.4286,0.1479,-0.0197,Low
+87,Disruptor,5,3,artifact,1720,Idol of Scree'auk,39,0.4103,0.1373,-0.027,Low
+87,Disruptor,5,3,artifact,2190,Dandelion Amulet,56,0.4107,0.1972,-0.0323,Low
+88,Nyx Assassin,4,1,artifact,840,Tumbler's Toy,34,0.4412,0.382,-0.0079,Low
+88,Nyx Assassin,4,2,artifact,1599,Mana Draught,36,0.5278,0.087,0.0541,Low
+88,Nyx Assassin,4,2,artifact,675,Psychic Headband,42,0.4762,0.1014,0.0354,Low
+88,Nyx Assassin,4,2,artifact,1157,Safety Bubble,63,0.4286,0.1522,0.0167,Low
+88,Nyx Assassin,4,2,artifact,334,Imp Claw,44,0.4318,0.1063,0.0156,Low
+88,Nyx Assassin,4,2,artifact,1873,Partisan's Brand,44,0.3636,0.1063,-0.0163,Low
+88,Nyx Assassin,4,2,artifact,1603,Gunpowder Gauntlet,55,0.3636,0.1329,-0.0183,Low
+88,Nyx Assassin,4,2,artifact,1916,Brick,31,0.2903,0.0749,-0.0414,Low
+88,Nyx Assassin,4,3,artifact,676,Ceremonial Robe,61,0.5574,0.2302,0.0346,Low
+88,Nyx Assassin,4,3,artifact,1862,Enchanter's Bauble,36,0.5556,0.1358,0.0256,Low
+88,Nyx Assassin,4,3,artifact,2190,Dandelion Amulet,50,0.44,0.1887,-0.0272,Low
+88,Nyx Assassin,4,3,artifact,1860,Prophet's Pendulum,38,0.4211,0.1434,-0.0316,Low
+93,Slark,1,2,artifact,1603,Gunpowder Gauntlet,126,0.4841,0.2303,0.0312,Low
+93,Slark,1,2,artifact,1599,Mana Draught,75,0.4533,0.1371,0.0076,Low
+93,Slark,1,2,artifact,950,Defiant Shell,113,0.4336,0.2066,-0.0048,Low
+93,Slark,1,2,artifact,334,Imp Claw,97,0.4021,0.1773,-0.0254,Low
+93,Slark,1,2,artifact,1157,Safety Bubble,40,0.225,0.0731,-0.0958,Low
+93,Slark,1,3,artifact,1605,Serrated Shiv,129,0.4729,0.2739,0.0241,Low
+93,Slark,1,3,artifact,911,Revenant's Brooch,135,0.4519,0.2866,0.009,Low
+93,Slark,1,3,artifact,1860,Prophet's Pendulum,35,0.4,0.0743,-0.0163,Low
+93,Slark,1,3,artifact,1882,Vile Phial,104,0.3654,0.2208,-0.05,Low
+95,Troll Warlord,1,2,artifact,1603,Gunpowder Gauntlet,46,0.4565,0.3026,0.0044,Low
+95,Troll Warlord,1,2,artifact,334,Imp Claw,40,0.45,0.2632,0.0012,Low
+95,Troll Warlord,1,2,artifact,950,Defiant Shell,40,0.45,0.2632,0.0012,Low
+95,Troll Warlord,1,3,artifact,1605,Serrated Shiv,63,0.5238,0.3405,0.0057,Low
+95,Troll Warlord,1,3,artifact,1882,Vile Phial,46,0.5,0.2486,-0.0065,Low
+95,Troll Warlord,1,3,artifact,911,Revenant's Brooch,48,0.4375,0.2595,-0.0372,Low
+97,Magnus,2,2,artifact,334,Imp Claw,60,0.5333,0.2459,0.045,Low
+97,Magnus,2,2,artifact,1603,Gunpowder Gauntlet,59,0.3898,0.2418,-0.033,Low
+97,Magnus,2,2,artifact,950,Defiant Shell,43,0.3023,0.1762,-0.0687,Low
+97,Magnus,2,3,artifact,1605,Serrated Shiv,32,0.5,0.186,0.0227,Low
+97,Magnus,3,2,artifact,1603,Gunpowder Gauntlet,133,0.4286,0.2514,0.0257,Low
+97,Magnus,3,2,artifact,950,Defiant Shell,87,0.3908,0.1645,-0.0015,Low
+97,Magnus,3,2,artifact,1157,Safety Bubble,54,0.3704,0.1021,-0.0119,Low
+97,Magnus,3,2,artifact,675,Psychic Headband,41,0.3659,0.0775,-0.0123,Low
+97,Magnus,3,2,artifact,334,Imp Claw,115,0.3652,0.2174,-0.0195,Low
+97,Magnus,3,3,artifact,676,Ceremonial Robe,46,0.5,0.1141,0.0244,Low
+97,Magnus,3,3,artifact,1860,Prophet's Pendulum,38,0.4474,0.0943,-0.0008,Low
+97,Magnus,3,3,artifact,911,Revenant's Brooch,54,0.4444,0.134,-0.0024,Low
+97,Magnus,3,3,artifact,1605,Serrated Shiv,48,0.4375,0.1191,-0.0057,Low
+97,Magnus,3,3,artifact,1862,Enchanter's Bauble,43,0.4186,0.1067,-0.0141,Low
+97,Magnus,3,3,artifact,2190,Dandelion Amulet,62,0.371,0.1538,-0.0433,Low
+98,Timbersaw,3,2,artifact,1599,Mana Draught,70,0.3857,0.2869,0.0337,Low
+98,Timbersaw,3,2,artifact,1859,Spellslinger,41,0.3415,0.168,0.0061,Low
+98,Timbersaw,3,2,artifact,1873,Partisan's Brand,49,0.3265,0.2008,-0.0007,Low
+98,Timbersaw,3,2,artifact,1157,Safety Bubble,30,0.3,0.123,-0.0105,Low
+98,Timbersaw,3,3,artifact,2190,Dandelion Amulet,35,0.3429,0.1724,-0.0008,Low
+98,Timbersaw,3,3,artifact,676,Ceremonial Robe,30,0.3333,0.1478,-0.0043,Low
+100,Tusk,4,2,artifact,1603,Gunpowder Gauntlet,37,0.3243,0.2126,-0.0185,Low
+100,Tusk,5,2,artifact,1157,Safety Bubble,31,0.5161,0.1732,0.035,Low
+100,Tusk,5,2,artifact,1603,Gunpowder Gauntlet,31,0.5161,0.1732,0.035,Low
+101,Skywrath Mage,4,2,artifact,1859,Spellslinger,67,0.5075,0.2538,0.0542,Low
+101,Skywrath Mage,4,2,artifact,1599,Mana Draught,60,0.4833,0.2273,0.0384,Low
+101,Skywrath Mage,4,2,artifact,1873,Partisan's Brand,40,0.35,0.1515,-0.0279,Low
+101,Skywrath Mage,4,2,artifact,675,Psychic Headband,31,0.3226,0.1174,-0.0346,Low
+101,Skywrath Mage,4,2,artifact,1157,Safety Bubble,36,0.2222,0.1364,-0.0798,Low
+101,Skywrath Mage,4,3,artifact,1863,Harmonizer,50,0.5,0.2577,0.0309,Low
+101,Skywrath Mage,4,3,artifact,1862,Enchanter's Bauble,39,0.4872,0.201,0.0215,Low
+101,Skywrath Mage,4,3,artifact,2190,Dandelion Amulet,33,0.4242,0.1701,-0.0055,Low
+101,Skywrath Mage,4,3,artifact,676,Ceremonial Robe,36,0.3889,0.1856,-0.0206,Low
+101,Skywrath Mage,5,2,artifact,1599,Mana Draught,34,0.4706,0.2906,0.0313,Low
+102,Abaddon,3,2,artifact,1599,Mana Draught,96,0.5833,0.1463,0.0638,Low
+102,Abaddon,3,2,artifact,1873,Partisan's Brand,37,0.5676,0.0564,0.0346,Low
+102,Abaddon,3,2,artifact,1859,Spellslinger,64,0.5,0.0976,0.0077,Low
+102,Abaddon,3,2,artifact,1157,Safety Bubble,71,0.4789,0.1082,-0.0043,Low
+102,Abaddon,3,2,artifact,334,Imp Claw,91,0.4615,0.1387,-0.016,Low
+102,Abaddon,3,2,artifact,1603,Gunpowder Gauntlet,130,0.4385,0.1982,-0.0345,Low
+102,Abaddon,3,2,artifact,950,Defiant Shell,86,0.407,0.1311,-0.0501,Low
+102,Abaddon,3,3,artifact,676,Ceremonial Robe,40,0.45,0.0702,0.0355,Low
+102,Abaddon,3,3,artifact,1605,Serrated Shiv,73,0.3973,0.1281,0.0161,Low
+102,Abaddon,3,3,artifact,1882,Vile Phial,80,0.3875,0.1404,0.0107,Low
+102,Abaddon,3,3,artifact,1863,Harmonizer,41,0.3659,0.0719,-0.0019,Low
+102,Abaddon,3,3,artifact,1168,Rattlecage,72,0.3472,0.1263,-0.0135,Low
+102,Abaddon,3,3,artifact,911,Revenant's Brooch,91,0.3407,0.1596,-0.019,Low
+102,Abaddon,3,3,artifact,1860,Prophet's Pendulum,32,0.3125,0.0561,-0.0225,Low
+102,Abaddon,3,3,artifact,2190,Dandelion Amulet,35,0.2857,0.0614,-0.0348,Low
+102,Abaddon,3,3,artifact,1720,Idol of Scree'auk,31,0.2258,0.0544,-0.0553,Low
+104,Legion Commander,3,1,artifact,565,Chipped Vest,41,0.3659,0.5694,0.0021,Low
+104,Legion Commander,3,2,artifact,334,Imp Claw,103,0.5728,0.3021,0.0816,Low
+104,Legion Commander,3,2,artifact,1603,Gunpowder Gauntlet,92,0.3913,0.2698,-0.0391,Low
+104,Legion Commander,3,2,artifact,950,Defiant Shell,98,0.3571,0.2874,-0.0626,Low
+104,Legion Commander,3,3,artifact,1882,Vile Phial,37,0.4595,0.148,0.0015,Low
+104,Legion Commander,3,3,artifact,1605,Serrated Shiv,72,0.4444,0.288,-0.0068,Low
+104,Legion Commander,3,3,artifact,911,Revenant's Brooch,52,0.2885,0.208,-0.0854,Low
+105,Techies,4,2,artifact,1873,Partisan's Brand,32,0.5312,0.1255,0.0436,Low
+105,Techies,4,2,artifact,1599,Mana Draught,74,0.4324,0.2902,0.0077,Low
+105,Techies,4,2,artifact,1859,Spellslinger,72,0.3889,0.2824,-0.0181,Low
+105,Techies,4,3,artifact,676,Ceremonial Robe,44,0.5227,0.2716,0.028,Low
+105,Techies,4,3,artifact,1862,Enchanter's Bauble,34,0.5,0.2099,0.015,Low
+105,Techies,5,2,artifact,1859,Spellslinger,31,0.4194,0.1761,0.0387,Low
+105,Techies,5,2,artifact,1599,Mana Draught,43,0.3256,0.2443,0.0034,Low
+105,Techies,5,2,artifact,1873,Partisan's Brand,35,0.3143,0.1989,-0.0016,Low
+106,Ember Spirit,2,2,artifact,1599,Mana Draught,35,0.6286,0.1367,0.0529,Low
+106,Ember Spirit,2,2,artifact,1873,Partisan's Brand,31,0.5161,0.1211,0.0062,Low
+106,Ember Spirit,2,2,artifact,334,Imp Claw,41,0.439,0.1602,-0.0275,Low
+106,Ember Spirit,2,2,artifact,1603,Gunpowder Gauntlet,51,0.4118,0.1992,-0.0446,Low
+106,Ember Spirit,2,3,artifact,676,Ceremonial Robe,39,0.4872,0.2229,0.0232,Low
+109,Terrorblade,1,2,artifact,334,Imp Claw,39,0.3846,0.2826,-0.022,Low
+109,Terrorblade,1,3,artifact,911,Revenant's Brooch,37,0.3784,0.2587,0.042,Low
+109,Terrorblade,1,3,artifact,1882,Vile Phial,36,0.2778,0.2517,-0.0008,Low
+109,Terrorblade,1,3,artifact,1605,Serrated Shiv,47,0.1702,0.3287,-0.0531,Low
+111,Oracle,5,1,artifact,840,Tumbler's Toy,35,0.4286,0.4487,-0.0136,Low
+111,Oracle,5,2,artifact,1599,Mana Draught,37,0.5405,0.2114,0.0525,Low
+111,Oracle,5,2,artifact,1859,Spellslinger,37,0.4595,0.2114,0.018,Low
+111,Oracle,5,2,artifact,1157,Safety Bubble,35,0.3714,0.2,-0.0188,Low
+111,Oracle,5,2,artifact,675,Psychic Headband,41,0.3415,0.2343,-0.0341,Low
+112,Winter Wyvern,5,2,artifact,1157,Safety Bubble,49,0.4286,0.2076,0.0276,Low
+112,Winter Wyvern,5,2,artifact,675,Psychic Headband,51,0.3137,0.2161,-0.0299,Low
+112,Winter Wyvern,5,3,artifact,2190,Dandelion Amulet,32,0.5312,0.1963,0.0445,Low
+113,Arc Warden,2,2,artifact,1603,Gunpowder Gauntlet,40,0.5,0.3008,0.0418,Low
+113,Arc Warden,2,3,artifact,1605,Serrated Shiv,41,0.4634,0.2867,0.0071,Low
+113,Arc Warden,2,3,artifact,1882,Vile Phial,41,0.439,0.2867,-0.0038,Low
+113,Arc Warden,2,3,artifact,911,Revenant's Brooch,48,0.4375,0.3357,-0.0049,Low
+114,Monkey King,1,2,artifact,1599,Mana Draught,125,0.496,0.1294,0.0829,Low
+114,Monkey King,1,2,artifact,1601,Crippling Crossbow,33,0.5455,0.0342,0.0658,Low
+114,Monkey King,1,2,artifact,950,Defiant Shell,206,0.3932,0.2133,0.0107,Low
+114,Monkey King,1,2,artifact,1157,Safety Bubble,74,0.3784,0.0766,-0.0009,Low
+114,Monkey King,1,2,artifact,334,Imp Claw,249,0.3655,0.2578,-0.012,Low
+114,Monkey King,1,2,artifact,1603,Gunpowder Gauntlet,246,0.313,0.2547,-0.0556,Low
+114,Monkey King,1,3,artifact,1882,Vile Phial,233,0.4721,0.2495,0.0326,Low
+114,Monkey King,1,3,artifact,1860,Prophet's Pendulum,47,0.4681,0.0503,0.0172,Low
+114,Monkey King,1,3,artifact,1605,Serrated Shiv,275,0.4073,0.2944,-0.0214,Low
+114,Monkey King,1,3,artifact,911,Revenant's Brooch,282,0.3901,0.3019,-0.0361,Low
+114,Monkey King,2,2,artifact,334,Imp Claw,53,0.4717,0.2834,0.0253,Low
+114,Monkey King,2,2,artifact,950,Defiant Shell,41,0.439,0.2193,0.0075,Low
+114,Monkey King,2,2,artifact,1603,Gunpowder Gauntlet,54,0.3519,0.2888,-0.0367,Low
+114,Monkey King,2,3,artifact,1882,Vile Phial,30,0.4333,0.2326,0.0026,Low
+114,Monkey King,2,3,artifact,911,Revenant's Brooch,43,0.3953,0.3333,-0.0143,Low
+114,Monkey King,2,3,artifact,1605,Serrated Shiv,39,0.3846,0.3023,-0.0183,Low
+119,Dark Willow,4,1,artifact,840,Tumbler's Toy,35,0.4286,0.4795,0.0016,Low
+119,Dark Willow,4,2,artifact,1157,Safety Bubble,62,0.5,0.2279,0.0305,Low
+119,Dark Willow,4,2,artifact,1599,Mana Draught,30,0.3667,0.1103,-0.0293,Low
+119,Dark Willow,4,2,artifact,675,Psychic Headband,49,0.3673,0.1801,-0.0384,Low
+119,Dark Willow,4,3,artifact,676,Ceremonial Robe,36,0.4167,0.2384,-0.0002,Low
+119,Dark Willow,5,2,artifact,1157,Safety Bubble,32,0.4375,0.2222,0.0217,Low
+120,Pangolier,2,2,artifact,1603,Gunpowder Gauntlet,36,0.3333,0.2222,0.0,Low
+120,Pangolier,2,2,artifact,334,Imp Claw,43,0.3023,0.2654,-0.0143,Low
+120,Pangolier,2,3,artifact,911,Revenant's Brooch,37,0.5676,0.2569,0.073,Low
+120,Pangolier,2,3,artifact,1605,Serrated Shiv,39,0.3077,0.2708,-0.0386,Low
+121,Grimstroke,4,1,artifact,840,Tumbler's Toy,54,0.4259,0.4576,-0.0033,Low
+121,Grimstroke,4,2,artifact,1859,Spellslinger,40,0.525,0.1311,0.0424,Low
+121,Grimstroke,4,2,artifact,1873,Partisan's Brand,36,0.5278,0.118,0.0411,Low
+121,Grimstroke,4,2,artifact,1599,Mana Draught,53,0.4906,0.1738,0.0314,Low
+121,Grimstroke,4,2,artifact,675,Psychic Headband,54,0.4074,0.177,-0.0115,Low
+121,Grimstroke,4,2,artifact,1157,Safety Bubble,65,0.2769,0.2131,-0.0862,Low
+121,Grimstroke,4,3,artifact,1860,Prophet's Pendulum,33,0.5152,0.1667,0.01,Low
+121,Grimstroke,4,3,artifact,2190,Dandelion Amulet,40,0.5,0.202,0.0045,Low
+121,Grimstroke,4,3,artifact,676,Ceremonial Robe,32,0.4688,0.1616,-0.0083,Low
+121,Grimstroke,5,1,artifact,840,Tumbler's Toy,48,0.5,0.378,0.0521,Low
+121,Grimstroke,5,2,artifact,1859,Spellslinger,37,0.5405,0.1039,0.0399,Low
+121,Grimstroke,5,2,artifact,1157,Safety Bubble,77,0.4935,0.2163,0.0284,Low
+121,Grimstroke,5,2,artifact,1873,Partisan's Brand,37,0.5135,0.1039,0.0284,Low
+121,Grimstroke,5,2,artifact,1599,Mana Draught,57,0.4737,0.1601,0.0144,Low
+121,Grimstroke,5,2,artifact,1719,Metamorphic Mandible,30,0.4,0.0843,-0.0175,Low
+121,Grimstroke,5,2,artifact,675,Psychic Headband,76,0.3947,0.2135,-0.0313,Low
+121,Grimstroke,5,3,artifact,1862,Enchanter's Bauble,35,0.5429,0.1683,0.0196,Low
+121,Grimstroke,5,3,artifact,676,Ceremonial Robe,32,0.5312,0.1538,0.0141,Low
+121,Grimstroke,5,3,artifact,2190,Dandelion Amulet,34,0.3824,0.1635,-0.0457,Low
+123,Hoodwink,4,2,artifact,675,Psychic Headband,42,0.4048,0.1603,0.0297,Low
+123,Hoodwink,4,2,artifact,1599,Mana Draught,37,0.2973,0.1412,-0.018,Low
+123,Hoodwink,4,2,artifact,1157,Safety Bubble,54,0.2963,0.2061,-0.0225,Low
+123,Hoodwink,4,3,artifact,2190,Dandelion Amulet,38,0.4211,0.2171,-0.0008,Low
+123,Hoodwink,5,2,artifact,1157,Safety Bubble,31,0.2903,0.2123,-0.0173,Low
+126,Void Spirit,1,2,artifact,1603,Gunpowder Gauntlet,37,0.4865,0.2803,0.0104,Low
+126,Void Spirit,1,2,artifact,334,Imp Claw,37,0.4595,0.2803,-0.0011,Low
+126,Void Spirit,1,3,artifact,1605,Serrated Shiv,33,0.4545,0.2821,0.0108,Low
+126,Void Spirit,1,3,artifact,911,Revenant's Brooch,36,0.3611,0.3077,-0.0277,Low
+126,Void Spirit,2,2,artifact,1603,Gunpowder Gauntlet,117,0.4872,0.2331,0.0441,Low
+126,Void Spirit,2,2,artifact,1157,Safety Bubble,33,0.4545,0.0657,0.012,Low
+126,Void Spirit,2,2,artifact,334,Imp Claw,128,0.4141,0.255,-0.0074,Low
+126,Void Spirit,2,2,artifact,1599,Mana Draught,40,0.4,0.0797,-0.0108,Low
+126,Void Spirit,2,2,artifact,1873,Partisan's Brand,40,0.4,0.0797,-0.0108,Low
+126,Void Spirit,2,2,artifact,950,Defiant Shell,60,0.3333,0.1195,-0.0496,Low
+126,Void Spirit,2,3,artifact,676,Ceremonial Robe,48,0.5625,0.1283,0.0581,Low
+126,Void Spirit,2,3,artifact,911,Revenant's Brooch,89,0.4831,0.238,0.0252,Low
+126,Void Spirit,2,3,artifact,1882,Vile Phial,57,0.3684,0.1524,-0.0402,Low
+126,Void Spirit,2,3,artifact,1605,Serrated Shiv,72,0.375,0.1925,-0.0406,Low
+129,Mars,3,2,artifact,1157,Safety Bubble,41,0.4878,0.1155,0.0345,Low
+129,Mars,3,2,artifact,1599,Mana Draught,52,0.4423,0.1465,0.0158,Low
+129,Mars,3,2,artifact,1603,Gunpowder Gauntlet,80,0.425,0.2254,0.0085,Low
+129,Mars,3,2,artifact,950,Defiant Shell,33,0.3939,0.093,-0.0069,Low
+129,Mars,3,2,artifact,334,Imp Claw,60,0.2833,0.169,-0.0698,Low
+129,Mars,3,3,artifact,676,Ceremonial Robe,37,0.5946,0.1391,0.0674,Low
+129,Mars,3,3,artifact,911,Revenant's Brooch,31,0.4839,0.1165,0.0183,Low
+129,Mars,3,3,artifact,1860,Prophet's Pendulum,36,0.4167,0.1353,-0.0081,Low
+129,Mars,3,3,artifact,1168,Rattlecage,40,0.4,0.1504,-0.016,Low
+129,Mars,3,3,artifact,2190,Dandelion Amulet,33,0.3636,0.1241,-0.0288,Low
+131,Ring Master,4,1,artifact,840,Tumbler's Toy,40,0.4,0.4396,0.0361,Low
+131,Ring Master,4,2,artifact,1157,Safety Bubble,53,0.4528,0.2477,0.0455,Low
+131,Ring Master,4,2,artifact,1599,Mana Draught,30,0.3667,0.1402,0.0008,Low
+131,Ring Master,4,2,artifact,675,Psychic Headband,52,0.2885,0.243,-0.0388,Low
+131,Ring Master,5,1,artifact,840,Tumbler's Toy,38,0.3684,0.3958,-0.0163,Low
+131,Ring Master,5,2,artifact,1157,Safety Bubble,77,0.3636,0.261,0.0026,Low
+131,Ring Master,5,2,artifact,675,Psychic Headband,73,0.3288,0.2475,-0.0181,Low
+131,Ring Master,5,2,artifact,1599,Mana Draught,34,0.2941,0.1153,-0.0264,Low
+131,Ring Master,5,3,artifact,2190,Dandelion Amulet,51,0.6667,0.25,0.099,Low
+131,Ring Master,5,3,artifact,1860,Prophet's Pendulum,37,0.4054,0.1814,-0.0277,Low
+135,Dawnbreaker,3,2,artifact,950,Defiant Shell,82,0.5,0.2015,0.0313,Low
+135,Dawnbreaker,3,2,artifact,1599,Mana Draught,35,0.4286,0.086,-0.0087,Low
+135,Dawnbreaker,3,2,artifact,334,Imp Claw,98,0.4082,0.2408,-0.0275,Low
+135,Dawnbreaker,3,2,artifact,1603,Gunpowder Gauntlet,108,0.3889,0.2654,-0.0415,Low
+135,Dawnbreaker,3,3,artifact,1882,Vile Phial,35,0.6571,0.1115,0.0542,Low
+135,Dawnbreaker,3,3,artifact,1860,Prophet's Pendulum,32,0.5938,0.1019,0.0266,Low
+135,Dawnbreaker,3,3,artifact,1168,Rattlecage,40,0.45,0.1274,-0.0335,Low
+135,Dawnbreaker,3,3,artifact,1605,Serrated Shiv,73,0.4658,0.2325,-0.0354,Low
+135,Dawnbreaker,3,3,artifact,911,Revenant's Brooch,49,0.4286,0.1561,-0.048,Low
+136,Marci,2,2,artifact,334,Imp Claw,33,0.6061,0.2946,0.0351,Low
+136,Marci,2,2,artifact,1603,Gunpowder Gauntlet,35,0.5429,0.3125,0.0103,Low
+136,Marci,2,3,artifact,911,Revenant's Brooch,30,0.4667,0.2885,0.0091,Low
+136,Marci,2,3,artifact,1605,Serrated Shiv,32,0.4062,0.3077,-0.0141,Low
+137,Primal Beast,2,2,artifact,1859,Spellslinger,33,0.5152,0.1227,0.0378,Low
+137,Primal Beast,2,2,artifact,1599,Mana Draught,50,0.44,0.1859,0.01,Low
+137,Primal Beast,2,2,artifact,1873,Partisan's Brand,60,0.4167,0.223,-0.0019,Low
+137,Primal Beast,2,2,artifact,1719,Metamorphic Mandible,51,0.3922,0.1896,-0.0141,Low
+137,Primal Beast,2,2,artifact,1157,Safety Bubble,35,0.3714,0.1301,-0.02,Low
+137,Primal Beast,2,3,artifact,1720,Idol of Scree'auk,31,0.5806,0.1319,0.0382,Low
+137,Primal Beast,2,3,artifact,676,Ceremonial Robe,54,0.4815,0.2298,0.0003,Low
+137,Primal Beast,2,3,artifact,1863,Harmonizer,44,0.4545,0.1872,-0.0123,Low
+137,Primal Beast,3,2,artifact,1873,Partisan's Brand,52,0.4615,0.144,0.0574,Low
+137,Primal Beast,3,2,artifact,1859,Spellslinger,51,0.3725,0.1413,0.0119,Low
+137,Primal Beast,3,2,artifact,1719,Metamorphic Mandible,49,0.3673,0.1357,0.0091,Low
+137,Primal Beast,3,2,artifact,1599,Mana Draught,64,0.3281,0.1773,-0.0117,Low
+137,Primal Beast,3,2,artifact,1157,Safety Bubble,65,0.3077,0.1801,-0.0234,Low
+137,Primal Beast,3,3,artifact,2190,Dandelion Amulet,42,0.5476,0.1338,0.0465,Low
+137,Primal Beast,3,3,artifact,1168,Rattlecage,32,0.5,0.1019,0.0211,Low
+137,Primal Beast,3,3,artifact,1863,Harmonizer,40,0.475,0.1274,0.013,Low
+137,Primal Beast,3,3,artifact,1860,Prophet's Pendulum,59,0.4407,0.1879,-0.0028,Low
+137,Primal Beast,3,3,artifact,1720,Idol of Scree'auk,41,0.439,0.1306,-0.0031,Low
+137,Primal Beast,3,3,artifact,676,Ceremonial Robe,64,0.375,0.2038,-0.0398,Low
+138,Muerta,1,2,artifact,334,Imp Claw,31,0.4516,0.3523,0.0032,Low
+138,Muerta,1,3,artifact,1605,Serrated Shiv,37,0.4324,0.3333,-0.0077,Low
+1,Anti-Mage,any,1,artifact,577,Possessed Mask,44,0.4773,0.4314,0.0261,Low
+1,Anti-Mage,any,2,artifact,334,Imp Claw,121,0.5785,0.2874,0.0396,Low
+1,Anti-Mage,any,2,artifact,950,Defiant Shell,95,0.5263,0.2257,0.0025,Low
+1,Anti-Mage,any,2,artifact,1603,Gunpowder Gauntlet,106,0.5189,0.2518,-0.0025,Low
+1,Anti-Mage,any,2,artifact,1157,Safety Bubble,57,0.4211,0.1354,-0.0541,Low
+1,Anti-Mage,any,3,artifact,911,Revenant's Brooch,137,0.6058,0.2585,0.0471,Low
+1,Anti-Mage,any,3,artifact,1605,Serrated Shiv,148,0.5473,0.2792,0.0043,Low
+1,Anti-Mage,any,3,artifact,1882,Vile Phial,131,0.4885,0.2472,-0.0383,Low
+2,Axe,any,1,artifact,565,Chipped Vest,99,0.3737,0.5351,0.0149,Low
+2,Axe,any,2,artifact,1157,Safety Bubble,77,0.4805,0.1995,0.0573,Low
+2,Axe,any,2,artifact,1640,Jidi Pollen Bag,46,0.3913,0.1192,0.0025,Low
+2,Axe,any,2,artifact,1599,Mana Draught,42,0.381,0.1088,-0.0023,Low
+2,Axe,any,2,artifact,1603,Gunpowder Gauntlet,40,0.325,0.1036,-0.0271,Low
+2,Axe,any,2,artifact,950,Defiant Shell,44,0.3182,0.114,-0.0317,Low
+2,Axe,any,3,artifact,1720,Idol of Scree'auk,37,0.4865,0.0883,0.008,Low
+2,Axe,any,3,artifact,1168,Rattlecage,88,0.4773,0.21,0.0061,Low
+2,Axe,any,3,artifact,676,Ceremonial Robe,55,0.4727,0.1313,0.0026,Low
+2,Axe,any,3,artifact,2190,Dandelion Amulet,79,0.4684,0.1885,0.0004,Low
+2,Axe,any,3,artifact,1860,Prophet's Pendulum,64,0.4375,0.1527,-0.017,Low
+5,Crystal Maiden,any,1,artifact,840,Tumbler's Toy,52,0.3462,0.3662,0.0077,Low
+5,Crystal Maiden,any,2,artifact,1157,Safety Bubble,86,0.4302,0.1894,0.0492,Low
+5,Crystal Maiden,any,2,artifact,1859,Spellslinger,117,0.4103,0.2577,0.0405,Low
+5,Crystal Maiden,any,2,artifact,1599,Mana Draught,91,0.2967,0.2004,-0.036,Low
+5,Crystal Maiden,any,2,artifact,675,Psychic Headband,58,0.2759,0.1278,-0.0411,Low
+5,Crystal Maiden,any,2,artifact,1873,Partisan's Brand,33,0.2121,0.0727,-0.0558,Low
+5,Crystal Maiden,any,3,artifact,1862,Enchanter's Bauble,46,0.4565,0.147,0.0121,Low
+5,Crystal Maiden,any,3,artifact,1863,Harmonizer,49,0.449,0.1565,0.0087,Low
+5,Crystal Maiden,any,3,artifact,1860,Prophet's Pendulum,37,0.4324,0.1182,0.0005,Low
+5,Crystal Maiden,any,3,artifact,2190,Dandelion Amulet,45,0.4,0.1438,-0.0148,Low
+5,Crystal Maiden,any,3,artifact,676,Ceremonial Robe,74,0.4054,0.2364,-0.0155,Low
+6,Drow Ranger,any,2,artifact,1603,Gunpowder Gauntlet,46,0.4565,0.217,0.0153,Low
+6,Drow Ranger,any,2,artifact,1599,Mana Draught,33,0.4242,0.1557,-0.0001,Low
+6,Drow Ranger,any,2,artifact,334,Imp Claw,66,0.3636,0.3113,-0.0346,Low
+6,Drow Ranger,any,3,artifact,911,Revenant's Brooch,71,0.5775,0.2958,0.021,Low
+6,Drow Ranger,any,3,artifact,1882,Vile Phial,46,0.5435,0.1917,0.0009,Low
+6,Drow Ranger,any,3,artifact,1605,Serrated Shiv,69,0.4928,0.2875,-0.0284,Low
+7,Earthshaker,any,1,artifact,840,Tumbler's Toy,98,0.4184,0.4975,0.0283,Low
+7,Earthshaker,any,1,artifact,1638,Dormant Curio,40,0.325,0.203,-0.0225,Low
+7,Earthshaker,any,2,artifact,1599,Mana Draught,151,0.5033,0.1219,0.0452,Low
+7,Earthshaker,any,2,artifact,334,Imp Claw,335,0.4896,0.2704,0.0404,Low
+7,Earthshaker,any,2,artifact,950,Defiant Shell,36,0.5,0.0291,0.0238,Low
+7,Earthshaker,any,2,artifact,1157,Safety Bubble,104,0.4327,0.0839,-0.007,Low
+7,Earthshaker,any,2,artifact,1603,Gunpowder Gauntlet,285,0.4281,0.23,-0.0128,Low
+7,Earthshaker,any,2,artifact,1859,Spellslinger,86,0.4186,0.0694,-0.0155,Low
+7,Earthshaker,any,2,artifact,1873,Partisan's Brand,118,0.3729,0.0952,-0.0493,Low
+7,Earthshaker,any,2,artifact,675,Psychic Headband,40,0.325,0.0323,-0.0525,Low
+7,Earthshaker,any,2,artifact,1719,Metamorphic Mandible,38,0.3158,0.0307,-0.055,Low
+7,Earthshaker,any,3,artifact,911,Revenant's Brooch,64,0.5625,0.0822,0.0592,Low
+7,Earthshaker,any,3,artifact,1720,Idol of Scree'auk,47,0.5319,0.0603,0.0363,Low
+7,Earthshaker,any,3,artifact,585,Stormcrafter,33,0.5152,0.0424,0.0231,Low
+7,Earthshaker,any,3,artifact,2190,Dandelion Amulet,76,0.4868,0.0976,0.018,Low
+7,Earthshaker,any,3,artifact,1605,Serrated Shiv,46,0.4783,0.0591,0.0102,Low
+7,Earthshaker,any,3,artifact,1860,Prophet's Pendulum,65,0.4615,0.0834,0.0026,Low
+7,Earthshaker,any,3,artifact,1862,Enchanter's Bauble,115,0.4435,0.1476,-0.0094,Low
+7,Earthshaker,any,3,artifact,1863,Harmonizer,87,0.4023,0.1117,-0.0347,Low
+7,Earthshaker,any,3,artifact,676,Ceremonial Robe,205,0.4049,0.2632,-0.0419,Low
+8,Juggernaut,any,2,artifact,1603,Gunpowder Gauntlet,79,0.4304,0.2743,0.0275,Low
+8,Juggernaut,any,2,artifact,950,Defiant Shell,80,0.4,0.2778,0.009,Low
+8,Juggernaut,any,2,artifact,334,Imp Claw,78,0.2949,0.2708,-0.0552,Low
+8,Juggernaut,any,3,artifact,1882,Vile Phial,55,0.5091,0.1943,0.0223,Low
+8,Juggernaut,any,3,artifact,1605,Serrated Shiv,85,0.4588,0.3004,-0.0048,Low
+8,Juggernaut,any,3,artifact,911,Revenant's Brooch,103,0.4078,0.364,-0.0395,Low
+9,Mirana,any,2,artifact,1599,Mana Draught,43,0.5581,0.1191,0.0698,Low
+9,Mirana,any,2,artifact,675,Psychic Headband,44,0.4545,0.1219,0.0222,Low
+9,Mirana,any,2,artifact,1603,Gunpowder Gauntlet,39,0.3846,0.108,-0.0099,Low
+9,Mirana,any,2,artifact,1157,Safety Bubble,71,0.3803,0.1967,-0.0158,Low
+9,Mirana,any,2,artifact,334,Imp Claw,35,0.3429,0.097,-0.0265,Low
+9,Mirana,any,2,artifact,1873,Partisan's Brand,33,0.2727,0.0914,-0.0535,Low
+9,Mirana,any,3,artifact,1860,Prophet's Pendulum,30,0.5333,0.1245,0.0102,Low
+10,Morphling,any,2,artifact,334,Imp Claw,68,0.4559,0.2528,0.0185,Low
+10,Morphling,any,2,artifact,950,Defiant Shell,45,0.4222,0.1673,-0.0007,Low
+10,Morphling,any,2,artifact,1599,Mana Draught,37,0.4054,0.1375,-0.0078,Low
+10,Morphling,any,2,artifact,1603,Gunpowder Gauntlet,66,0.3788,0.2454,-0.0256,Low
+10,Morphling,any,3,artifact,911,Revenant's Brooch,71,0.493,0.2851,0.0112,Low
+10,Morphling,any,3,artifact,1882,Vile Phial,53,0.4717,0.2129,-0.0011,Low
+10,Morphling,any,3,artifact,1605,Serrated Shiv,83,0.4096,0.3333,-0.0401,Low
+11,Shadow Fiend,any,1,artifact,840,Tumbler's Toy,32,0.3438,0.4507,0.0132,Low
+11,Shadow Fiend,any,2,artifact,1873,Partisan's Brand,39,0.4615,0.1512,0.046,Low
+11,Shadow Fiend,any,2,artifact,1599,Mana Draught,52,0.4038,0.2016,0.0241,Low
+11,Shadow Fiend,any,2,artifact,1603,Gunpowder Gauntlet,35,0.2857,0.1357,-0.0292,Low
+11,Shadow Fiend,any,2,artifact,334,Imp Claw,32,0.2812,0.124,-0.0294,Low
+11,Shadow Fiend,any,3,artifact,676,Ceremonial Robe,52,0.4808,0.2114,0.0379,Low
+12,Phantom Lancer,any,1,artifact,577,Possessed Mask,34,0.4118,0.4595,0.019,Low
+12,Phantom Lancer,any,2,artifact,1157,Safety Bubble,36,0.4722,0.1023,0.0466,Low
+12,Phantom Lancer,any,2,artifact,1601,Crippling Crossbow,34,0.4118,0.0966,0.0206,Low
+12,Phantom Lancer,any,2,artifact,1603,Gunpowder Gauntlet,78,0.3718,0.2216,0.0067,Low
+12,Phantom Lancer,any,2,artifact,950,Defiant Shell,57,0.3684,0.1619,0.0041,Low
+12,Phantom Lancer,any,2,artifact,334,Imp Claw,102,0.3235,0.2898,-0.025,Low
+12,Phantom Lancer,any,3,artifact,1605,Serrated Shiv,92,0.4565,0.2754,0.0203,Low
+12,Phantom Lancer,any,3,artifact,911,Revenant's Brooch,105,0.419,0.3144,-0.0041,Low
+12,Phantom Lancer,any,3,artifact,1882,Vile Phial,80,0.4,0.2395,-0.0155,Low
+13,Puck,any,2,artifact,334,Imp Claw,41,0.3902,0.1775,0.0061,Low
+13,Puck,any,2,artifact,1603,Gunpowder Gauntlet,50,0.38,0.2165,0.0017,Low
+13,Puck,any,3,artifact,1605,Serrated Shiv,40,0.525,0.201,0.0167,Low
+13,Puck,any,3,artifact,911,Revenant's Brooch,42,0.3571,0.2111,-0.0595,Low
+14,Pudge,any,1,artifact,565,Chipped Vest,94,0.4362,0.1861,0.0223,Low
+14,Pudge,any,1,artifact,840,Tumbler's Toy,167,0.4192,0.3307,0.0132,Low
+14,Pudge,any,1,artifact,1717,Ash Legion Shield,64,0.375,0.1267,-0.0151,Low
+14,Pudge,any,1,artifact,1638,Dormant Curio,77,0.3247,0.1525,-0.0469,Low
+14,Pudge,any,2,artifact,1640,Jidi Pollen Bag,159,0.4654,0.1229,0.0607,Low
+14,Pudge,any,2,artifact,1599,Mana Draught,149,0.4631,0.1151,0.058,Low
+14,Pudge,any,2,artifact,1859,Spellslinger,54,0.463,0.0417,0.0402,Low
+14,Pudge,any,2,artifact,1719,Metamorphic Mandible,131,0.4275,0.1012,0.0303,Low
+14,Pudge,any,2,artifact,1603,Gunpowder Gauntlet,44,0.3864,0.034,0.0003,Low
+14,Pudge,any,2,artifact,950,Defiant Shell,40,0.375,0.0309,-0.0047,Low
+14,Pudge,any,2,artifact,1157,Safety Bubble,289,0.3633,0.2233,-0.019,Low
+14,Pudge,any,2,artifact,675,Psychic Headband,177,0.3446,0.1368,-0.032,Low
+14,Pudge,any,2,artifact,1873,Partisan's Brand,69,0.3188,0.0533,-0.0387,Low
+14,Pudge,any,2,artifact,1916,Brick,73,0.3151,0.0564,-0.0419,Low
+14,Pudge,any,2,artifact,1601,Crippling Crossbow,103,0.2913,0.0796,-0.0635,Low
+14,Pudge,any,3,artifact,1168,Rattlecage,164,0.4756,0.1552,0.0324,Low
+14,Pudge,any,3,artifact,676,Ceremonial Robe,187,0.4492,0.1769,0.0125,Low
+14,Pudge,any,3,artifact,1860,Prophet's Pendulum,175,0.44,0.1656,0.0052,Low
+14,Pudge,any,3,artifact,2190,Dandelion Amulet,166,0.4277,0.157,-0.0043,Low
+14,Pudge,any,3,artifact,1720,Idol of Scree'auk,134,0.4254,0.1268,-0.0058,Low
+14,Pudge,any,3,artifact,1862,Enchanter's Bauble,89,0.4157,0.0842,-0.0113,Low
+14,Pudge,any,3,artifact,585,Stormcrafter,48,0.3333,0.0454,-0.049,Low
+14,Pudge,any,3,artifact,1863,Harmonizer,62,0.3226,0.0587,-0.0613,Low
+16,Sand King,any,1,artifact,840,Tumbler's Toy,31,0.3548,0.2696,-0.0106,Low
+16,Sand King,any,2,artifact,1157,Safety Bubble,118,0.5763,0.1246,0.0992,Low
+16,Sand King,any,2,artifact,1859,Spellslinger,67,0.5373,0.0707,0.0586,Low
+16,Sand King,any,2,artifact,1599,Mana Draught,118,0.4661,0.1246,0.0218,Low
+16,Sand King,any,2,artifact,1873,Partisan's Brand,111,0.4505,0.1172,0.0106,Low
+16,Sand King,any,2,artifact,1603,Gunpowder Gauntlet,168,0.4167,0.1774,-0.0142,Low
+16,Sand King,any,2,artifact,334,Imp Claw,147,0.415,0.1552,-0.015,Low
+16,Sand King,any,2,artifact,1719,Metamorphic Mandible,45,0.3778,0.0475,-0.0271,Low
+16,Sand King,any,2,artifact,1601,Crippling Crossbow,36,0.3611,0.038,-0.031,Low
+16,Sand King,any,2,artifact,950,Defiant Shell,31,0.2581,0.0327,-0.0677,Low
+16,Sand King,any,2,artifact,1640,Jidi Pollen Bag,63,0.3016,0.0665,-0.0744,Low
+16,Sand King,any,3,artifact,1605,Serrated Shiv,49,0.551,0.0576,0.0363,Low
+16,Sand King,any,3,artifact,676,Ceremonial Robe,161,0.5155,0.1894,0.0289,Low
+16,Sand King,any,3,artifact,2190,Dandelion Amulet,65,0.5231,0.0765,0.0257,Low
+16,Sand King,any,3,artifact,1860,Prophet's Pendulum,66,0.5152,0.0776,0.0213,Low
+16,Sand King,any,3,artifact,585,Stormcrafter,32,0.5,0.0376,0.0087,Low
+16,Sand King,any,3,artifact,1720,Idol of Scree'auk,49,0.4898,0.0576,0.006,Low
+16,Sand King,any,3,artifact,1882,Vile Phial,31,0.4516,0.0365,-0.01,Low
+16,Sand King,any,3,artifact,1863,Harmonizer,131,0.4504,0.1541,-0.0197,Low
+16,Sand King,any,3,artifact,911,Revenant's Brooch,158,0.4494,0.1859,-0.0215,Low
+16,Sand King,any,3,artifact,1168,Rattlecage,46,0.413,0.0541,-0.031,Low
+16,Sand King,any,3,artifact,1862,Enchanter's Bauble,61,0.4098,0.0718,-0.0373,Low
+17,Storm Spirit,any,2,artifact,1859,Spellslinger,99,0.4646,0.2152,0.0415,Low
+17,Storm Spirit,any,2,artifact,1599,Mana Draught,148,0.4324,0.3217,0.0226,Low
+17,Storm Spirit,any,2,artifact,1603,Gunpowder Gauntlet,57,0.386,0.1239,-0.0086,Low
+17,Storm Spirit,any,2,artifact,1873,Partisan's Brand,62,0.3548,0.1348,-0.0262,Low
+17,Storm Spirit,any,3,artifact,1862,Enchanter's Bauble,47,0.5532,0.1366,0.0117,Low
+17,Storm Spirit,any,3,artifact,676,Ceremonial Robe,73,0.5342,0.2122,0.0031,Low
+17,Storm Spirit,any,3,artifact,1863,Harmonizer,61,0.5246,0.1773,-0.0025,Low
+17,Storm Spirit,any,3,artifact,911,Revenant's Brooch,59,0.5085,0.1715,-0.0111,Low
+18,Sven,any,2,artifact,950,Defiant Shell,262,0.4466,0.2957,0.0148,Low
+18,Sven,any,2,artifact,334,Imp Claw,315,0.4317,0.3555,0.0025,Low
+18,Sven,any,2,artifact,1603,Gunpowder Gauntlet,246,0.3943,0.2777,-0.0287,Low
+18,Sven,any,3,artifact,911,Revenant's Brooch,211,0.436,0.3287,0.0263,Low
+18,Sven,any,3,artifact,1860,Prophet's Pendulum,43,0.4186,0.067,0.007,Low
+18,Sven,any,3,artifact,1882,Vile Phial,83,0.4096,0.1293,0.0039,Low
+18,Sven,any,3,artifact,1720,Idol of Scree'auk,30,0.3667,0.0467,-0.0138,Low
+18,Sven,any,3,artifact,1605,Serrated Shiv,192,0.3594,0.2991,-0.035,Low
+19,Tiny,any,1,artifact,840,Tumbler's Toy,34,0.4118,0.4,0.0,Low
+19,Tiny,any,2,artifact,1599,Mana Draught,41,0.5122,0.0897,0.0839,Low
+19,Tiny,any,2,artifact,334,Imp Claw,117,0.3419,0.256,0.0111,Low
+19,Tiny,any,2,artifact,950,Defiant Shell,71,0.3099,0.1554,-0.0095,Low
+19,Tiny,any,2,artifact,1603,Gunpowder Gauntlet,112,0.2768,0.2451,-0.0341,Low
+19,Tiny,any,3,artifact,911,Revenant's Brooch,81,0.4074,0.2691,-0.009,Low
+19,Tiny,any,3,artifact,1605,Serrated Shiv,58,0.3448,0.1927,-0.0414,Low
+20,Vengeful Spirit,any,2,artifact,1157,Safety Bubble,45,0.6,0.1751,0.0501,Low
+20,Vengeful Spirit,any,2,artifact,1603,Gunpowder Gauntlet,47,0.5106,0.1829,0.008,Low
+20,Vengeful Spirit,any,2,artifact,675,Psychic Headband,34,0.3824,0.1323,-0.0453,Low
+20,Vengeful Spirit,any,2,artifact,334,Imp Claw,39,0.3846,0.1518,-0.048,Low
+20,Vengeful Spirit,any,3,artifact,911,Revenant's Brooch,36,0.4167,0.1978,-0.0303,Low
+21,Windranger,any,1,artifact,1638,Dormant Curio,33,0.5455,0.1587,0.0295,Low
+21,Windranger,any,1,artifact,577,Possessed Mask,60,0.45,0.2885,-0.0115,Low
+21,Windranger,any,1,artifact,840,Tumbler's Toy,48,0.4167,0.2308,-0.0267,Low
+21,Windranger,any,2,artifact,1873,Partisan's Brand,34,0.5294,0.0377,0.0323,Low
+21,Windranger,any,2,artifact,675,Psychic Headband,68,0.5,0.0755,0.0291,Low
+21,Windranger,any,2,artifact,1599,Mana Draught,124,0.4839,0.1376,0.0245,Low
+21,Windranger,any,2,artifact,334,Imp Claw,186,0.4785,0.2064,0.0229,Low
+21,Windranger,any,2,artifact,950,Defiant Shell,34,0.5,0.0377,0.0204,Low
+21,Windranger,any,2,artifact,1719,Metamorphic Mandible,35,0.4857,0.0388,0.0149,Low
+21,Windranger,any,2,artifact,1157,Safety Bubble,105,0.4571,0.1165,0.0052,Low
+21,Windranger,any,2,artifact,1603,Gunpowder Gauntlet,159,0.4214,0.1765,-0.0214,Low
+21,Windranger,any,2,artifact,1859,Spellslinger,30,0.3333,0.0333,-0.0436,Low
+21,Windranger,any,2,artifact,1601,Crippling Crossbow,69,0.3623,0.0766,-0.0506,Low
+21,Windranger,any,3,artifact,1882,Vile Phial,185,0.5027,0.2221,0.0291,Low
+21,Windranger,any,3,artifact,2190,Dandelion Amulet,38,0.4737,0.0456,0.0034,Low
+21,Windranger,any,3,artifact,911,Revenant's Brooch,229,0.4541,0.2749,-0.0096,Low
+21,Windranger,any,3,artifact,1605,Serrated Shiv,241,0.4481,0.2893,-0.0146,Low
+21,Windranger,any,3,artifact,1862,Enchanter's Bauble,35,0.4286,0.042,-0.0153,Low
+21,Windranger,any,3,artifact,1860,Prophet's Pendulum,36,0.3611,0.0432,-0.0438,Low
+22,Zeus,any,1,artifact,840,Tumbler's Toy,34,0.2941,0.3542,-0.0201,Low
+22,Zeus,any,2,artifact,1859,Spellslinger,107,0.4579,0.2801,0.0623,Low
+22,Zeus,any,2,artifact,1599,Mana Draught,105,0.3714,0.2749,0.0033,Low
+22,Zeus,any,2,artifact,675,Psychic Headband,30,0.3667,0.0785,0.0001,Low
+22,Zeus,any,2,artifact,1157,Safety Bubble,41,0.3171,0.1073,-0.0223,Low
+22,Zeus,any,2,artifact,1873,Partisan's Brand,58,0.3103,0.1518,-0.0302,Low
+22,Zeus,any,3,artifact,1863,Harmonizer,67,0.5522,0.241,0.0732,Low
+22,Zeus,any,3,artifact,676,Ceremonial Robe,65,0.3846,0.2338,-0.0225,Low
+22,Zeus,any,3,artifact,1862,Enchanter's Bauble,67,0.2836,0.241,-0.0807,Low
+23,Kunkka,any,2,artifact,950,Defiant Shell,38,0.4737,0.0892,0.013,Low
+23,Kunkka,any,2,artifact,334,Imp Claw,140,0.4571,0.3286,0.0099,Low
+23,Kunkka,any,2,artifact,1603,Gunpowder Gauntlet,104,0.4038,0.2441,-0.0269,Low
+23,Kunkka,any,2,artifact,1157,Safety Bubble,37,0.3784,0.0869,-0.0278,Low
+23,Kunkka,any,3,artifact,676,Ceremonial Robe,62,0.4839,0.2322,0.0398,Low
+23,Kunkka,any,3,artifact,2190,Dandelion Amulet,36,0.5,0.1348,0.0368,Low
+23,Kunkka,any,3,artifact,1860,Prophet's Pendulum,44,0.3636,0.1648,-0.0226,Low
+25,Lina,any,2,artifact,1599,Mana Draught,33,0.3939,0.2308,0.0343,Low
+25,Lina,any,2,artifact,1859,Spellslinger,30,0.2333,0.2098,-0.0279,Low
+26,Lion,any,1,artifact,840,Tumbler's Toy,121,0.4298,0.4216,0.023,Low
+26,Lion,any,1,artifact,1638,Dormant Curio,47,0.4255,0.1638,0.0137,Low
+26,Lion,any,2,artifact,334,Imp Claw,60,0.45,0.0773,0.0444,Low
+26,Lion,any,2,artifact,1157,Safety Bubble,164,0.4024,0.2113,0.026,Low
+26,Lion,any,2,artifact,1599,Mana Draught,48,0.3958,0.0619,0.0134,Low
+26,Lion,any,2,artifact,1603,Gunpowder Gauntlet,77,0.3896,0.0992,0.0128,Low
+26,Lion,any,2,artifact,1859,Spellslinger,77,0.3896,0.0992,0.0128,Low
+26,Lion,any,2,artifact,1873,Partisan's Brand,62,0.3548,0.0799,-0.0076,Low
+26,Lion,any,2,artifact,1916,Brick,33,0.3333,0.0425,-0.014,Low
+26,Lion,any,2,artifact,950,Defiant Shell,42,0.3333,0.0541,-0.0161,Low
+26,Lion,any,2,artifact,1719,Metamorphic Mandible,51,0.3137,0.0657,-0.0277,Low
+26,Lion,any,2,artifact,675,Psychic Headband,134,0.306,0.1727,-0.0456,Low
+26,Lion,any,3,artifact,1720,Idol of Scree'auk,42,0.5952,0.0944,0.0655,Low
+26,Lion,any,3,artifact,1605,Serrated Shiv,34,0.5588,0.0764,0.0434,Low
+26,Lion,any,3,artifact,1860,Prophet's Pendulum,47,0.5106,0.1056,0.0286,Low
+26,Lion,any,3,artifact,2190,Dandelion Amulet,79,0.481,0.1775,0.018,Low
+26,Lion,any,3,artifact,1862,Enchanter's Bauble,56,0.3571,0.1258,-0.0499,Low
+26,Lion,any,3,artifact,676,Ceremonial Robe,72,0.3611,0.1618,-0.0535,Low
+27,Shadow Shaman,any,1,artifact,840,Tumbler's Toy,92,0.3913,0.451,0.0122,Low
+27,Shadow Shaman,any,1,artifact,1638,Dormant Curio,31,0.3226,0.152,-0.0191,Low
+27,Shadow Shaman,any,2,artifact,1599,Mana Draught,82,0.5366,0.1934,0.0491,Low
+27,Shadow Shaman,any,2,artifact,1859,Spellslinger,58,0.5,0.1368,0.0228,Low
+27,Shadow Shaman,any,2,artifact,675,Psychic Headband,96,0.4375,0.2264,-0.0132,Low
+27,Shadow Shaman,any,2,artifact,1157,Safety Bubble,101,0.4158,0.2382,-0.0279,Low
+27,Shadow Shaman,any,2,artifact,1719,Metamorphic Mandible,31,0.3548,0.0731,-0.0393,Low
+27,Shadow Shaman,any,3,artifact,1862,Enchanter's Bauble,32,0.5938,0.1333,0.0366,Low
+27,Shadow Shaman,any,3,artifact,2190,Dandelion Amulet,60,0.5667,0.25,0.0364,Low
+27,Shadow Shaman,any,3,artifact,1860,Prophet's Pendulum,45,0.3778,0.1875,-0.0579,Low
+28,Slardar,any,2,artifact,334,Imp Claw,40,0.525,0.203,0.0528,Low
+28,Slardar,any,2,artifact,1603,Gunpowder Gauntlet,50,0.46,0.2538,0.027,Low
+28,Slardar,any,2,artifact,950,Defiant Shell,40,0.375,0.203,-0.0138,Low
+29,Tidehunter,any,2,artifact,1599,Mana Draught,34,0.4706,0.1164,0.0338,Low
+29,Tidehunter,any,2,artifact,1157,Safety Bubble,35,0.4571,0.1199,0.0289,Low
+29,Tidehunter,any,2,artifact,1603,Gunpowder Gauntlet,64,0.3438,0.2192,-0.0243,Low
+29,Tidehunter,any,2,artifact,334,Imp Claw,49,0.3265,0.1678,-0.0299,Low
+29,Tidehunter,any,3,artifact,2190,Dandelion Amulet,30,0.4667,0.1382,0.0264,Low
+29,Tidehunter,any,3,artifact,1168,Rattlecage,33,0.4545,0.1521,0.0232,Low
+29,Tidehunter,any,3,artifact,1860,Prophet's Pendulum,32,0.4375,0.1475,0.0161,Low
+30,Witch Doctor,any,1,artifact,840,Tumbler's Toy,107,0.2897,0.4147,-0.0165,Low
+30,Witch Doctor,any,1,artifact,1638,Dormant Curio,38,0.2105,0.1473,-0.0447,Low
+30,Witch Doctor,any,2,artifact,1859,Spellslinger,70,0.5286,0.1148,0.0683,Low
+30,Witch Doctor,any,2,artifact,1719,Metamorphic Mandible,40,0.475,0.0656,0.0282,Low
+30,Witch Doctor,any,2,artifact,1873,Partisan's Brand,41,0.4634,0.0672,0.0234,Low
+30,Witch Doctor,any,2,artifact,1599,Mana Draught,82,0.439,0.1344,0.0171,Low
+30,Witch Doctor,any,2,artifact,1157,Safety Bubble,166,0.3735,0.2721,-0.0292,Low
+30,Witch Doctor,any,2,artifact,1640,Jidi Pollen Bag,34,0.2941,0.0557,-0.0475,Low
+30,Witch Doctor,any,2,artifact,675,Psychic Headband,121,0.3223,0.1984,-0.0631,Low
+30,Witch Doctor,any,3,artifact,676,Ceremonial Robe,62,0.5323,0.1483,0.0496,Low
+30,Witch Doctor,any,3,artifact,1860,Prophet's Pendulum,79,0.481,0.189,0.0235,Low
+30,Witch Doctor,any,3,artifact,1862,Enchanter's Bauble,53,0.4717,0.1268,0.015,Low
+30,Witch Doctor,any,3,artifact,1720,Idol of Scree'auk,44,0.4318,0.1053,-0.005,Low
+30,Witch Doctor,any,3,artifact,1863,Harmonizer,38,0.4211,0.0909,-0.0093,Low
+30,Witch Doctor,any,3,artifact,2190,Dandelion Amulet,80,0.325,0.1914,-0.0724,Low
+31,Lich,any,1,artifact,840,Tumbler's Toy,84,0.4405,0.4138,-0.008,Low
+31,Lich,any,1,artifact,1638,Dormant Curio,32,0.4062,0.1576,-0.0183,Low
+31,Lich,any,2,artifact,1599,Mana Draught,45,0.4222,0.0966,0.0333,Low
+31,Lich,any,2,artifact,1873,Partisan's Brand,57,0.4035,0.1223,0.0275,Low
+31,Lich,any,2,artifact,1157,Safety Bubble,123,0.3821,0.2639,0.0215,Low
+31,Lich,any,2,artifact,1859,Spellslinger,67,0.3582,0.1438,0.0036,Low
+31,Lich,any,2,artifact,675,Psychic Headband,81,0.3457,0.1738,-0.0039,Low
+31,Lich,any,2,artifact,1719,Metamorphic Mandible,30,0.2333,0.0644,-0.0445,Low
+31,Lich,any,3,artifact,1860,Prophet's Pendulum,63,0.5556,0.1525,0.0438,Low
+31,Lich,any,3,artifact,1863,Harmonizer,40,0.5,0.0969,0.0102,Low
+31,Lich,any,3,artifact,1917,Balmhook,34,0.5,0.0823,0.0093,Low
+31,Lich,any,3,artifact,2190,Dandelion Amulet,70,0.4857,0.1695,0.0051,Low
+31,Lich,any,3,artifact,676,Ceremonial Robe,95,0.4211,0.23,-0.0367,Low
+31,Lich,any,3,artifact,1862,Enchanter's Bauble,50,0.4,0.1211,-0.0385,Low
+32,Riki,any,2,artifact,1599,Mana Draught,50,0.52,0.0921,0.0455,Low
+32,Riki,any,2,artifact,334,Imp Claw,165,0.4424,0.3039,0.0102,Low
+32,Riki,any,2,artifact,1601,Crippling Crossbow,39,0.4359,0.0718,0.003,Low
+32,Riki,any,2,artifact,950,Defiant Shell,70,0.4,0.1289,-0.017,Low
+32,Riki,any,2,artifact,1603,Gunpowder Gauntlet,140,0.3571,0.2578,-0.053,Low
+32,Riki,any,3,artifact,1605,Serrated Shiv,117,0.5214,0.2753,0.0372,Low
+32,Riki,any,3,artifact,1882,Vile Phial,100,0.46,0.2353,-0.0055,Low
+32,Riki,any,3,artifact,911,Revenant's Brooch,136,0.4412,0.32,-0.0198,Low
+34,Tinker,any,2,artifact,1859,Spellslinger,52,0.3077,0.3562,0.0312,Low
+34,Tinker,any,3,artifact,676,Ceremonial Robe,30,0.4333,0.2778,0.0271,Low
+35,Sniper,any,2,artifact,334,Imp Claw,130,0.4462,0.3266,0.0573,Low
+35,Sniper,any,2,artifact,1603,Gunpowder Gauntlet,122,0.3852,0.3065,0.0131,Low
+35,Sniper,any,2,artifact,950,Defiant Shell,49,0.2653,0.1231,-0.0503,Low
+35,Sniper,any,3,artifact,1882,Vile Phial,80,0.525,0.2247,0.0655,Low
+35,Sniper,any,3,artifact,1605,Serrated Shiv,116,0.3879,0.3258,-0.0214,Low
+35,Sniper,any,3,artifact,911,Revenant's Brooch,112,0.3304,0.3146,-0.061,Low
+36,Necrophos,any,2,artifact,1719,Metamorphic Mandible,35,0.4,0.1477,0.0153,Low
+36,Necrophos,any,2,artifact,1157,Safety Bubble,68,0.3676,0.2869,0.0028,Low
+36,Necrophos,any,3,artifact,2190,Dandelion Amulet,31,0.4516,0.1422,0.0131,Low
+36,Necrophos,any,3,artifact,676,Ceremonial Robe,33,0.4242,0.1514,0.0027,Low
+36,Necrophos,any,3,artifact,1860,Prophet's Pendulum,49,0.4082,0.2248,-0.0046,Low
+37,Warlock,any,1,artifact,840,Tumbler's Toy,31,0.2903,0.3163,-0.0139,Low
+37,Warlock,any,2,artifact,1599,Mana Draught,52,0.5192,0.1769,0.0636,Low
+37,Warlock,any,2,artifact,1859,Spellslinger,42,0.5,0.1429,0.0481,Low
+37,Warlock,any,2,artifact,1157,Safety Bubble,76,0.3947,0.2585,0.0001,Low
+37,Warlock,any,2,artifact,675,Psychic Headband,58,0.3448,0.1973,-0.0267,Low
+38,Beastmaster,any,2,artifact,1599,Mana Draught,50,0.6,0.1042,0.0604,Low
+38,Beastmaster,any,2,artifact,1601,Crippling Crossbow,63,0.5556,0.1313,0.0426,Low
+38,Beastmaster,any,2,artifact,950,Defiant Shell,30,0.4667,0.0625,-0.0047,Low
+38,Beastmaster,any,2,artifact,1157,Safety Bubble,79,0.4684,0.1646,-0.0066,Low
+38,Beastmaster,any,2,artifact,1859,Spellslinger,33,0.4242,0.0688,-0.0218,Low
+38,Beastmaster,any,2,artifact,1873,Partisan's Brand,36,0.4167,0.075,-0.0262,Low
+38,Beastmaster,any,2,artifact,334,Imp Claw,38,0.3684,0.0792,-0.0478,Low
+38,Beastmaster,any,2,artifact,1603,Gunpowder Gauntlet,64,0.375,0.1333,-0.0585,Low
+38,Beastmaster,any,3,artifact,1860,Prophet's Pendulum,47,0.5532,0.1274,0.0566,Low
+38,Beastmaster,any,3,artifact,2190,Dandelion Amulet,41,0.4634,0.1111,0.0122,Low
+38,Beastmaster,any,3,artifact,911,Revenant's Brooch,40,0.425,0.1084,-0.005,Low
+38,Beastmaster,any,3,artifact,1882,Vile Phial,31,0.4194,0.084,-0.0065,Low
+38,Beastmaster,any,3,artifact,1605,Serrated Shiv,43,0.3256,0.1165,-0.0512,Low
+38,Beastmaster,any,3,artifact,676,Ceremonial Robe,49,0.3061,0.1328,-0.0644,Low
+39,Queen of Pain,any,2,artifact,1599,Mana Draught,115,0.4435,0.2087,0.022,Low
+39,Queen of Pain,any,2,artifact,1873,Partisan's Brand,85,0.4353,0.1543,0.0147,Low
+39,Queen of Pain,any,2,artifact,1157,Safety Bubble,78,0.4359,0.1416,0.0146,Low
+39,Queen of Pain,any,2,artifact,1603,Gunpowder Gauntlet,53,0.434,0.0962,0.0113,Low
+39,Queen of Pain,any,2,artifact,1859,Spellslinger,89,0.427,0.1615,0.0096,Low
+39,Queen of Pain,any,2,artifact,675,Psychic Headband,31,0.2581,0.0563,-0.0589,Low
+39,Queen of Pain,any,3,artifact,1863,Harmonizer,74,0.473,0.1686,0.0253,Low
+39,Queen of Pain,any,3,artifact,2190,Dandelion Amulet,47,0.4681,0.1071,0.0182,Low
+39,Queen of Pain,any,3,artifact,1860,Prophet's Pendulum,46,0.4565,0.1048,0.0125,Low
+39,Queen of Pain,any,3,artifact,676,Ceremonial Robe,114,0.4386,0.2597,0.0056,Low
+39,Queen of Pain,any,3,artifact,1862,Enchanter's Bauble,47,0.383,0.1071,-0.023,Low
+40,Venomancer,any,2,artifact,1873,Partisan's Brand,30,0.4667,0.1107,0.0117,Low
+40,Venomancer,any,2,artifact,1157,Safety Bubble,67,0.3881,0.2472,-0.0271,Low
+40,Venomancer,any,3,artifact,2190,Dandelion Amulet,33,0.3636,0.1486,0.0067,Low
+40,Venomancer,any,3,artifact,676,Ceremonial Robe,51,0.2157,0.2297,-0.0662,Low
+41,Faceless Void,any,2,artifact,334,Imp Claw,126,0.4444,0.2609,0.0114,Low
+41,Faceless Void,any,2,artifact,1157,Safety Bubble,31,0.4516,0.0642,0.0088,Low
+41,Faceless Void,any,2,artifact,1603,Gunpowder Gauntlet,145,0.4276,0.3002,-0.0007,Low
+41,Faceless Void,any,2,artifact,950,Defiant Shell,125,0.384,0.2588,-0.0318,Low
+41,Faceless Void,any,3,artifact,911,Revenant's Brooch,114,0.5614,0.2539,0.0001,Low
+41,Faceless Void,any,3,artifact,1605,Serrated Shiv,152,0.5526,0.3385,-0.0065,Low
+41,Faceless Void,any,3,artifact,1882,Vile Phial,91,0.5055,0.2027,-0.036,Low
+42,Wraith King,any,2,artifact,334,Imp Claw,98,0.449,0.2722,0.0196,Low
+42,Wraith King,any,2,artifact,950,Defiant Shell,82,0.439,0.2278,0.0122,Low
+42,Wraith King,any,2,artifact,1603,Gunpowder Gauntlet,126,0.4127,0.35,-0.0048,Low
+42,Wraith King,any,3,artifact,911,Revenant's Brooch,70,0.5857,0.2778,0.0593,Low
+42,Wraith King,any,3,artifact,1605,Serrated Shiv,66,0.4545,0.2619,-0.0168,Low
+42,Wraith King,any,3,artifact,1882,Vile Phial,39,0.3846,0.1548,-0.0436,Low
+43,Death Prophet,any,2,artifact,1157,Safety Bubble,48,0.3958,0.2341,0.0051,Low
+43,Death Prophet,any,3,artifact,1860,Prophet's Pendulum,32,0.3438,0.1693,0.0123,Low
+44,Phantom Assassin,any,1,artifact,577,Possessed Mask,33,0.4545,0.4521,0.0119,Low
+44,Phantom Assassin,any,2,artifact,1603,Gunpowder Gauntlet,166,0.3855,0.2948,0.026,Low
+44,Phantom Assassin,any,2,artifact,950,Defiant Shell,137,0.3796,0.2433,0.0204,Low
+44,Phantom Assassin,any,2,artifact,334,Imp Claw,177,0.3503,0.3144,-0.0011,Low
+44,Phantom Assassin,any,3,artifact,1882,Vile Phial,115,0.5217,0.2233,0.028,Low
+44,Phantom Assassin,any,3,artifact,1605,Serrated Shiv,154,0.487,0.299,0.0041,Low
+44,Phantom Assassin,any,3,artifact,911,Revenant's Brooch,172,0.436,0.334,-0.0353,Low
+45,Pugna,any,2,artifact,1859,Spellslinger,40,0.45,0.1905,0.073,Low
+45,Pugna,any,2,artifact,1599,Mana Draught,46,0.413,0.219,0.061,Low
+45,Pugna,any,2,artifact,675,Psychic Headband,36,0.1667,0.1714,-0.0498,Low
+45,Pugna,any,2,artifact,1157,Safety Bubble,42,0.1429,0.2,-0.0652,Low
+46,Templar Assassin,any,2,artifact,950,Defiant Shell,35,0.4286,0.1934,0.04,Low
+46,Templar Assassin,any,2,artifact,1603,Gunpowder Gauntlet,46,0.3478,0.2541,0.0078,Low
+46,Templar Assassin,any,2,artifact,334,Imp Claw,65,0.2769,0.3591,-0.0308,Low
+46,Templar Assassin,any,3,artifact,1605,Serrated Shiv,58,0.3103,0.4056,0.0127,Low
+46,Templar Assassin,any,3,artifact,911,Revenant's Brooch,38,0.3158,0.2657,0.0126,Low
+46,Templar Assassin,any,3,artifact,1882,Vile Phial,34,0.2059,0.2378,-0.0327,Low
+47,Viper,any,2,artifact,1157,Safety Bubble,37,0.4324,0.1937,-0.0031,Low
+48,Luna,any,2,artifact,1157,Safety Bubble,37,0.6216,0.069,0.097,Low
+48,Luna,any,2,artifact,1599,Mana Draught,34,0.4706,0.0634,0.0311,Low
+48,Luna,any,2,artifact,1603,Gunpowder Gauntlet,137,0.4015,0.2556,0.0057,Low
+48,Luna,any,2,artifact,334,Imp Claw,162,0.3827,0.3022,-0.0084,Low
+48,Luna,any,2,artifact,950,Defiant Shell,124,0.2984,0.2313,-0.0679,Low
+48,Luna,any,3,artifact,911,Revenant's Brooch,157,0.4395,0.299,0.0271,Low
+48,Luna,any,3,artifact,1882,Vile Phial,110,0.3727,0.2095,-0.0214,Low
+48,Luna,any,3,artifact,1605,Serrated Shiv,148,0.3446,0.2819,-0.0443,Low
+49,Dragon Knight,any,2,artifact,950,Defiant Shell,60,0.4167,0.1604,0.0304,Low
+49,Dragon Knight,any,2,artifact,1603,Gunpowder Gauntlet,87,0.3793,0.2326,0.0117,Low
+49,Dragon Knight,any,2,artifact,334,Imp Claw,85,0.3176,0.2273,-0.0273,Low
+49,Dragon Knight,any,3,artifact,911,Revenant's Brooch,72,0.5139,0.213,0.0623,Low
+49,Dragon Knight,any,3,artifact,1860,Prophet's Pendulum,35,0.4,0.1036,-0.0034,Low
+49,Dragon Knight,any,3,artifact,1882,Vile Phial,49,0.3469,0.145,-0.0304,Low
+49,Dragon Knight,any,3,artifact,1605,Serrated Shiv,67,0.2985,0.1982,-0.0629,Low
+50,Dazzle,any,1,artifact,840,Tumbler's Toy,85,0.5176,0.34,0.0036,Low
+50,Dazzle,any,1,artifact,1638,Dormant Curio,47,0.4894,0.188,-0.011,Low
+50,Dazzle,any,2,artifact,1599,Mana Draught,79,0.4684,0.1256,0.0376,Low
+50,Dazzle,any,2,artifact,1916,Brick,33,0.4848,0.0525,0.031,Low
+50,Dazzle,any,2,artifact,1601,Crippling Crossbow,44,0.4545,0.07,0.0223,Low
+50,Dazzle,any,2,artifact,1859,Spellslinger,60,0.4333,0.0954,0.0144,Low
+50,Dazzle,any,2,artifact,1719,Metamorphic Mandible,41,0.439,0.0652,0.0144,Low
+50,Dazzle,any,2,artifact,1157,Safety Bubble,160,0.4125,0.2544,0.0042,Low
+50,Dazzle,any,2,artifact,1640,Jidi Pollen Bag,35,0.3714,0.0556,-0.0146,Low
+50,Dazzle,any,2,artifact,675,Psychic Headband,125,0.312,0.1987,-0.0679,Low
+50,Dazzle,any,3,artifact,2190,Dandelion Amulet,57,0.4211,0.161,-0.0014,Low
+50,Dazzle,any,3,artifact,1720,Idol of Scree'auk,32,0.4062,0.0904,-0.0068,Low
+50,Dazzle,any,3,artifact,1860,Prophet's Pendulum,59,0.4068,0.1667,-0.0092,Low
+50,Dazzle,any,3,artifact,1917,Balmhook,85,0.3882,0.2401,-0.0223,Low
+52,Leshrac,any,2,artifact,1859,Spellslinger,37,0.3784,0.3109,0.0072,Low
+53,Nature's Prophet,any,2,artifact,1603,Gunpowder Gauntlet,51,0.4118,0.2537,0.012,Low
+53,Nature's Prophet,any,2,artifact,334,Imp Claw,58,0.3793,0.2886,-0.0047,Low
+53,Nature's Prophet,any,3,artifact,911,Revenant's Brooch,46,0.4783,0.2222,0.0417,Low
+53,Nature's Prophet,any,3,artifact,1882,Vile Phial,41,0.4146,0.1981,0.0105,Low
+53,Nature's Prophet,any,3,artifact,1605,Serrated Shiv,67,0.3433,0.3237,-0.0275,Low
+54,Lifestealer,any,2,artifact,950,Defiant Shell,111,0.4324,0.2876,0.0231,Low
+54,Lifestealer,any,2,artifact,334,Imp Claw,92,0.3913,0.2383,-0.005,Low
+54,Lifestealer,any,2,artifact,1603,Gunpowder Gauntlet,121,0.3802,0.3135,-0.0133,Low
+54,Lifestealer,any,3,artifact,1882,Vile Phial,87,0.5747,0.2451,0.0573,Low
+54,Lifestealer,any,3,artifact,1605,Serrated Shiv,102,0.451,0.2873,-0.0225,Low
+54,Lifestealer,any,3,artifact,911,Revenant's Brooch,108,0.4444,0.3042,-0.0274,Low
+55,Dark Seer,any,2,artifact,1157,Safety Bubble,38,0.3421,0.1712,-0.0254,Low
+55,Dark Seer,any,2,artifact,1873,Partisan's Brand,33,0.303,0.1486,-0.0389,Low
+55,Dark Seer,any,3,artifact,676,Ceremonial Robe,42,0.381,0.2165,-0.0238,Low
+55,Dark Seer,any,3,artifact,1860,Prophet's Pendulum,37,0.3514,0.1907,-0.0347,Low
+56,Clinkz,any,2,artifact,334,Imp Claw,78,0.5128,0.2878,0.0427,Low
+56,Clinkz,any,2,artifact,1599,Mana Draught,56,0.4464,0.2066,0.0019,Low
+56,Clinkz,any,2,artifact,1603,Gunpowder Gauntlet,59,0.3729,0.2177,-0.0378,Low
+56,Clinkz,any,3,artifact,911,Revenant's Brooch,79,0.3924,0.342,0.0017,Low
+56,Clinkz,any,3,artifact,1882,Vile Phial,64,0.3906,0.2771,0.0006,Low
+56,Clinkz,any,3,artifact,1605,Serrated Shiv,63,0.3333,0.2727,-0.0314,Low
+57,Omniknight,any,2,artifact,1603,Gunpowder Gauntlet,175,0.56,0.2585,0.0461,Low
+57,Omniknight,any,2,artifact,334,Imp Claw,171,0.5439,0.2526,0.0334,Low
+57,Omniknight,any,2,artifact,1601,Crippling Crossbow,34,0.5588,0.0502,0.0235,Low
+57,Omniknight,any,2,artifact,1599,Mana Draught,34,0.5,0.0502,-0.0003,Low
+57,Omniknight,any,2,artifact,950,Defiant Shell,105,0.4952,0.1551,-0.0037,Low
+57,Omniknight,any,2,artifact,1157,Safety Bubble,39,0.4103,0.0576,-0.0396,Low
+57,Omniknight,any,3,artifact,1168,Rattlecage,48,0.5208,0.1079,0.0449,Low
+57,Omniknight,any,3,artifact,1860,Prophet's Pendulum,76,0.4605,0.1708,0.0189,Low
+57,Omniknight,any,3,artifact,2190,Dandelion Amulet,43,0.4186,0.0966,-0.0049,Low
+57,Omniknight,any,3,artifact,1605,Serrated Shiv,68,0.3971,0.1528,-0.0185,Low
+57,Omniknight,any,3,artifact,911,Revenant's Brooch,56,0.3929,0.1258,-0.0192,Low
+57,Omniknight,any,3,artifact,1720,Idol of Scree'auk,34,0.2941,0.0764,-0.0547,Low
+58,Enchantress,any,2,artifact,1157,Safety Bubble,34,0.3235,0.2012,-0.0199,Low
+59,Huskar,any,2,artifact,1157,Safety Bubble,41,0.4878,0.2697,0.0597,Low
+59,Huskar,any,2,artifact,1603,Gunpowder Gauntlet,31,0.1613,0.2039,-0.0742,Low
+60,Night Stalker,any,2,artifact,334,Imp Claw,105,0.4952,0.2561,0.0414,Low
+60,Night Stalker,any,2,artifact,950,Defiant Shell,88,0.3977,0.2146,-0.0232,Low
+60,Night Stalker,any,2,artifact,1603,Gunpowder Gauntlet,130,0.3923,0.3171,-0.0302,Low
+60,Night Stalker,any,3,artifact,2190,Dandelion Amulet,30,0.7,0.0926,0.0669,Low
+60,Night Stalker,any,3,artifact,1882,Vile Phial,56,0.6071,0.1728,0.0452,Low
+60,Night Stalker,any,3,artifact,1605,Serrated Shiv,82,0.4512,0.2531,-0.0437,Low
+60,Night Stalker,any,3,artifact,911,Revenant's Brooch,72,0.4028,0.2222,-0.0701,Low
+61,Broodmother,any,2,artifact,334,Imp Claw,46,0.3261,0.2722,-0.0139,Low
+61,Broodmother,any,3,artifact,1605,Serrated Shiv,33,0.3939,0.2973,0.0098,Low
+61,Broodmother,any,3,artifact,911,Revenant's Brooch,36,0.3611,0.3243,-0.0035,Low
+62,Bounty Hunter,any,2,artifact,1599,Mana Draught,43,0.6047,0.1049,0.0867,Low
+62,Bounty Hunter,any,2,artifact,1601,Crippling Crossbow,46,0.4348,0.1122,0.0085,Low
+62,Bounty Hunter,any,2,artifact,1640,Jidi Pollen Bag,38,0.3947,0.0927,-0.0096,Low
+62,Bounty Hunter,any,2,artifact,1916,Brick,31,0.3871,0.0756,-0.0115,Low
+62,Bounty Hunter,any,2,artifact,675,Psychic Headband,37,0.3784,0.0902,-0.0165,Low
+62,Bounty Hunter,any,2,artifact,1719,Metamorphic Mandible,37,0.3784,0.0902,-0.0165,Low
+62,Bounty Hunter,any,2,artifact,334,Imp Claw,40,0.375,0.0976,-0.0187,Low
+62,Bounty Hunter,any,2,artifact,1157,Safety Bubble,75,0.3733,0.1829,-0.0262,Low
+62,Bounty Hunter,any,3,artifact,2190,Dandelion Amulet,58,0.4483,0.2458,0.0018,Low
+62,Bounty Hunter,any,3,artifact,1720,Idol of Scree'auk,44,0.4318,0.1864,-0.0061,Low
+62,Bounty Hunter,any,3,artifact,1860,Prophet's Pendulum,45,0.3333,0.1907,-0.0529,Low
+63,Weaver,any,2,artifact,1157,Safety Bubble,61,0.5902,0.1572,0.075,Low
+63,Weaver,any,2,artifact,1603,Gunpowder Gauntlet,79,0.481,0.2036,0.0168,Low
+63,Weaver,any,2,artifact,334,Imp Claw,80,0.425,0.2062,-0.0176,Low
+63,Weaver,any,2,artifact,950,Defiant Shell,44,0.3636,0.1134,-0.0421,Low
+63,Weaver,any,3,artifact,1605,Serrated Shiv,62,0.4839,0.1902,0.0114,Low
+63,Weaver,any,3,artifact,1860,Prophet's Pendulum,36,0.4722,0.1104,0.0038,Low
+63,Weaver,any,3,artifact,911,Revenant's Brooch,72,0.4583,0.2209,-0.0029,Low
+63,Weaver,any,3,artifact,2190,Dandelion Amulet,32,0.4062,0.0982,-0.0222,Low
+63,Weaver,any,3,artifact,1882,Vile Phial,64,0.4219,0.1963,-0.0232,Low
+64,Jakiro,any,1,artifact,840,Tumbler's Toy,32,0.3438,0.4507,-0.0088,Low
+64,Jakiro,any,2,artifact,1157,Safety Bubble,48,0.4375,0.2017,0.0373,Low
+64,Jakiro,any,2,artifact,675,Psychic Headband,45,0.3333,0.1891,-0.0133,Low
+64,Jakiro,any,3,artifact,2190,Dandelion Amulet,33,0.3636,0.2062,-0.0145,Low
+65,Batrider,any,1,artifact,840,Tumbler's Toy,49,0.3061,0.4083,-0.0052,Low
+65,Batrider,any,2,artifact,1599,Mana Draught,44,0.4318,0.0934,0.0501,Low
+65,Batrider,any,2,artifact,1601,Crippling Crossbow,54,0.3519,0.1146,0.014,Low
+65,Batrider,any,2,artifact,675,Psychic Headband,34,0.3529,0.0722,0.0114,Low
+65,Batrider,any,2,artifact,1873,Partisan's Brand,56,0.3393,0.1189,0.0076,Low
+65,Batrider,any,2,artifact,1603,Gunpowder Gauntlet,40,0.325,0.0849,0.0001,Low
+65,Batrider,any,2,artifact,950,Defiant Shell,33,0.303,0.0701,-0.0087,Low
+65,Batrider,any,2,artifact,1719,Metamorphic Mandible,51,0.2353,0.1083,-0.0452,Low
+65,Batrider,any,2,artifact,1157,Safety Bubble,85,0.2471,0.1805,-0.049,Low
+65,Batrider,any,3,artifact,911,Revenant's Brooch,60,0.4833,0.1399,0.0462,Low
+65,Batrider,any,3,artifact,2190,Dandelion Amulet,37,0.4865,0.0862,0.0374,Low
+65,Batrider,any,3,artifact,1863,Harmonizer,33,0.4848,0.0769,0.0343,Low
+65,Batrider,any,3,artifact,1882,Vile Phial,61,0.3934,0.1422,-0.0028,Low
+65,Batrider,any,3,artifact,1860,Prophet's Pendulum,36,0.3889,0.0839,-0.0041,Low
+65,Batrider,any,3,artifact,1605,Serrated Shiv,54,0.3704,0.1259,-0.0147,Low
+65,Batrider,any,3,artifact,676,Ceremonial Robe,60,0.3167,0.1399,-0.0447,Low
+65,Batrider,any,3,artifact,1720,Idol of Scree'auk,39,0.2821,0.0909,-0.0511,Low
+66,Chen,any,2,artifact,1157,Safety Bubble,47,0.383,0.2338,-0.0049,Low
+66,Chen,any,2,artifact,1601,Crippling Crossbow,30,0.3333,0.1493,-0.0224,Low
+67,Spectre,any,2,artifact,334,Imp Claw,32,0.5625,0.1658,0.0254,Low
+67,Spectre,any,2,artifact,1603,Gunpowder Gauntlet,50,0.48,0.2591,-0.0087,Low
+67,Spectre,any,2,artifact,950,Defiant Shell,41,0.439,0.2124,-0.0263,Low
+67,Spectre,any,3,artifact,911,Revenant's Brooch,55,0.7091,0.2045,0.0638,Low
+67,Spectre,any,3,artifact,1605,Serrated Shiv,74,0.6351,0.2751,0.0285,Low
+67,Spectre,any,3,artifact,1882,Vile Phial,57,0.5263,0.2119,-0.0325,Low
+68,Ancient Apparition,any,1,artifact,1638,Dormant Curio,37,0.4595,0.2079,0.0425,Low
+68,Ancient Apparition,any,1,artifact,840,Tumbler's Toy,59,0.3898,0.3315,0.0164,Low
+68,Ancient Apparition,any,2,artifact,1599,Mana Draught,96,0.4167,0.1675,0.0341,Low
+68,Ancient Apparition,any,2,artifact,1603,Gunpowder Gauntlet,36,0.4167,0.0628,0.0217,Low
+68,Ancient Apparition,any,2,artifact,1873,Partisan's Brand,83,0.3976,0.1449,0.0205,Low
+68,Ancient Apparition,any,2,artifact,675,Psychic Headband,77,0.3636,0.1344,-0.0007,Low
+68,Ancient Apparition,any,2,artifact,1157,Safety Bubble,101,0.3465,0.1763,-0.0122,Low
+68,Ancient Apparition,any,2,artifact,1859,Spellslinger,79,0.3291,0.1379,-0.0218,Low
+68,Ancient Apparition,any,3,artifact,1860,Prophet's Pendulum,46,0.4565,0.1075,0.0228,Low
+68,Ancient Apparition,any,3,artifact,676,Ceremonial Robe,72,0.4444,0.1682,0.021,Low
+68,Ancient Apparition,any,3,artifact,1720,Idol of Scree'auk,40,0.425,0.0935,0.0072,Low
+68,Ancient Apparition,any,3,artifact,1863,Harmonizer,56,0.4107,0.1308,0.001,Low
+68,Ancient Apparition,any,3,artifact,1862,Enchanter's Bauble,77,0.3896,0.1799,-0.0117,Low
+68,Ancient Apparition,any,3,artifact,2190,Dandelion Amulet,64,0.3281,0.1495,-0.0453,Low
+69,Doom,any,2,artifact,1603,Gunpowder Gauntlet,35,0.4286,0.1429,0.0353,Low
+69,Doom,any,2,artifact,1157,Safety Bubble,40,0.275,0.1633,-0.0302,Low
+69,Doom,any,3,artifact,1168,Rattlecage,33,0.6364,0.1341,0.0381,Low
+69,Doom,any,3,artifact,1860,Prophet's Pendulum,31,0.5806,0.126,0.0153,Low
+69,Doom,any,3,artifact,1720,Idol of Scree'auk,30,0.4667,0.122,-0.0277,Low
+69,Doom,any,3,artifact,676,Ceremonial Robe,39,0.4103,0.1585,-0.0571,Low
+70,Ursa,any,2,artifact,334,Imp Claw,87,0.4368,0.3187,0.0145,Low
+70,Ursa,any,2,artifact,950,Defiant Shell,45,0.4222,0.1648,0.0039,Low
+70,Ursa,any,2,artifact,1603,Gunpowder Gauntlet,65,0.4,0.2381,-0.0079,Low
+70,Ursa,any,3,artifact,1882,Vile Phial,58,0.4483,0.232,0.0173,Low
+70,Ursa,any,3,artifact,1605,Serrated Shiv,86,0.4302,0.344,0.009,Low
+70,Ursa,any,3,artifact,911,Revenant's Brooch,56,0.3214,0.224,-0.05,Low
+71,Spirit Breaker,any,2,artifact,1719,Metamorphic Mandible,59,0.4576,0.1019,0.0505,Low
+71,Spirit Breaker,any,2,artifact,334,Imp Claw,61,0.4262,0.1054,0.034,Low
+71,Spirit Breaker,any,2,artifact,1916,Brick,33,0.3939,0.057,0.0117,Low
+71,Spirit Breaker,any,2,artifact,950,Defiant Shell,73,0.3699,0.1261,0.0032,Low
+71,Spirit Breaker,any,2,artifact,1640,Jidi Pollen Bag,35,0.3714,0.0604,0.0029,Low
+71,Spirit Breaker,any,2,artifact,1601,Crippling Crossbow,38,0.3421,0.0656,-0.0096,Low
+71,Spirit Breaker,any,2,artifact,1603,Gunpowder Gauntlet,111,0.3333,0.1917,-0.0214,Low
+71,Spirit Breaker,any,2,artifact,1157,Safety Bubble,85,0.2588,0.1468,-0.0665,Low
+71,Spirit Breaker,any,3,artifact,676,Ceremonial Robe,58,0.6034,0.1491,0.0576,Low
+71,Spirit Breaker,any,3,artifact,2190,Dandelion Amulet,71,0.5775,0.1825,0.0477,Low
+71,Spirit Breaker,any,3,artifact,585,Stormcrafter,34,0.5,0.0874,0.0016,Low
+71,Spirit Breaker,any,3,artifact,1862,Enchanter's Bauble,37,0.4865,0.0951,-0.0041,Low
+71,Spirit Breaker,any,3,artifact,1720,Idol of Scree'auk,43,0.4419,0.1105,-0.0251,Low
+71,Spirit Breaker,any,3,artifact,1860,Prophet's Pendulum,59,0.4068,0.1517,-0.0484,Low
+71,Spirit Breaker,any,3,artifact,1168,Rattlecage,39,0.359,0.1003,-0.0601,Low
+72,Gyrocopter,any,2,artifact,1157,Safety Bubble,33,0.2424,0.1535,-0.0442,Low
+73,Alchemist,any,2,artifact,1603,Gunpowder Gauntlet,40,0.275,0.2649,-0.0014,Low
+74,Invoker,any,1,artifact,1861,Stonefeather Satchel,41,0.439,0.1524,0.0236,Low
+74,Invoker,any,1,artifact,840,Tumbler's Toy,72,0.3889,0.2677,0.0013,Low
+74,Invoker,any,1,artifact,1638,Dormant Curio,84,0.3571,0.3123,-0.0185,Low
+74,Invoker,any,2,artifact,1859,Spellslinger,125,0.48,0.1317,0.0614,Low
+74,Invoker,any,2,artifact,1599,Mana Draught,176,0.4489,0.1855,0.0426,Low
+74,Invoker,any,2,artifact,1719,Metamorphic Mandible,40,0.425,0.0421,0.0137,Low
+74,Invoker,any,2,artifact,1873,Partisan's Brand,182,0.4066,0.1918,0.0098,Low
+74,Invoker,any,2,artifact,675,Psychic Headband,107,0.4019,0.1128,0.0053,Low
+74,Invoker,any,2,artifact,1601,Crippling Crossbow,42,0.3333,0.0443,-0.0277,Low
+74,Invoker,any,2,artifact,1157,Safety Bubble,119,0.3529,0.1254,-0.029,Low
+74,Invoker,any,2,artifact,334,Imp Claw,33,0.303,0.0348,-0.0362,Low
+74,Invoker,any,2,artifact,1603,Gunpowder Gauntlet,66,0.2576,0.0695,-0.0777,Low
+74,Invoker,any,3,artifact,1860,Prophet's Pendulum,56,0.5179,0.0868,0.0565,Low
+74,Invoker,any,3,artifact,676,Ceremonial Robe,131,0.4656,0.2031,0.0397,Low
+74,Invoker,any,3,artifact,1863,Harmonizer,116,0.4052,0.1798,-0.004,Low
+74,Invoker,any,3,artifact,1720,Idol of Scree'auk,39,0.3846,0.0605,-0.0115,Low
+74,Invoker,any,3,artifact,1862,Enchanter's Bauble,123,0.3902,0.1907,-0.0147,Low
+74,Invoker,any,3,artifact,2190,Dandelion Amulet,88,0.3295,0.1364,-0.0518,Low
+75,Silencer,any,1,artifact,840,Tumbler's Toy,34,0.5882,0.2378,0.0513,Low
+75,Silencer,any,1,artifact,1638,Dormant Curio,34,0.5,0.2378,0.0156,Low
+75,Silencer,any,2,artifact,1599,Mana Draught,52,0.6346,0.1372,0.0706,Low
+75,Silencer,any,2,artifact,1873,Partisan's Brand,34,0.6471,0.0897,0.0611,Low
+75,Silencer,any,2,artifact,1603,Gunpowder Gauntlet,33,0.5455,0.0871,0.0196,Low
+75,Silencer,any,2,artifact,1157,Safety Bubble,76,0.4605,0.2005,-0.0214,Low
+75,Silencer,any,2,artifact,675,Psychic Headband,55,0.4182,0.1451,-0.0408,Low
+75,Silencer,any,2,artifact,1859,Spellslinger,35,0.3714,0.0923,-0.0513,Low
+75,Silencer,any,3,artifact,1860,Prophet's Pendulum,31,0.8065,0.101,0.0468,Low
+75,Silencer,any,3,artifact,1862,Enchanter's Bauble,40,0.775,0.1303,0.0404,Low
+75,Silencer,any,3,artifact,1720,Idol of Scree'auk,30,0.7333,0.0977,0.0185,Low
+75,Silencer,any,3,artifact,911,Revenant's Brooch,31,0.6774,0.101,-0.0025,Low
+75,Silencer,any,3,artifact,2190,Dandelion Amulet,40,0.6,0.1303,-0.0374,Low
+75,Silencer,any,3,artifact,1605,Serrated Shiv,32,0.5625,0.1042,-0.0474,Low
+76,Outworld Devourer,any,2,artifact,1157,Safety Bubble,50,0.46,0.2326,0.0393,Low
+76,Outworld Devourer,any,2,artifact,1603,Gunpowder Gauntlet,47,0.4468,0.2186,0.0317,Low
+76,Outworld Devourer,any,3,artifact,911,Revenant's Brooch,44,0.4318,0.2222,-0.0154,Low
+77,Lycan,any,2,artifact,950,Defiant Shell,82,0.5732,0.2147,0.0324,Low
+77,Lycan,any,2,artifact,334,Imp Claw,100,0.55,0.2618,0.0194,Low
+77,Lycan,any,2,artifact,1601,Crippling Crossbow,33,0.4848,0.0864,-0.0144,Low
+77,Lycan,any,2,artifact,1603,Gunpowder Gauntlet,102,0.451,0.267,-0.0469,Low
+77,Lycan,any,3,artifact,1605,Serrated Shiv,54,0.4815,0.2411,0.0182,Low
+77,Lycan,any,3,artifact,911,Revenant's Brooch,57,0.4737,0.2545,0.0145,Low
+77,Lycan,any,3,artifact,1882,Vile Phial,46,0.3913,0.2054,-0.0264,Low
+78,Brewmaster,any,2,artifact,1603,Gunpowder Gauntlet,39,0.4615,0.2294,0.0115,Low
+79,Shadow Demon,any,1,artifact,840,Tumbler's Toy,83,0.3735,0.4826,0.0408,Low
+79,Shadow Demon,any,2,artifact,675,Psychic Headband,81,0.4074,0.2015,0.032,Low
+79,Shadow Demon,any,2,artifact,1873,Partisan's Brand,42,0.4048,0.1045,0.0224,Low
+79,Shadow Demon,any,2,artifact,1859,Spellslinger,50,0.36,0.1244,0.0021,Low
+79,Shadow Demon,any,2,artifact,1719,Metamorphic Mandible,32,0.3438,0.0796,-0.0047,Low
+79,Shadow Demon,any,2,artifact,1599,Mana Draught,46,0.3261,0.1144,-0.0142,Low
+79,Shadow Demon,any,2,artifact,1157,Safety Bubble,94,0.3191,0.2338,-0.0239,Low
+79,Shadow Demon,any,3,artifact,1862,Enchanter's Bauble,34,0.5882,0.1308,0.0528,Low
+79,Shadow Demon,any,3,artifact,1860,Prophet's Pendulum,48,0.5417,0.1846,0.0411,Low
+79,Shadow Demon,any,3,artifact,676,Ceremonial Robe,42,0.4286,0.1615,-0.0133,Low
+79,Shadow Demon,any,3,artifact,2190,Dandelion Amulet,42,0.3333,0.1615,-0.0568,Low
+81,Chaos Knight,any,2,artifact,1603,Gunpowder Gauntlet,46,0.3913,0.3217,-0.0035,Low
+81,Chaos Knight,any,2,artifact,334,Imp Claw,34,0.3824,0.2378,-0.0066,Low
+81,Chaos Knight,any,2,artifact,950,Defiant Shell,32,0.25,0.2238,-0.058,Low
+84,Ogre Magi,any,1,artifact,840,Tumbler's Toy,30,0.3667,0.2804,-0.0027,Low
+84,Ogre Magi,any,2,artifact,1859,Spellslinger,38,0.4474,0.1238,0.0413,Low
+84,Ogre Magi,any,2,artifact,1599,Mana Draught,44,0.3409,0.1433,-0.0051,Low
+84,Ogre Magi,any,2,artifact,1157,Safety Bubble,50,0.34,0.1629,-0.0059,Low
+84,Ogre Magi,any,2,artifact,675,Psychic Headband,40,0.275,0.1303,-0.0341,Low
+84,Ogre Magi,any,3,artifact,676,Ceremonial Robe,63,0.4921,0.2226,0.0419,Low
+84,Ogre Magi,any,3,artifact,2190,Dandelion Amulet,38,0.3947,0.1343,-0.0096,Low
+84,Ogre Magi,any,3,artifact,1863,Harmonizer,41,0.3902,0.1449,-0.012,Low
+85,Undying,any,2,artifact,1603,Gunpowder Gauntlet,31,0.5484,0.0852,0.048,Low
+85,Undying,any,2,artifact,1859,Spellslinger,41,0.4634,0.1126,0.0182,Low
+85,Undying,any,2,artifact,675,Psychic Headband,32,0.4688,0.0879,0.0178,Low
+85,Undying,any,2,artifact,1157,Safety Bubble,68,0.3382,0.1868,-0.0489,Low
+85,Undying,any,2,artifact,1599,Mana Draught,41,0.2927,0.1126,-0.0587,Low
+85,Undying,any,3,artifact,2190,Dandelion Amulet,46,0.5435,0.1885,0.0464,Low
+85,Undying,any,3,artifact,1860,Prophet's Pendulum,43,0.5116,0.1762,0.03,Low
+85,Undying,any,3,artifact,676,Ceremonial Robe,30,0.4667,0.123,0.0075,Low
+86,Rubick,any,1,artifact,1638,Dormant Curio,85,0.3294,0.2174,-0.0019,Low
+86,Rubick,any,1,artifact,840,Tumbler's Toy,188,0.3138,0.4808,-0.0147,Low
+86,Rubick,any,2,artifact,1599,Mana Draught,209,0.4545,0.1765,0.0526,Low
+86,Rubick,any,2,artifact,1859,Spellslinger,185,0.4378,0.1562,0.0382,Low
+86,Rubick,any,2,artifact,1719,Metamorphic Mandible,71,0.4366,0.06,0.0277,Low
+86,Rubick,any,2,artifact,675,Psychic Headband,238,0.3782,0.201,-0.0093,Low
+86,Rubick,any,2,artifact,1601,Crippling Crossbow,33,0.3636,0.0279,-0.0102,Low
+86,Rubick,any,2,artifact,1157,Safety Bubble,233,0.3605,0.1968,-0.0237,Low
+86,Rubick,any,2,artifact,1873,Partisan's Brand,124,0.3468,0.1047,-0.0303,Low
+86,Rubick,any,2,artifact,1916,Brick,36,0.25,0.0304,-0.0583,Low
+86,Rubick,any,3,artifact,1862,Enchanter's Bauble,155,0.3677,0.1987,0.0086,Low
+86,Rubick,any,3,artifact,2190,Dandelion Amulet,140,0.3571,0.1795,0.0005,Low
+86,Rubick,any,3,artifact,676,Ceremonial Robe,146,0.3562,0.1872,-0.0002,Low
+86,Rubick,any,3,artifact,1863,Harmonizer,127,0.3465,0.1628,-0.0071,Low
+86,Rubick,any,3,artifact,1860,Prophet's Pendulum,79,0.3038,0.1013,-0.0322,Low
+86,Rubick,any,3,artifact,1720,Idol of Scree'auk,50,0.26,0.0641,-0.0482,Low
+87,Disruptor,any,1,artifact,840,Tumbler's Toy,92,0.4565,0.3608,0.0138,Low
+87,Disruptor,any,1,artifact,1637,Kobold Cup,35,0.4,0.1373,-0.0145,Low
+87,Disruptor,any,1,artifact,1638,Dormant Curio,34,0.3235,0.1333,-0.0452,Low
+87,Disruptor,any,2,artifact,1599,Mana Draught,70,0.5571,0.1414,0.0669,Low
+87,Disruptor,any,2,artifact,675,Psychic Headband,131,0.4656,0.2646,0.0168,Low
+87,Disruptor,any,2,artifact,1719,Metamorphic Mandible,35,0.4571,0.0707,0.0061,Low
+87,Disruptor,any,2,artifact,1873,Partisan's Brand,37,0.4324,0.0747,-0.0042,Low
+87,Disruptor,any,2,artifact,1157,Safety Bubble,122,0.4098,0.2465,-0.0231,Low
+87,Disruptor,any,2,artifact,1859,Spellslinger,43,0.3721,0.0869,-0.0325,Low
+87,Disruptor,any,3,artifact,676,Ceremonial Robe,63,0.5397,0.18,0.0365,Low
+87,Disruptor,any,3,artifact,1860,Prophet's Pendulum,51,0.451,0.1457,-0.0118,Low
+87,Disruptor,any,3,artifact,2190,Dandelion Amulet,64,0.4375,0.1829,-0.0207,Low
+87,Disruptor,any,3,artifact,1862,Enchanter's Bauble,54,0.4259,0.1543,-0.0251,Low
+87,Disruptor,any,3,artifact,1720,Idol of Scree'auk,48,0.4167,0.1371,-0.0282,Low
+88,Nyx Assassin,any,1,artifact,1638,Dormant Curio,30,0.6,0.24,0.066,Low
+88,Nyx Assassin,any,1,artifact,840,Tumbler's Toy,39,0.4103,0.312,-0.006,Low
+88,Nyx Assassin,any,2,artifact,1599,Mana Draught,42,0.5238,0.0776,0.0518,Low
+88,Nyx Assassin,any,2,artifact,334,Imp Claw,63,0.4921,0.1165,0.0456,Low
+88,Nyx Assassin,any,2,artifact,675,Psychic Headband,53,0.434,0.098,0.0121,Low
+88,Nyx Assassin,any,2,artifact,1157,Safety Bubble,84,0.4167,0.1553,0.004,Low
+88,Nyx Assassin,any,2,artifact,1719,Metamorphic Mandible,32,0.4062,0.0591,-0.0016,Low
+88,Nyx Assassin,any,2,artifact,1603,Gunpowder Gauntlet,81,0.4074,0.1497,-0.0018,Low
+88,Nyx Assassin,any,2,artifact,1640,Jidi Pollen Bag,34,0.3824,0.0628,-0.0113,Low
+88,Nyx Assassin,any,2,artifact,1916,Brick,39,0.3333,0.0721,-0.0337,Low
+88,Nyx Assassin,any,2,artifact,1873,Partisan's Brand,57,0.3333,0.1054,-0.041,Low
+88,Nyx Assassin,any,3,artifact,676,Ceremonial Robe,76,0.5658,0.2105,0.0455,Low
+88,Nyx Assassin,any,3,artifact,1862,Enchanter's Bauble,50,0.56,0.1385,0.0348,Low
+88,Nyx Assassin,any,3,artifact,1863,Harmonizer,34,0.5,0.0942,0.0039,Low
+88,Nyx Assassin,any,3,artifact,2190,Dandelion Amulet,61,0.459,0.169,-0.0172,Low
+88,Nyx Assassin,any,3,artifact,1720,Idol of Scree'auk,31,0.4194,0.0859,-0.0272,Low
+88,Nyx Assassin,any,3,artifact,1860,Prophet's Pendulum,51,0.3922,0.1413,-0.0496,Low
+90,Keeper of the Light,any,2,artifact,1157,Safety Bubble,31,0.3548,0.2403,0.0053,Low
+91,Io,any,2,artifact,1599,Mana Draught,44,0.3636,0.25,0.0133,Low
+92,Visage,any,2,artifact,1157,Safety Bubble,30,0.5333,0.1974,0.0372,Low
+93,Slark,any,2,artifact,1859,Spellslinger,34,0.5882,0.047,0.0631,Low
+93,Slark,any,2,artifact,1603,Gunpowder Gauntlet,160,0.4813,0.221,0.0373,Low
+93,Slark,any,2,artifact,1599,Mana Draught,100,0.48,0.1381,0.0318,Low
+93,Slark,any,2,artifact,1601,Crippling Crossbow,51,0.4706,0.0704,0.0193,Low
+93,Slark,any,2,artifact,950,Defiant Shell,141,0.3972,0.1948,-0.026,Low
+93,Slark,any,2,artifact,334,Imp Claw,126,0.3889,0.174,-0.0311,Low
+93,Slark,any,2,artifact,1157,Safety Bubble,59,0.2712,0.0815,-0.0872,Low
+93,Slark,any,3,artifact,911,Revenant's Brooch,160,0.4562,0.2735,0.0051,Low
+93,Slark,any,3,artifact,1605,Serrated Shiv,153,0.451,0.2615,0.0011,Low
+93,Slark,any,3,artifact,1860,Prophet's Pendulum,44,0.4318,0.0752,-0.0083,Low
+93,Slark,any,3,artifact,2190,Dandelion Amulet,33,0.4242,0.0564,-0.0101,Low
+93,Slark,any,3,artifact,1882,Vile Phial,130,0.4154,0.2222,-0.0247,Low
+95,Troll Warlord,any,2,artifact,334,Imp Claw,41,0.4634,0.2645,0.0082,Low
+95,Troll Warlord,any,2,artifact,1603,Gunpowder Gauntlet,46,0.4565,0.2968,0.0054,Low
+95,Troll Warlord,any,2,artifact,950,Defiant Shell,42,0.4286,0.271,-0.0076,Low
+95,Troll Warlord,any,3,artifact,1605,Serrated Shiv,65,0.5385,0.3421,0.0069,Low
+95,Troll Warlord,any,3,artifact,1882,Vile Phial,47,0.5106,0.2474,-0.0076,Low
+95,Troll Warlord,any,3,artifact,911,Revenant's Brooch,50,0.46,0.2632,-0.0332,Low
+97,Magnus,any,1,artifact,840,Tumbler's Toy,67,0.4478,0.3702,0.016,Low
+97,Magnus,any,2,artifact,1599,Mana Draught,69,0.5072,0.0707,0.0523,Low
+97,Magnus,any,2,artifact,1859,Spellslinger,33,0.5455,0.0338,0.0511,Low
+97,Magnus,any,2,artifact,675,Psychic Headband,78,0.4487,0.0799,0.0193,Low
+97,Magnus,any,2,artifact,1719,Metamorphic Mandible,43,0.4419,0.0441,0.0115,Low
+97,Magnus,any,2,artifact,334,Imp Claw,186,0.4247,0.1906,0.0061,Low
+97,Magnus,any,2,artifact,1603,Gunpowder Gauntlet,218,0.4128,0.2234,-0.0034,Low
+97,Magnus,any,2,artifact,1157,Safety Bubble,118,0.4068,0.1209,-0.0072,Low
+97,Magnus,any,2,artifact,950,Defiant Shell,143,0.3497,0.1465,-0.0499,Low
+97,Magnus,any,3,artifact,1720,Idol of Scree'auk,48,0.5625,0.0683,0.0637,Low
+97,Magnus,any,3,artifact,911,Revenant's Brooch,82,0.4634,0.1166,0.0192,Low
+97,Magnus,any,3,artifact,1605,Serrated Shiv,88,0.4432,0.1252,0.0069,Low
+97,Magnus,any,3,artifact,1860,Prophet's Pendulum,73,0.4247,0.1038,-0.0046,Low
+97,Magnus,any,3,artifact,1168,Rattlecage,38,0.4211,0.0541,-0.0049,Low
+97,Magnus,any,3,artifact,676,Ceremonial Robe,88,0.4205,0.1252,-0.0076,Low
+97,Magnus,any,3,artifact,585,Stormcrafter,30,0.4,0.0427,-0.0122,Low
+97,Magnus,any,3,artifact,2190,Dandelion Amulet,102,0.3922,0.1451,-0.027,Low
+97,Magnus,any,3,artifact,1882,Vile Phial,43,0.3721,0.0612,-0.0279,Low
+97,Magnus,any,3,artifact,1862,Enchanter's Bauble,74,0.3649,0.1053,-0.0403,Low
+98,Timbersaw,any,2,artifact,1599,Mana Draught,86,0.3721,0.2945,0.0252,Low
+98,Timbersaw,any,2,artifact,1859,Spellslinger,50,0.36,0.1712,0.0139,Low
+98,Timbersaw,any,2,artifact,1873,Partisan's Brand,58,0.3103,0.1986,-0.0117,Low
+98,Timbersaw,any,2,artifact,1157,Safety Bubble,34,0.2941,0.1164,-0.0154,Low
+98,Timbersaw,any,3,artifact,1863,Harmonizer,33,0.4545,0.1375,0.0399,Low
+98,Timbersaw,any,3,artifact,1860,Prophet's Pendulum,33,0.3939,0.1375,0.0158,Low
+98,Timbersaw,any,3,artifact,676,Ceremonial Robe,36,0.3611,0.15,0.0029,Low
+98,Timbersaw,any,3,artifact,2190,Dandelion Amulet,42,0.3095,0.175,-0.0204,Low
+98,Timbersaw,any,3,artifact,1168,Rattlecage,30,0.1667,0.125,-0.0703,Low
+100,Tusk,any,1,artifact,840,Tumbler's Toy,47,0.4043,0.4234,0.0125,Low
+100,Tusk,any,2,artifact,1599,Mana Draught,43,0.5581,0.107,0.0706,Low
+100,Tusk,any,2,artifact,1603,Gunpowder Gauntlet,85,0.4588,0.2114,0.0336,Low
+100,Tusk,any,2,artifact,1157,Safety Bubble,60,0.4333,0.1493,0.0152,Low
+100,Tusk,any,2,artifact,334,Imp Claw,40,0.375,0.0995,-0.0135,Low
+100,Tusk,any,2,artifact,675,Psychic Headband,56,0.2679,0.1393,-0.0727,Low
+100,Tusk,any,3,artifact,1168,Rattlecage,34,0.4118,0.1405,0.0011,Low
+100,Tusk,any,3,artifact,1860,Prophet's Pendulum,39,0.3846,0.1612,-0.0107,Low
+100,Tusk,any,3,artifact,2190,Dandelion Amulet,61,0.3443,0.2521,-0.0356,Low
+101,Skywrath Mage,any,1,artifact,840,Tumbler's Toy,39,0.4103,0.3277,-0.0154,Low
+101,Skywrath Mage,any,2,artifact,1859,Spellslinger,99,0.4848,0.2329,0.0439,Low
+101,Skywrath Mage,any,2,artifact,1599,Mana Draught,102,0.4706,0.24,0.0347,Low
+101,Skywrath Mage,any,2,artifact,675,Psychic Headband,50,0.36,0.1176,-0.0294,Low
+101,Skywrath Mage,any,2,artifact,1873,Partisan's Brand,66,0.3485,0.1553,-0.04,Low
+101,Skywrath Mage,any,2,artifact,1157,Safety Bubble,56,0.3036,0.1318,-0.0609,Low
+101,Skywrath Mage,any,3,artifact,1863,Harmonizer,84,0.5119,0.2667,0.0323,Low
+101,Skywrath Mage,any,3,artifact,676,Ceremonial Robe,69,0.4638,0.219,0.002,Low
+101,Skywrath Mage,any,3,artifact,1862,Enchanter's Bauble,60,0.45,0.1905,-0.0056,Low
+101,Skywrath Mage,any,3,artifact,2190,Dandelion Amulet,45,0.4222,0.1429,-0.018,Low
+102,Abaddon,any,2,artifact,1873,Partisan's Brand,41,0.6098,0.0461,0.0697,Low
+102,Abaddon,any,2,artifact,1601,Crippling Crossbow,37,0.5676,0.0416,0.0478,Low
+102,Abaddon,any,2,artifact,1599,Mana Draught,131,0.4962,0.1472,0.0298,Low
+102,Abaddon,any,2,artifact,1859,Spellslinger,99,0.4848,0.1112,0.0198,Low
+102,Abaddon,any,2,artifact,1157,Safety Bubble,102,0.4608,0.1146,0.0038,Low
+102,Abaddon,any,2,artifact,334,Imp Claw,109,0.4404,0.1225,-0.0101,Low
+102,Abaddon,any,2,artifact,1640,Jidi Pollen Bag,42,0.4286,0.0472,-0.0121,Low
+102,Abaddon,any,2,artifact,1603,Gunpowder Gauntlet,155,0.4323,0.1742,-0.0172,Low
+102,Abaddon,any,2,artifact,950,Defiant Shell,106,0.4151,0.1191,-0.0272,Low
+102,Abaddon,any,3,artifact,1917,Balmhook,36,0.5278,0.0498,0.0629,Low
+102,Abaddon,any,3,artifact,585,Stormcrafter,33,0.4848,0.0456,0.0426,Low
+102,Abaddon,any,3,artifact,1863,Harmonizer,48,0.3958,0.0664,0.0089,Low
+102,Abaddon,any,3,artifact,1605,Serrated Shiv,90,0.3889,0.1245,0.0073,Low
+102,Abaddon,any,3,artifact,2190,Dandelion Amulet,46,0.3913,0.0636,0.0066,Low
+102,Abaddon,any,3,artifact,1862,Enchanter's Bauble,33,0.3939,0.0456,0.0065,Low
+102,Abaddon,any,3,artifact,1168,Rattlecage,84,0.381,0.1162,0.0021,Low
+102,Abaddon,any,3,artifact,676,Ceremonial Robe,53,0.3774,0.0733,-0.0001,Low
+102,Abaddon,any,3,artifact,911,Revenant's Brooch,116,0.3621,0.1604,-0.0108,Low
+102,Abaddon,any,3,artifact,1882,Vile Phial,103,0.3495,0.1425,-0.0189,Low
+102,Abaddon,any,3,artifact,1720,Idol of Scree'auk,38,0.3158,0.0526,-0.0267,Low
+102,Abaddon,any,3,artifact,1860,Prophet's Pendulum,43,0.2558,0.0595,-0.0563,Low
+104,Legion Commander,any,1,artifact,565,Chipped Vest,42,0.381,0.5526,-0.0003,Low
+104,Legion Commander,any,2,artifact,334,Imp Claw,112,0.5625,0.2971,0.0863,Low
+104,Legion Commander,any,2,artifact,1603,Gunpowder Gauntlet,102,0.3824,0.2706,-0.0371,Low
+104,Legion Commander,any,2,artifact,950,Defiant Shell,108,0.3333,0.2865,-0.0713,Low
+104,Legion Commander,any,3,artifact,1882,Vile Phial,38,0.4737,0.1429,0.0065,Low
+104,Legion Commander,any,3,artifact,1605,Serrated Shiv,75,0.4667,0.282,0.0048,Low
+104,Legion Commander,any,3,artifact,911,Revenant's Brooch,57,0.2807,0.2143,-0.0948,Low
+105,Techies,any,2,artifact,1873,Partisan's Brand,68,0.4118,0.1542,0.0178,Low
+105,Techies,any,2,artifact,1599,Mana Draught,121,0.405,0.2744,0.017,Low
+105,Techies,any,2,artifact,1859,Spellslinger,107,0.4019,0.2426,0.0143,Low
+105,Techies,any,2,artifact,675,Psychic Headband,38,0.3684,0.0862,-0.0054,Low
+105,Techies,any,2,artifact,1157,Safety Bubble,44,0.2727,0.0998,-0.0507,Low
+105,Techies,any,3,artifact,676,Ceremonial Robe,71,0.4648,0.2483,0.0183,Low
+105,Techies,any,3,artifact,1862,Enchanter's Bauble,65,0.4615,0.2273,0.0158,Low
+105,Techies,any,3,artifact,1863,Harmonizer,46,0.3913,0.1608,-0.0203,Low
+106,Ember Spirit,any,2,artifact,1599,Mana Draught,35,0.6286,0.1306,0.056,Low
+106,Ember Spirit,any,2,artifact,1157,Safety Bubble,31,0.5484,0.1157,0.0214,Low
+106,Ember Spirit,any,2,artifact,1873,Partisan's Brand,33,0.5152,0.1231,0.009,Low
+106,Ember Spirit,any,2,artifact,334,Imp Claw,44,0.4091,0.1642,-0.0391,Low
+106,Ember Spirit,any,2,artifact,1603,Gunpowder Gauntlet,53,0.4151,0.1978,-0.0398,Low
+106,Ember Spirit,any,3,artifact,676,Ceremonial Robe,44,0.4545,0.2316,0.0132,Low
+107,Earth Spirit,any,3,artifact,676,Ceremonial Robe,38,0.6316,0.304,0.0585,Low
+109,Terrorblade,any,2,artifact,334,Imp Claw,39,0.3846,0.2727,-0.0245,Low
+109,Terrorblade,any,3,artifact,911,Revenant's Brooch,40,0.375,0.2685,0.0414,Low
+109,Terrorblade,any,3,artifact,1882,Vile Phial,36,0.2778,0.2416,-0.0017,Low
+109,Terrorblade,any,3,artifact,1605,Serrated Shiv,48,0.1667,0.3221,-0.0564,Low
+110,Phoenix,any,2,artifact,1640,Jidi Pollen Bag,34,0.4706,0.1753,0.0152,Low
+110,Phoenix,any,2,artifact,1157,Safety Bubble,45,0.3778,0.232,-0.0262,Low
+110,Phoenix,any,3,artifact,1860,Prophet's Pendulum,32,0.5,0.1829,0.0368,Low
+110,Phoenix,any,3,artifact,676,Ceremonial Robe,43,0.4419,0.2457,0.0167,Low
+110,Phoenix,any,3,artifact,1862,Enchanter's Bauble,31,0.3548,0.1771,-0.0195,Low
+111,Oracle,any,1,artifact,840,Tumbler's Toy,44,0.4773,0.4356,-0.0083,Low
+111,Oracle,any,2,artifact,1599,Mana Draught,45,0.5333,0.2018,0.0466,Low
+111,Oracle,any,2,artifact,1157,Safety Bubble,43,0.4419,0.1928,0.0032,Low
+111,Oracle,any,2,artifact,675,Psychic Headband,50,0.4,0.2242,-0.0175,Low
+111,Oracle,any,2,artifact,1859,Spellslinger,44,0.3864,0.1973,-0.0228,Low
+111,Oracle,any,3,artifact,2190,Dandelion Amulet,30,0.5,0.2098,0.0354,Low
+111,Oracle,any,3,artifact,1917,Balmhook,36,0.3611,0.2517,-0.0186,Low
+112,Winter Wyvern,any,1,artifact,840,Tumbler's Toy,45,0.4444,0.3462,-0.0081,Low
+112,Winter Wyvern,any,2,artifact,1157,Safety Bubble,67,0.4478,0.1872,0.0277,Low
+112,Winter Wyvern,any,2,artifact,1599,Mana Draught,38,0.4474,0.1061,0.0207,Low
+112,Winter Wyvern,any,2,artifact,1873,Partisan's Brand,31,0.4194,0.0866,0.0076,Low
+112,Winter Wyvern,any,2,artifact,1603,Gunpowder Gauntlet,30,0.3333,0.0838,-0.0248,Low
+112,Winter Wyvern,any,2,artifact,675,Psychic Headband,72,0.3056,0.2011,-0.0554,Low
+112,Winter Wyvern,any,3,artifact,2190,Dandelion Amulet,40,0.475,0.1619,0.0204,Low
+113,Arc Warden,any,2,artifact,1603,Gunpowder Gauntlet,46,0.4783,0.246,0.0447,Low
+113,Arc Warden,any,2,artifact,334,Imp Claw,36,0.3889,0.1925,0.0016,Low
+113,Arc Warden,any,3,artifact,1605,Serrated Shiv,47,0.4681,0.2765,0.0159,Low
+113,Arc Warden,any,3,artifact,1882,Vile Phial,45,0.4222,0.2647,-0.0062,Low
+113,Arc Warden,any,3,artifact,911,Revenant's Brooch,52,0.4231,0.3059,-0.0062,Low
+114,Monkey King,any,1,artifact,577,Possessed Mask,36,0.3889,0.2927,0.0233,Low
+114,Monkey King,any,2,artifact,1599,Mana Draught,145,0.4897,0.1147,0.0794,Low
+114,Monkey King,any,2,artifact,1601,Crippling Crossbow,49,0.4898,0.0388,0.0529,Low
+114,Monkey King,any,2,artifact,950,Defiant Shell,265,0.3925,0.2097,0.008,Low
+114,Monkey King,any,2,artifact,1157,Safety Bubble,86,0.3953,0.068,0.0079,Low
+114,Monkey King,any,2,artifact,334,Imp Claw,327,0.3853,0.2587,0.0021,Low
+114,Monkey King,any,2,artifact,1603,Gunpowder Gauntlet,327,0.315,0.2587,-0.0589,Low
+114,Monkey King,any,3,artifact,2190,Dandelion Amulet,30,0.6,0.0265,0.0637,Low
+114,Monkey King,any,3,artifact,1860,Prophet's Pendulum,56,0.5,0.0495,0.0369,Low
+114,Monkey King,any,3,artifact,1882,Vile Phial,285,0.4526,0.2518,0.0191,Low
+114,Monkey King,any,3,artifact,1605,Serrated Shiv,328,0.4024,0.2898,-0.0241,Low
+114,Monkey King,any,3,artifact,911,Revenant's Brooch,343,0.3965,0.303,-0.0294,Low
+119,Dark Willow,any,1,artifact,840,Tumbler's Toy,61,0.3934,0.4326,-0.002,Low
+119,Dark Willow,any,2,artifact,1157,Safety Bubble,96,0.4896,0.2259,0.0419,Low
+119,Dark Willow,any,2,artifact,1719,Metamorphic Mandible,40,0.4,0.0941,-0.0115,Low
+119,Dark Willow,any,2,artifact,1873,Partisan's Brand,44,0.3636,0.1035,-0.0291,Low
+119,Dark Willow,any,2,artifact,675,Psychic Headband,78,0.3718,0.1835,-0.033,Low
+119,Dark Willow,any,2,artifact,1599,Mana Draught,52,0.3077,0.1224,-0.0603,Low
+119,Dark Willow,any,3,artifact,2190,Dandelion Amulet,52,0.5,0.1919,0.0329,Low
+119,Dark Willow,any,3,artifact,676,Ceremonial Robe,55,0.4545,0.203,0.01,Low
+119,Dark Willow,any,3,artifact,1860,Prophet's Pendulum,35,0.4,0.1292,-0.0146,Low
+119,Dark Willow,any,3,artifact,1863,Harmonizer,33,0.3636,0.1218,-0.0285,Low
+120,Pangolier,any,2,artifact,1603,Gunpowder Gauntlet,51,0.2941,0.2227,-0.0169,Low
+120,Pangolier,any,2,artifact,334,Imp Claw,55,0.2909,0.2402,-0.0192,Low
+120,Pangolier,any,3,artifact,911,Revenant's Brooch,50,0.52,0.2488,0.061,Low
+120,Pangolier,any,3,artifact,1882,Vile Phial,31,0.3548,0.1542,-0.0165,Low
+120,Pangolier,any,3,artifact,1605,Serrated Shiv,55,0.3636,0.2736,-0.018,Low
+121,Grimstroke,any,1,artifact,1638,Dormant Curio,37,0.4865,0.1474,0.0324,Low
+121,Grimstroke,any,1,artifact,840,Tumbler's Toy,104,0.4519,0.4143,0.0281,Low
+121,Grimstroke,any,1,artifact,1637,Kobold Cup,30,0.3,0.1195,-0.0414,Low
+121,Grimstroke,any,2,artifact,1859,Spellslinger,78,0.5385,0.1154,0.0631,Low
+121,Grimstroke,any,2,artifact,1601,Crippling Crossbow,36,0.5556,0.0533,0.0505,Low
+121,Grimstroke,any,2,artifact,1873,Partisan's Brand,78,0.5,0.1154,0.0397,Low
+121,Grimstroke,any,2,artifact,1599,Mana Draught,115,0.4696,0.1701,0.0242,Low
+121,Grimstroke,any,2,artifact,1157,Safety Bubble,143,0.3986,0.2115,-0.0269,Low
+121,Grimstroke,any,2,artifact,675,Psychic Headband,131,0.3969,0.1938,-0.0275,Low
+121,Grimstroke,any,2,artifact,1719,Metamorphic Mandible,42,0.3333,0.0621,-0.0464,Low
+121,Grimstroke,any,3,artifact,1720,Idol of Scree'auk,39,0.6154,0.0942,0.0548,Low
+121,Grimstroke,any,3,artifact,1862,Enchanter's Bauble,58,0.5,0.1401,0.0052,Low
+121,Grimstroke,any,3,artifact,676,Ceremonial Robe,67,0.4776,0.1618,-0.0073,Low
+121,Grimstroke,any,3,artifact,1860,Prophet's Pendulum,56,0.4643,0.1353,-0.0138,Low
+121,Grimstroke,any,3,artifact,2190,Dandelion Amulet,75,0.4533,0.1812,-0.0222,Low
+121,Grimstroke,any,3,artifact,1863,Harmonizer,57,0.4386,0.1377,-0.0276,Low
+123,Hoodwink,any,1,artifact,840,Tumbler's Toy,34,0.1765,0.3469,-0.0566,Low
+123,Hoodwink,any,2,artifact,1873,Partisan's Brand,31,0.3871,0.0743,0.0197,Low
+123,Hoodwink,any,2,artifact,675,Psychic Headband,65,0.3538,0.1559,0.0102,Low
+123,Hoodwink,any,2,artifact,1599,Mana Draught,66,0.3485,0.1583,0.0073,Low
+123,Hoodwink,any,2,artifact,1603,Gunpowder Gauntlet,51,0.3137,0.1223,-0.0111,Low
+123,Hoodwink,any,2,artifact,1157,Safety Bubble,86,0.3023,0.2062,-0.0211,Low
+123,Hoodwink,any,3,artifact,1862,Enchanter's Bauble,33,0.5455,0.1146,0.0512,Low
+123,Hoodwink,any,3,artifact,1860,Prophet's Pendulum,33,0.4848,0.1146,0.0271,Low
+123,Hoodwink,any,3,artifact,2190,Dandelion Amulet,50,0.4,0.1736,-0.0083,Low
+123,Hoodwink,any,3,artifact,676,Ceremonial Robe,37,0.3514,0.1285,-0.0278,Low
+126,Void Spirit,any,2,artifact,1603,Gunpowder Gauntlet,184,0.4837,0.2463,0.0498,Low
+126,Void Spirit,any,2,artifact,1601,Crippling Crossbow,34,0.5,0.0455,0.0322,Low
+126,Void Spirit,any,2,artifact,1640,Jidi Pollen Bag,33,0.4545,0.0442,0.0136,Low
+126,Void Spirit,any,2,artifact,1599,Mana Draught,53,0.4151,0.071,-0.0027,Low
+126,Void Spirit,any,2,artifact,1157,Safety Bubble,43,0.3953,0.0576,-0.0116,Low
+126,Void Spirit,any,2,artifact,1873,Partisan's Brand,53,0.3962,0.071,-0.0124,Low
+126,Void Spirit,any,2,artifact,334,Imp Claw,197,0.3909,0.2637,-0.0235,Low
+126,Void Spirit,any,2,artifact,950,Defiant Shell,97,0.3711,0.1299,-0.0325,Low
+126,Void Spirit,any,3,artifact,676,Ceremonial Robe,58,0.5,0.103,0.0358,Low
+126,Void Spirit,any,3,artifact,1862,Enchanter's Bauble,33,0.4848,0.0586,0.0205,Low
+126,Void Spirit,any,3,artifact,911,Revenant's Brooch,140,0.45,0.2487,0.0122,Low
+126,Void Spirit,any,3,artifact,1863,Harmonizer,33,0.3939,0.0586,-0.0157,Low
+126,Void Spirit,any,3,artifact,1882,Vile Phial,94,0.4043,0.167,-0.019,Low
+126,Void Spirit,any,3,artifact,1605,Serrated Shiv,112,0.4018,0.1989,-0.0219,Low
+126,Void Spirit,any,3,artifact,2190,Dandelion Amulet,36,0.3611,0.0639,-0.0303,Low
+128,Snapfire,any,1,artifact,840,Tumbler's Toy,31,0.3871,0.3444,0.0248,Low
+128,Snapfire,any,2,artifact,1599,Mana Draught,41,0.3902,0.1633,0.0394,Low
+128,Snapfire,any,2,artifact,675,Psychic Headband,39,0.3077,0.1554,0.0021,Low
+128,Snapfire,any,2,artifact,1157,Safety Bubble,49,0.3061,0.1952,0.0016,Low
+129,Mars,any,2,artifact,1157,Safety Bubble,43,0.4884,0.1103,0.0302,Low
+129,Mars,any,2,artifact,950,Defiant Shell,36,0.4444,0.0923,0.0089,Low
+129,Mars,any,2,artifact,1599,Mana Draught,55,0.4364,0.141,0.007,Low
+129,Mars,any,2,artifact,1603,Gunpowder Gauntlet,90,0.4222,0.2308,-0.0005,Low
+129,Mars,any,2,artifact,334,Imp Claw,66,0.2727,0.1692,-0.0855,Low
+129,Mars,any,3,artifact,676,Ceremonial Robe,39,0.5897,0.1313,0.0622,Low
+129,Mars,any,3,artifact,911,Revenant's Brooch,39,0.5128,0.1313,0.0285,Low
+129,Mars,any,3,artifact,1860,Prophet's Pendulum,40,0.425,0.1347,-0.0101,Low
+129,Mars,any,3,artifact,1168,Rattlecage,42,0.4048,0.1414,-0.0197,Low
+129,Mars,any,3,artifact,2190,Dandelion Amulet,37,0.3784,0.1246,-0.0295,Low
+131,Ring Master,any,1,artifact,840,Tumbler's Toy,79,0.3924,0.4158,0.0179,Low
+131,Ring Master,any,1,artifact,1638,Dormant Curio,32,0.3125,0.1684,-0.0198,Low
+131,Ring Master,any,2,artifact,1873,Partisan's Brand,31,0.4839,0.0604,0.0464,Low
+131,Ring Master,any,2,artifact,1859,Spellslinger,46,0.4348,0.0897,0.0346,Low
+131,Ring Master,any,2,artifact,1157,Safety Bubble,132,0.4091,0.2573,0.0337,Low
+131,Ring Master,any,2,artifact,1601,Crippling Crossbow,37,0.3243,0.0721,-0.0163,Low
+131,Ring Master,any,2,artifact,1599,Mana Draught,64,0.3281,0.1248,-0.0193,Low
+131,Ring Master,any,2,artifact,675,Psychic Headband,125,0.312,0.2437,-0.0361,Low
+131,Ring Master,any,3,artifact,2190,Dandelion Amulet,80,0.5125,0.2346,0.0663,Low
+131,Ring Master,any,3,artifact,1863,Harmonizer,31,0.4194,0.0909,0.0056,Low
+131,Ring Master,any,3,artifact,1862,Enchanter's Bauble,46,0.413,0.1349,0.004,Low
+131,Ring Master,any,3,artifact,1860,Prophet's Pendulum,56,0.3571,0.1642,-0.0251,Low
+131,Ring Master,any,3,artifact,1720,Idol of Scree'auk,40,0.325,0.1173,-0.0354,Low
+131,Ring Master,any,3,artifact,676,Ceremonial Robe,45,0.2667,0.132,-0.0654,Low
+135,Dawnbreaker,any,2,artifact,950,Defiant Shell,94,0.4894,0.203,0.0304,Low
+135,Dawnbreaker,any,2,artifact,1157,Safety Bubble,30,0.5,0.0648,0.0215,Low
+135,Dawnbreaker,any,2,artifact,334,Imp Claw,111,0.4054,0.2397,-0.0258,Low
+135,Dawnbreaker,any,2,artifact,1599,Mana Draught,40,0.375,0.0864,-0.0301,Low
+135,Dawnbreaker,any,2,artifact,1603,Gunpowder Gauntlet,120,0.4,0.2592,-0.0302,Low
+135,Dawnbreaker,any,3,artifact,1882,Vile Phial,40,0.65,0.1133,0.0623,Low
+135,Dawnbreaker,any,3,artifact,1860,Prophet's Pendulum,35,0.5429,0.0992,0.0136,Low
+135,Dawnbreaker,any,3,artifact,1168,Rattlecage,45,0.4667,0.1275,-0.0205,Low
+135,Dawnbreaker,any,3,artifact,1605,Serrated Shiv,79,0.4684,0.2238,-0.0255,Low
+135,Dawnbreaker,any,3,artifact,911,Revenant's Brooch,58,0.3966,0.1643,-0.0609,Low
+136,Marci,any,2,artifact,334,Imp Claw,64,0.4844,0.2379,0.0236,Low
+136,Marci,any,2,artifact,1603,Gunpowder Gauntlet,78,0.4487,0.29,0.0039,Low
+136,Marci,any,3,artifact,1882,Vile Phial,49,0.4694,0.2475,0.0098,Low
+136,Marci,any,3,artifact,911,Revenant's Brooch,55,0.4545,0.2778,0.0026,Low
+136,Marci,any,3,artifact,1605,Serrated Shiv,61,0.3607,0.3081,-0.0488,Low
+137,Primal Beast,any,1,artifact,1861,Stonefeather Satchel,32,0.3438,0.1939,-0.0078,Low
+137,Primal Beast,any,1,artifact,840,Tumbler's Toy,36,0.2778,0.2182,-0.0359,Low
+137,Primal Beast,any,2,artifact,1873,Partisan's Brand,112,0.4375,0.1758,0.0409,Low
+137,Primal Beast,any,2,artifact,1859,Spellslinger,87,0.4253,0.1366,0.0298,Low
+137,Primal Beast,any,2,artifact,1719,Metamorphic Mandible,101,0.3762,0.1586,-0.0014,Low
+137,Primal Beast,any,2,artifact,1599,Mana Draught,115,0.3739,0.1805,-0.0031,Low
+137,Primal Beast,any,2,artifact,1157,Safety Bubble,100,0.33,0.157,-0.0322,Low
+137,Primal Beast,any,2,artifact,1640,Jidi Pollen Bag,34,0.2941,0.0534,-0.0341,Low
+137,Primal Beast,any,3,artifact,2190,Dandelion Amulet,63,0.5397,0.1125,0.043,Low
+137,Primal Beast,any,3,artifact,1720,Idol of Scree'auk,72,0.5,0.1286,0.0221,Low
+137,Primal Beast,any,3,artifact,1862,Enchanter's Bauble,40,0.5,0.0714,0.0167,Low
+137,Primal Beast,any,3,artifact,1168,Rattlecage,56,0.4643,0.1,0.0009,Low
+137,Primal Beast,any,3,artifact,1863,Harmonizer,86,0.4535,0.1536,-0.0057,Low
+137,Primal Beast,any,3,artifact,1860,Prophet's Pendulum,91,0.4396,0.1625,-0.0148,Low
+137,Primal Beast,any,3,artifact,676,Ceremonial Robe,121,0.438,0.2161,-0.0173,Low
+138,Muerta,any,2,artifact,334,Imp Claw,35,0.4571,0.2692,0.0204,Low
+138,Muerta,any,3,artifact,1882,Vile Phial,33,0.5455,0.2276,0.0441,Low
+138,Muerta,any,3,artifact,911,Revenant's Brooch,35,0.4571,0.2414,0.0093,Low
+138,Muerta,any,3,artifact,1605,Serrated Shiv,44,0.4091,0.3034,-0.0119,Low
+1,Anti-Mage,any,2,enchantment,1584,Alert,35,0.5714,0.9211,0.0077,Low
+150,Bex,any,2,enchantment,1577,Quickened,88,0.5909,0.3398,0.0641,Low
+150,Bex,any,2,enchantment,1595,Keen-eyed,34,0.4412,0.1313,-0.0199,Low
+150,Bex,any,2,enchantment,1583,Mystical,86,0.4419,0.332,-0.0307,Low
+6,Drow Ranger,any,2,enchantment,1584,Alert,42,0.4286,0.913,-0.0028,Low
+7,Earthshaker,any,2,enchantment,1577,Quickened,31,0.6774,0.4429,0.0296,Low
+41,Faceless Void,any,2,enchantment,1584,Alert,36,0.5,0.9231,0.0054,Low
+8,Juggernaut,any,2,enchantment,1584,Alert,40,0.525,0.7547,-0.0015,Low
+48,Luna,any,2,enchantment,1584,Alert,35,0.5714,0.7778,0.0065,Low
+114,Monkey King,any,2,enchantment,1584,Alert,47,0.383,0.7833,-0.0163,Low
+84,Ogre Magi,any,2,enchantment,1585,Brawny,31,0.3226,0.4133,-0.0449,Low
+44,Phantom Assassin,any,2,enchantment,1584,Alert,48,0.4375,0.75,0.0,Low
+14,Pudge,any,2,enchantment,1585,Brawny,55,0.3455,0.4825,-0.0442,Low
+93,Slark,any,2,enchantment,1584,Alert,34,0.5294,0.7391,-0.0233,Low
+35,Sniper,any,2,enchantment,1584,Alert,51,0.6667,0.7083,0.014,Low
+71,Spirit Breaker,any,2,enchantment,1577,Quickened,33,0.4848,0.6346,0.0169,Low
+21,Windranger,any,2,enchantment,1584,Alert,37,0.6216,0.6981,0.0236,Low
+22,Zeus,any,2,enchantment,1583,Mystical,30,0.6667,0.5455,0.0182,Low
